@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="description" content="Package documentation for xTMB" /><meta name="author" content="Nasim Bondar Sahebi" />
+      <link rel="shortcut icon" href="img/favicon.ico" />
+    <title>xTMB</title>
+    <link rel="stylesheet" href="css/theme.css" />
+    <link rel="stylesheet" href="css/theme_extra.css" />
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" />
+    
+      <script>
+        // Current page data
+        var mkdocs_page_name = "How to use xTMB";
+        var mkdocs_page_input_path = "index.md";
+        var mkdocs_page_url = null;
+      </script>
+    
+    <!--[if lt IE 9]>
+      <script src="js/html5shiv.min.js"></script>
+    <![endif]-->
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+      <script>hljs.highlightAll();</script> 
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side stickynav">
+    <div class="wy-side-scroll">
+      <div class="wy-side-nav-search">
+          <a href="." class="icon icon-home"> xTMB
+        </a><div role="search">
+  <form id ="rtd-search-form" class="wy-form" action="./search.html" method="get">
+      <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" title="Type search term here" />
+  </form>
+</div>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul class="current">
+                <li class="toctree-l1 current"><a class="reference internal current" href="#">How to use xTMB</a>
+    <ul class="current">
+    <li class="toctree-l2"><a class="reference internal" href="#commands-at-a-glance">Commands at a glance</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#1-install-once">1. Install (once)</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#2-check-the-installation-optional">2. Check the installation (optional)</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#3-try-it-on-the-example-data">3. Try it on the example data</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#4-prepare-your-files">4. Prepare your files</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#file-1-expression-data-required">File 1: expression data (required)</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#file-2-sample-sheet-optional-needed-to-compare-with-dna-tmb">File 2: sample sheet (optional, needed to compare with DNA TMB)</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#5-run-xtmb">5. Run xTMB</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#a-csv-or-tsv-table">A. CSV or TSV table</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#b-summarizedexperiment-rds-or-rda">B. SummarizedExperiment (.rds or .rda)</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#c-multiassayexperiment">C. MultiAssayExperiment</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#several-studies">Several studies</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#all-options">All options</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#6-your-results">6. Your results</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#reading-mystudy_xtmb_scorecsv">Reading myStudy_xTMB_score.csv</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#reading-mystudy_missing_genescsv">Reading myStudy_missing_genes.csv</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#reading-mystudy_validation_summarycsv-with-dna-tmb">Reading myStudy_validation_summary.csv (with DNA TMB)</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#7-use-it-from-r-without-pixi">7. Use it from R (without pixi)</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#8-common-problems">8. Common problems</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#9-not-supported-yet">9. Not supported yet</a>
+    </li>
+    </ul>
+                </li>
+              </ul>
+      </div>
+    </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+      <nav class="wy-nav-top" role="navigation" aria-label="Mobile navigation menu">
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href=".">xTMB</a>
+        
+      </nav>
+      <div class="wy-nav-content">
+        <div class="rst-content"><div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href="." class="icon icon-home" aria-label="Docs"></a></li>
+      <li class="breadcrumb-item active">How to use xTMB</li>
+    <li class="wy-breadcrumbs-aside">
+          <a href="https://github.com/bhklab/xtmb/edit/master/docs/index.md">Edit on xtmb</a>
+    </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+            <div class="section" itemprop="articleBody">
+              
+                <!-- Website home page: shows the user guide (docs/usage.md). Edit usage.md, not this file. -->
+<h1 id="how-to-use-xtmb">How to use xTMB</h1>
+<div class="admonition warning">
+<p class="admonition-title">In development (v0.1)</p>
+<p>xTMB v0.1 is being built now. Commands may still change.</p>
+</div>
+<p>xTMB estimates tumour mutational burden (TMB) from bulk tumour RNA-seq. For each sample it reports a predicted TMB rank within cancer type, an uncertainty estimate from a 50-model ensemble, and the gene coverage of the input. When DNA-based TMB is available, it also reports agreement between the two (Spearman correlation and TMB-high AUC).</p>
+<h2 id="commands-at-a-glance">Commands at a glance</h2>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>pixi install</code></td>
+<td>Sets up R and all packages xTMB needs. Run once.</td>
+</tr>
+<tr>
+<td><code>pixi run check-install</code></td>
+<td>Optional. Confirms xTMB gives the correct answers on your computer (PASS / FAIL).</td>
+</tr>
+<tr>
+<td><code>pixi run predict --input &lt;file&gt;</code></td>
+<td>Scores your data. Add <code>--clin &lt;file&gt;</code> to compare with DNA TMB.</td>
+</tr>
+<tr>
+<td><code>pixi run predict --help</code></td>
+<td>Lists every option.</td>
+</tr>
+<tr>
+<td><code>pixi run example</code></td>
+<td>Runs xTMB on the bundled example data in all three formats.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="1-install-once">1. Install (once)</h2>
+<p>You need <a href="https://pixi.sh/latest/">pixi</a>. It installs R and every package xTMB needs, so you don't have to set up R yourself.</p>
+<pre><code class="language-bash"># 1. install pixi (macOS / Linux; see pixi.sh for Windows)
+curl -fsSL https://pixi.sh/install.sh | bash
+
+# 2. get xTMB
+git clone https://github.com/bhklab/xtmb
+cd xtmb
+
+# 3. set up the environment (takes a few minutes the first time)
+pixi install
+</code></pre>
+<p>Works on Linux, macOS and Windows.</p>
+<div class="admonition note">
+<p class="admonition-title">Windows and SummarizedExperiment</p>
+<p>On Windows, pixi installs everything except the two Bioconductor packages, because conda has no Windows builds of them. CSV/TSV input works as normal. For SE/MAE input, run this once in R:
+<code>BiocManager::install(c("SummarizedExperiment", "MultiAssayExperiment"))</code></p>
+</div>
+<h2 id="2-check-the-installation-optional">2. Check the installation (optional)</h2>
+<p>This makes sure xTMB gives the right answers on your computer, before you use it on your own data.</p>
+<pre><code class="language-bash">pixi run check-install
+</code></pre>
+<p>xTMB comes with 20 example tumours whose correct scores are already known. This command scores them again and checks that the answers match. If everything is fine, you see <strong>PASS</strong>:</p>
+<pre><code>── 1. Installation check ───────────────────────────────────
+✔ Model files intact (checksums OK)
+✔ Reference scores reproduced: 20/20 samples (max difference 7.8e-16)   PASS
+</code></pre>
+<ul>
+<li><strong>Model files intact:</strong> the model files were not damaged or changed.</li>
+<li><strong>Reference scores reproduced:</strong> your installation gives the same scores as the original model.</li>
+</ul>
+<p>You don't need to run this yourself: <code>pixi run predict</code> does the same check every time and saves the result as <code>check_install.txt</code> next to your scores. Run it on its own only if you want to test your setup before your data are ready. If it says <strong>FAIL</strong>, see <a href="#8-common-problems">Common problems</a>.</p>
+<h2 id="3-try-it-on-the-example-data">3. Try it on the example data</h2>
+<p>xTMB comes with example data: 20 TCGA tumours (10 melanoma, 10 bladder) with their DNA TMB. Run it in the format closest to your own data. These are the same commands you will use later, with your own file names.</p>
+<p><strong>CSV table + sample sheet</strong> (most common):</p>
+<pre><code class="language-bash">pixi run predict --input inst/extdata/xtmb_example_expr.csv.gz --clin inst/extdata/xtmb_example_clin.csv
+</code></pre>
+<p><strong>SummarizedExperiment</strong> (sample sheet is read from <code>colData</code>):</p>
+<pre><code class="language-bash">pixi run predict --input inst/extdata/xtmb_example_se.rds
+</code></pre>
+<p><strong>MultiAssayExperiment</strong>:</p>
+<pre><code class="language-bash">pixi run predict --input inst/extdata/xtmb_example_mae.rds
+</code></pre>
+<p>Results go to <code>results/xtmb_example/</code>. <a href="#6-your-results">Section 6</a> explains each file. To run all three at once: <code>pixi run example</code>.</p>
+<hr />
+<h2 id="4-prepare-your-files">4. Prepare your files</h2>
+<h3 id="file-1-expression-data-required">File 1: expression data (required)</h3>
+<p><strong>Formats</strong></p>
+<table>
+<thead>
+<tr>
+<th>Format</th>
+<th>Details</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Table</td>
+<td><code>.csv</code>, <code>.tsv</code> or <code>.txt</code>, optionally gzipped (<code>.gz</code>). First column = gene IDs, then one column per sample</td>
+</tr>
+<tr>
+<td>SummarizedExperiment</td>
+<td>saved as <code>.rds</code> / <code>.rda</code>. With several assays, xTMB picks the one named like "tpm" or "count"; choose another with <code>--assay</code></td>
+</tr>
+<tr>
+<td>MultiAssayExperiment</td>
+<td>saved as <code>.rds</code> / <code>.rda</code>. Name the RNA-seq experiment with <code>--experiment</code></td>
+</tr>
+</tbody>
+</table>
+<p>A CSV looks like this:</p>
+<pre><code>gene,S01,S02,S03
+TP53,12.4,30.1,8.7
+EGFR,5.2,0.9,44.0
+...
+</code></pre>
+<p><strong>Values.</strong> TPM or raw counts are preferred. The scale is detected automatically; set it with <code>--values</code> if you know it. Everything is converted to log2(TPM + 1), the scale the model was trained on.</p>
+<table>
+<thead>
+<tr>
+<th>Scale</th>
+<th><code>--values</code></th>
+<th>Typical source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TPM</td>
+<td><code>tpm</code></td>
+<td>most RNA-seq pipelines</td>
+</tr>
+<tr>
+<td>Raw counts</td>
+<td><code>counts</code></td>
+<td>converted to TPM with the training gene lengths</td>
+</tr>
+<tr>
+<td>log2(TPM + 1)</td>
+<td><code>log2tpm</code></td>
+<td>TCGA / recount3</td>
+</tr>
+<tr>
+<td>log2(TPM + 0.001)</td>
+<td><code>log2tpm_pseudo0.001</code></td>
+<td>some public immunotherapy datasets</td>
+</tr>
+<tr>
+<td>ln(TPM + 1)</td>
+<td><code>ln_tpm</code></td>
+<td>Hartwig, PCAWG</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Genes.</strong> HGNC symbols (<code>TP53</code>) or Ensembl IDs (<code>ENSG00000141510</code>, with or without version). Provide <strong>all</strong> genes, not a filtered list. Duplicate genes are merged; genes the model does not use are ignored.</p>
+<p><strong>Samples.</strong> Tumour tissue from solid tumours only (blood cancers and normal tissue are not supported).</p>
+<div class="admonition tip">
+<p class="admonition-title">Tip</p>
+<p>Compute TPM over the <em>full</em> transcriptome before removing any genes. If TPM was computed on a filtered gene set, give raw counts instead and xTMB will compute TPM correctly.</p>
+</div>
+<h3 id="file-2-sample-sheet-optional-needed-to-compare-with-dna-tmb">File 2: sample sheet (optional, needed to compare with DNA TMB)</h3>
+<p>One row per sample. A template is in <code>inst/extdata/clin_template.csv</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Needed?</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>sample_id</code></td>
+<td><strong>required</strong></td>
+<td><code>S01</code> (must match the expression column names exactly)</td>
+</tr>
+<tr>
+<td><code>cancer_type</code></td>
+<td>to compare with DNA TMB</td>
+<td><code>Melanoma</code></td>
+</tr>
+<tr>
+<td><code>dna_tmb</code></td>
+<td>to compare with DNA TMB</td>
+<td><code>12.3</code> (mut/Mb)</td>
+</tr>
+<tr>
+<td><code>tmb_assay</code></td>
+<td>recommended</td>
+<td><code>FoundationOne CDx</code>, <code>WES</code></td>
+</tr>
+<tr>
+<td><code>specimen_type</code></td>
+<td>recommended</td>
+<td><code>primary, FFPE</code></td>
+</tr>
+<tr>
+<td><code>treatment</code>, <code>response</code>, <code>os_months</code>, <code>os_event</code>, <code>pfs_months</code>, <code>pfs_event</code></td>
+<td>where available</td>
+<td><code>anti-PD-1</code>, <code>PR</code>, <code>14.2</code>, <code>1</code></td>
+</tr>
+</tbody>
+</table>
+<p>For an SE or MAE, the sample sheet is its <code>colData</code>, so you don't need a separate file.</p>
+<hr />
+<h2 id="5-run-xtmb">5. Run xTMB</h2>
+<p>One command does everything, in this order:</p>
+<ol>
+<li>checks the installation</li>
+<li>reads and checks your files</li>
+<li>detects the value scale and converts to log2(TPM + 1)</li>
+<li>matches gene IDs to the model genes</li>
+<li>scores every sample with the 50 models and reports coverage</li>
+<li>if <code>dna_tmb</code> is given, compares xTMB with DNA TMB</li>
+</ol>
+<h3 id="a-csv-or-tsv-table">A. CSV or TSV table</h3>
+<pre><code class="language-bash"># scores only
+pixi run predict --input myStudy_expr.csv
+
+# scores + comparison with DNA TMB
+pixi run predict --input myStudy_expr.csv --clin myStudy_clin.csv
+
+# gzipped raw counts (detected automatically; --values forces it)
+pixi run predict --input myStudy_counts.tsv.gz --values counts
+</code></pre>
+<h3 id="b-summarizedexperiment-rds-or-rda">B. SummarizedExperiment (<code>.rds</code> or <code>.rda</code>)</h3>
+<pre><code class="language-bash"># clinical data are read from colData(se)
+pixi run predict --input ICB_myStudy.rda
+
+# SE with several assays: choose one
+pixi run predict --input ICB_myStudy.rda --assay gene_expression
+</code></pre>
+<h3 id="c-multiassayexperiment">C. MultiAssayExperiment</h3>
+<pre><code class="language-bash"># one experiment: picked automatically
+pixi run predict --input myStudy_MAE.rds
+
+# several experiments: choose the RNA-seq one (and its assay, if it has several)
+pixi run predict --input myStudy_MAE.rds --experiment gene_expression --assay gene_expression
+</code></pre>
+<h3 id="several-studies">Several studies</h3>
+<p>Run <code>pixi run predict</code> once per study; each run writes its own folder under <code>results/</code>.</p>
+<h3 id="all-options">All options</h3>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Default</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--input</code></td>
+<td>(required)</td>
+<td>expression file: <code>.csv</code> / <code>.tsv</code> / <code>.txt</code> (optionally <code>.gz</code>), or an SE/MAE saved as <code>.rds</code> / <code>.rda</code></td>
+</tr>
+<tr>
+<td><code>--clin</code></td>
+<td>none</td>
+<td>sample sheet (CSV/TSV input; SE/MAE use <code>colData</code>)</td>
+</tr>
+<tr>
+<td><code>--assay</code></td>
+<td>detected</td>
+<td>which assay inside an SE/MAE</td>
+</tr>
+<tr>
+<td><code>--experiment</code></td>
+<td>detected</td>
+<td>which experiment inside an MAE</td>
+</tr>
+<tr>
+<td><code>--values</code></td>
+<td><code>auto</code></td>
+<td>value scale, see <a href="#file-1-expression-data-required">Values</a></td>
+</tr>
+<tr>
+<td><code>--study_id</code></td>
+<td>file name</td>
+<td>name used for the output folder and files</td>
+</tr>
+<tr>
+<td><code>--out</code></td>
+<td><code>results/</code></td>
+<td>where results are written</td>
+</tr>
+<tr>
+<td><code>--model</code></td>
+<td><code>xtmb_v1.0</code></td>
+<td>model version</td>
+</tr>
+<tr>
+<td><code>--tmb_high</code></td>
+<td><code>10</code></td>
+<td>DNA TMB cutoff (mut/Mb) for the TMB-high AUC</td>
+</tr>
+<tr>
+<td><code>--skip_check_install</code></td>
+<td>off</td>
+<td>skip the automatic installation check</td>
+</tr>
+<tr>
+<td><code>--quiet</code></td>
+<td>off</td>
+<td>print nothing except errors</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="6-your-results">6. Your results</h2>
+<p>Everything goes in one folder per study:</p>
+<pre><code>results/myStudy/
+├── myStudy_xTMB_score.csv            # main result: one row per sample
+├── myStudy_missing_genes.csv         # important model genes your data lack
+├── myStudy_validation_summary.csv    # only if dna_tmb was given
+├── myStudy_xTMB_vs_DNA_TMB.pdf       # only if dna_tmb was given
+├── check_install.txt                 # installation check: PASS / FAIL
+└── run_info.json                     # package + model version, input type, command, date
+</code></pre>
+<p>No expression data is copied into the results folder, so it is safe to share. <code>run_info.json</code> records everything needed to repeat the run.</p>
+<h3 id="reading-mystudy_xtmb_scorecsv">Reading <code>myStudy_xTMB_score.csv</code></h3>
+<table>
+<thead>
+<tr>
+<th>sample_id</th>
+<th>xtmb_score</th>
+<th>xtmb_sd</th>
+<th>gene_coverage_pct</th>
+<th>weight_coverage_pct</th>
+<th>coverage_flag</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S01</td>
+<td>0.71</td>
+<td>0.04</td>
+<td>98.2</td>
+<td>99.1</td>
+<td>OK</td>
+</tr>
+<tr>
+<td>S02</td>
+<td>0.22</td>
+<td>0.05</td>
+<td>85.0</td>
+<td>88.4</td>
+<td>WARN</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong><code>xtmb_score</code></strong> (about 0–1): the predicted TMB <em>rank</em> of the tumour within its cancer type. 0.8 means "higher TMB than about 80% of tumours of this type". It is <strong>not</strong> mutations per Mb.</li>
+<li><strong><code>xtmb_sd</code></strong>: how much the 50 models disagree. Smaller means more certain.</li>
+<li><strong><code>weight_coverage_pct</code></strong>: how much of the model your data covers, weighted by gene importance. This matters more than the plain gene count.</li>
+<li><strong><code>coverage_flag</code></strong>: <code>OK</code> (≥ 90%), <code>WARN</code> (70–90%: use with care), <code>FAIL</code> (&lt; 70%: don't trust the score).</li>
+</ul>
+<h3 id="reading-mystudy_missing_genescsv">Reading <code>myStudy_missing_genes.csv</code></h3>
+<p>The important model genes your data lack, most important first. Use it to check whether your pipeline dropped genes.</p>
+<h3 id="reading-mystudy_validation_summarycsv-with-dna-tmb">Reading <code>myStudy_validation_summary.csv</code> (with DNA TMB)</h3>
+<ul>
+<li><strong>Spearman ρ within each cancer type</strong>, computed separately for each TMB assay (the main result)</li>
+<li><strong>Pooled ρ</strong> across all samples, and the <strong>mean ρ</strong> across cancer types</li>
+<li><strong>TMB-high AUC</strong>: how well xTMB separates DNA TMB ≥ 10 mut/Mb from &lt; 10 (change with <code>--tmb_high</code>)</li>
+<li>Cancer types with fewer than 10 samples are listed without ρ</li>
+</ul>
+<p>Result on the bundled example data (20 TCGA tumours):</p>
+<table>
+<thead>
+<tr>
+<th>Cancer type</th>
+<th>n</th>
+<th>Spearman ρ</th>
+<th>TMB-high AUC</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>BLCA</td>
+<td>10</td>
+<td>0.83</td>
+<td>0.88</td>
+</tr>
+<tr>
+<td>SKCM</td>
+<td>10</td>
+<td>0.72</td>
+<td>0.90</td>
+</tr>
+<tr>
+<td>All (pooled)</td>
+<td>20</td>
+<td>0.76</td>
+<td>0.85</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="7-use-it-from-r-without-pixi">7. Use it from R (without pixi)</h2>
+<p>If you already work in R, you can call the functions directly:</p>
+<pre><code class="language-r">remotes::install_github(&quot;bhklab/xtmb&quot;)
+library(xtmb)
+
+res &lt;- xtmb_predict(&quot;myStudy_expr.csv&quot;)       # a file path, or an SE / MAE / matrix already in R
+head(res)
+
+val &lt;- xtmb_compare_dna(res, clin = &quot;myStudy_clin.csv&quot;)
+val$summary
+</code></pre>
+<hr />
+<h2 id="8-common-problems">8. Common problems</h2>
+<p>xTMB stops with a message when the input can't be scored (file missing or unknown type, non-numeric values, missing or duplicate sample IDs, sample sheet not matching). It warns but continues when values look log-transformed, more than 10% of values are missing, fewer than 1,000 genes are given, or fewer than half of the model genes are found.</p>
+<table>
+<thead>
+<tr>
+<th>Message</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Sample IDs don't match the sample sheet</code></td>
+<td>Make the expression column names and <code>sample_id</code> identical</td>
+</tr>
+<tr>
+<td><code>The sample sheet has no sample_id column</code></td>
+<td>Rename your ID column to <code>sample_id</code>, as in the template</td>
+</tr>
+<tr>
+<td><code>To compare with DNA TMB the sample sheet needs cancer_type</code></td>
+<td>Add the column, spelled exactly as in the template</td>
+</tr>
+<tr>
+<td><code>Values look log-transformed</code></td>
+<td>If they are not, set <code>--values tpm</code> or <code>--values counts</code></td>
+</tr>
+<tr>
+<td><code>Fewer than half of the model genes were found</code></td>
+<td>Check that gene IDs are HGNC symbols or Ensembl IDs</td>
+</tr>
+<tr>
+<td><code>coverage_flag = FAIL</code></td>
+<td>Your gene list is incomplete. Check <code>myStudy_missing_genes.csv</code> and re-export with all genes</td>
+</tr>
+<tr>
+<td><code>SummarizedExperiment is not installed</code> (Windows)</td>
+<td>Run <code>BiocManager::install(c("SummarizedExperiment", "MultiAssayExperiment"))</code></td>
+</tr>
+<tr>
+<td><code>check_install: FAIL</code></td>
+<td>Run <code>pixi install</code> again. If it still fails, send <code>check_install.txt</code> to the contact below</td>
+</tr>
+</tbody>
+</table>
+<h2 id="9-not-supported-yet">9. Not supported yet</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Several studies in one command</td>
+<td>Planned; run once per study for now</td>
+</tr>
+<tr>
+<td>Blood cancers, normal tissue</td>
+<td>Not supported (excluded from training)</td>
+</tr>
+<tr>
+<td>Output in mutations per Mb</td>
+<td>By design: the score is a rank within cancer type</td>
+</tr>
+<tr>
+<td>Retraining on a new cohort</td>
+<td>Planned for a later version</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Contact:</strong> Nasim Bondar Sahebi, <a href="mailto:nasim.bondarsahebi@uhn.ca">nasim.bondarsahebi@uhn.ca</a></p>
+              
+            </div>
+          </div><footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <!-- Copyright etc -->
+  </div>
+
+  Built with <a href="https://www.mkdocs.org/">MkDocs</a> using a <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>.
+</footer>
+          
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <div class="rst-versions" role="note" aria-label="Versions">
+  <span class="rst-current-version" data-toggle="rst-current-version">
+    
+        <span>
+          <a href="https://github.com/bhklab/xtmb" class="fa fa-code-fork" style="color: #fcfcfc"> xtmb</a>
+        </span>
+    
+    
+    
+  </span>
+</div>
+    <script src="js/jquery-3.6.0.min.js"></script>
+    <script>var base_url = ".";</script>
+    <script src="js/theme_extra.js"></script>
+    <script src="js/theme.js"></script>
+      <script src="search/main.js"></script>
+    <script>
+        jQuery(function () {
+            SphinxRtdTheme.Navigation.enable(true);
+        });
+    </script>
+
+</body>
+</html>
+
+<!--
+MkDocs version : 1.6.1
+Build Date UTC : 2026-11-30 14:31:13.641765+00:00
+-->
