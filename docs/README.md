@@ -57,9 +57,6 @@ pixi run check-install             # installation check -> PASS / FAIL
 
 ## Documentation
 
+Documentation website: **<https://bhklab.github.io/xtmb>**
+
 - [How to use xTMB](usage.md): install, input files, every way to run it, reading the output, common problems
-
-## Related
-
-- [PredictIO](https://github.com/bhklab/PredictIO_Nextflow): xTMB will be available as a signature in the PredictIO pipeline.
-- Paper analyses and figures are kept in a separate reproducibility repository.
