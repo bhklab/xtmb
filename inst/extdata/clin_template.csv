@@ -1,0 +1,2 @@
+sample_id,cancer_type,dna_tmb,tmb_assay,specimen_type,treatment,line_of_therapy,biopsy_timing,response,os_months,os_event,pfs_months,pfs_event,age,sex,stage,msi_status
+S01,Melanoma,12.3,FoundationOne CDx,"primary, FFPE",anti-PD-1,1,before treatment,PR,24.1,0,11.5,1,64,F,IV,MSS
