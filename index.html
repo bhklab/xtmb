@@ -193,7 +193,7 @@ pixi install
 <p><strong>MultiAssayExperiment</strong>:</p>
 <pre><code class="language-bash">pixi run predict --input inst/extdata/xtmb_example_mae.rds
 </code></pre>
-<p>Results go to <code>results/xtmb_example/</code>. <a href="#6-your-results">Section 6</a> explains each file. To run all three at once: <code>pixi run example</code>.</p>
+<p>Results go to <code>data/results/xtmb_example/&lt;date-time&gt;/</code>. <a href="#6-your-results">Section 6</a> explains each file. To run all three at once: <code>pixi run example</code>.</p>
 <hr />
 <h2 id="4-prepare-your-files">4. Prepare your files</h2>
 <h3 id="file-1-expression-data-required">File 1: expression data (required)</h3>
@@ -348,7 +348,7 @@ pixi run predict --input myStudy_MAE.rds
 pixi run predict --input myStudy_MAE.rds --experiment gene_expression --assay gene_expression
 </code></pre>
 <h3 id="several-studies">Several studies</h3>
-<p>Run <code>pixi run predict</code> once per study; each run writes its own folder under <code>results/</code>.</p>
+<p>Run <code>pixi run predict</code> once per study; each run writes its own folder under <code>data/results/</code>.</p>
 <h3 id="all-options">All options</h3>
 <table>
 <thead>
@@ -391,8 +391,8 @@ pixi run predict --input myStudy_MAE.rds --experiment gene_expression --assay ge
 </tr>
 <tr>
 <td><code>--out</code></td>
-<td><code>results/</code></td>
-<td>where results are written</td>
+<td><code>data/results/</code></td>
+<td>where results are written (inside <code>&lt;study&gt;/&lt;date-time&gt;/</code>)</td>
 </tr>
 <tr>
 <td><code>--model</code></td>
@@ -408,8 +408,8 @@ pixi run predict --input myStudy_MAE.rds --experiment gene_expression --assay ge
 </table>
 <hr />
 <h2 id="6-your-results">6. Your results</h2>
-<p>Everything goes in one folder per study:</p>
-<pre><code>results/myStudy/
+<p>Every run gets its own folder, named by study and the date and time it started, so earlier results are never overwritten:</p>
+<pre><code>data/results/myStudy/2026-11-30_14-05-12/
 ├── myStudy_xTMB_score.csv            # main result: one row per sample
 ├── myStudy_missing_genes.csv         # important model genes your data lack
 ├── myStudy_validation_summary.csv    # only if dna_tmb was given
@@ -701,5 +701,5 @@ val$summary
 
 <!--
 MkDocs version : 1.6.1
-Build Date UTC : 2026-11-30 21:13:06.046509+00:00
+Build Date UTC : 2026-11-30 21:14:14.037995+00:00
 -->
