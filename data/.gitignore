@@ -6,3 +6,4 @@ procdata/*
 
 results/*
 !results/README.md
+!results/examples/

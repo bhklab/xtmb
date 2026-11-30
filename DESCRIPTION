@@ -1,0 +1,21 @@
+Package: xtmb
+Type: Package
+Title: Predict Tumour Mutational Burden from RNA-seq with the xTMB Model
+Version: 0.1.0
+Authors@R: person("Nasim", "Bondar Sahebi", email = "nasim.bondarsahebi@uhn.ca",
+    role = c("aut", "cre"))
+Description: Applies the frozen, versioned xTMB model (an ensemble of 50 LASSO
+    models trained on TCGA primary tumours, log2(TPM+1)) to bulk tumour RNA-seq.
+    Returns one score per sample, its spread across the 50 models, and a
+    gene-coverage report. Runs offline; the model ships as plain,
+    checksum-protected coefficient tables.
+License: MIT + file LICENSE
+URL: https://github.com/bhklab/xtmb
+BugReports: https://github.com/bhklab/xtmb/issues
+Encoding: UTF-8
+Depends: R (>= 4.1)
+Imports: cli (>= 3.6.0), rlang, Matrix, jsonlite, data.table, R.utils, methods, stats, utils, tools
+Suggests: testthat (>= 3.0.0), glmnet, optparse, SummarizedExperiment,
+    MultiAssayExperiment
+Config/testthat/edition: 3
+Config/roxygen2/version: 8.1.0

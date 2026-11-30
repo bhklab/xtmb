@@ -79,7 +79,7 @@ pixi run predict --input inst/extdata/xtmb_example_se.rds
 pixi run predict --input inst/extdata/xtmb_example_mae.rds
 ```
 
-Results go to `results/xtmb_example/`. [Section 6](#6-your-results) explains each file. To run all three at once: `pixi run example`.
+Results go to `data/results/xtmb_example/<date-time>/`. [Section 6](#6-your-results) explains each file. To run all three at once: `pixi run example`.
 
 ---
 
@@ -183,7 +183,7 @@ pixi run predict --input myStudy_MAE.rds --experiment gene_expression --assay ge
 
 ### Several studies
 
-Run `pixi run predict` once per study; each run writes its own folder under `results/`.
+Run `pixi run predict` once per study; each run writes its own folder under `data/results/`.
 
 ### All options
 
@@ -195,7 +195,7 @@ Run `pixi run predict` once per study; each run writes its own folder under `res
 | `--experiment` | detected | which experiment inside an MAE |
 | `--values` | `auto` | value scale, see [Values](#file-1-expression-data-required) |
 | `--study_id` | file name | name used for the output folder and files |
-| `--out` | `results/` | where results are written |
+| `--out` | `data/results/` | where results are written (inside `<study>/<date-time>/`) |
 | `--model` | `xtmb_v1.0` | model version |
 | `--quiet` | off | print nothing except errors |
 
@@ -203,10 +203,10 @@ Run `pixi run predict` once per study; each run writes its own folder under `res
 
 ## 6. Your results
 
-Everything goes in one folder per study:
+Every run gets its own folder, named by study and the date and time it started, so earlier results are never overwritten:
 
 ```
-results/myStudy/
+data/results/myStudy/2026-11-30_14-05-12/
 ├── myStudy_xTMB_score.csv            # main result: one row per sample
 ├── myStudy_missing_genes.csv         # important model genes your data lack
 ├── myStudy_validation_summary.csv    # only if dna_tmb was given
