@@ -178,13 +178,9 @@ pixi install
 </code></pre>
 <p>xTMB comes with 20 example tumours whose correct scores are already known. This command scores them again and checks that the answers match. If everything is fine, you see <strong>PASS</strong>:</p>
 <pre><code>── 1. Installation check ───────────────────────────────────
-✔ Model files intact (checksums OK)
-✔ Reference scores reproduced: 20/20 samples (max difference 7.8e-16)   PASS
+✔ Model files are complete and unchanged
+✔ Example data gives the expected scores: 20/20 samples   PASS
 </code></pre>
-<ul>
-<li><strong>Model files intact:</strong> the model files were not damaged or changed.</li>
-<li><strong>Reference scores reproduced:</strong> your installation gives the same scores as the original model.</li>
-</ul>
 <p>You don't need to run this yourself: <code>pixi run predict</code> does the same check every time and saves the result as <code>check_install.txt</code> next to your scores. Run it on its own only if you want to test your setup before your data are ready. If it says <strong>FAIL</strong>, see <a href="#8-common-problems">Common problems</a>.</p>
 <h2 id="3-try-it-on-the-example-data">3. Try it on the example data</h2>
 <p>xTMB comes with example data: 20 TCGA tumours (10 melanoma, 10 bladder) with their DNA TMB. Run it in the format closest to your own data. These are the same commands you will use later, with your own file names.</p>
@@ -642,5 +638,5 @@ val$summary
 
 <!--
 MkDocs version : 1.6.1
-Build Date UTC : 2026-11-30 15:24:10.342738+00:00
+Build Date UTC : 2026-11-30 15:28:14.218146+00:00
 -->
