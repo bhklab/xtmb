@@ -1,0 +1,17 @@
+{
+  "model_version": "xtmb_v1.0",
+  "model_run": "xtmb_pipeline_rank_log2tpm_no_LAML",
+  "source_rds": "outputs/model/Lasso/TCGA/xtmb_pipeline_rank_log2tpm_no_LAML/pooled/lasso_results_prcoding.rds",
+  "lambda": "lambda.min",
+  "n_repeats": 50,
+  "input_scale": "log2(TPM + 1), where transcripts per million (TPM) are calculated across all recount3 reference genes using gene lengths (bp_length)",
+  "gene_reference": "recount3 gene annotation based on GENCODE version 26 (56,937 genes)",
+  "target": "Within-cancer-type rank of log-transformed tumor mutational burden (TMB), scaled to 0-1. TMB was derived from The Cancer Genome Atlas (TCGA) Multi-Center Mutation Calling (MC3) data, excluding acute myeloid leukemia (LAML).",
+  "exported": "2026-11-18 17:27:59 EST",
+  "max_abs_diff_vs_glmnet": 2.22044604925031e-16,
+  "files": {
+    "coefficients.tsv.gz": "a30c6444de9e8285ade85d368bf8f84d",
+    "panels.tsv.gz": "f7ea04b2182f243018bef51831feec7c",
+    "genes.tsv.gz": "f9c337871f197aa69b68640fb9fde484"
+  }
+}
