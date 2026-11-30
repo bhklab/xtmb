@@ -32,6 +32,7 @@ pip = "*"
 r-base = ">=4.3"
 r-matrix = "*"
 "r-data.table" = "*"
+"r-r.utils" = "*"                                # lets data.table read the .gz model files
 r-jsonlite = "*"
 r-optparse = "*"
 r-testthat = ">=3.0"
