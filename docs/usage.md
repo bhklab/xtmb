@@ -3,7 +3,7 @@
 !!! warning "In development (v0.1)"
     xTMB v0.1 is being built now. Commands may still change.
 
-xTMB estimates tumour mutational burden (TMB) from bulk tumour RNA-seq. For each sample it reports a predicted TMB rank within cancer type, an uncertainty estimate from a 50-model ensemble, and the gene coverage of the input. When DNA-based TMB is available, it also reports agreement between the two (Spearman correlation and TMB-high AUC).
+xTMB estimates tumour mutational burden (TMB) from bulk tumour RNA-seq. For each sample it reports a predicted TMB rank within cancer type, an uncertainty estimate from a 50-model ensemble, and the gene coverage of the input. When DNA-based TMB is available, it also reports agreement between the two (Spearman correlation, and AUC / AUPR for TMB-high tumours).
 
 ## Commands at a glance
 
@@ -55,7 +55,7 @@ xTMB comes with 20 example tumours whose correct scores are already known. This 
 ✔ Example data gives the expected scores: 20/20 samples   PASS
 ```
 
-You don't need to run this yourself: `pixi run predict` does the same check every time and saves the result as `check_install.txt` next to your scores. Run it on its own only if you want to test your setup before your data are ready. If it says **FAIL**, see [Common problems](#8-common-problems).
+This only tests your installation, not your data. Run it once after installing. If it says **FAIL**, see [Common problems](#8-common-problems).
 
 ## 3. Try it on the example data
 
@@ -142,12 +142,11 @@ For an SE or MAE, the sample sheet is its `colData`, so you don't need a separat
 
 One command does everything, in this order:
 
-1. checks the installation
-2. reads and checks your files
-3. detects the value scale and converts to log2(TPM + 1)
-4. matches gene IDs to the model genes
-5. scores every sample with the 50 models and reports coverage
-6. if `dna_tmb` is given, compares xTMB with DNA TMB
+1. reads and checks your files
+2. detects the value scale and converts to log2(TPM + 1)
+3. matches gene IDs to the model genes
+4. scores every sample with the 50 models and reports coverage
+5. if `dna_tmb` is given, compares xTMB with DNA TMB
 
 ### A. CSV or TSV table
 
@@ -198,8 +197,6 @@ Run `pixi run predict` once per study; each run writes its own folder under `res
 | `--study_id` | file name | name used for the output folder and files |
 | `--out` | `results/` | where results are written |
 | `--model` | `xtmb_v1.0` | model version |
-| `--tmb_high` | `10` | DNA TMB cutoff (mut/Mb) for the TMB-high AUC |
-| `--skip_check_install` | off | skip the automatic installation check |
 | `--quiet` | off | print nothing except errors |
 
 ---
@@ -213,8 +210,7 @@ results/myStudy/
 ├── myStudy_xTMB_score.csv            # main result: one row per sample
 ├── myStudy_missing_genes.csv         # important model genes your data lack
 ├── myStudy_validation_summary.csv    # only if dna_tmb was given
-├── myStudy_xTMB_vs_DNA_TMB.pdf       # only if dna_tmb was given
-├── check_install.txt                 # installation check: PASS / FAIL
+├── myStudy_xTMB_vs_DNA_TMB.pdf       # only if dna_tmb was given: xTMB vs DNA TMB rank, per cancer type
 └── run_info.json                     # package + model version, input type, command, date
 ```
 
@@ -238,18 +234,43 @@ The important model genes your data lack, most important first. Use it to check 
 
 ### Reading `myStudy_validation_summary.csv` (with DNA TMB)
 
-- **Spearman ρ within each cancer type**, computed separately for each TMB assay (the main result)
-- **Pooled ρ** across all samples, and the **mean ρ** across cancer types
-- **TMB-high AUC**: how well xTMB separates DNA TMB ≥ 10 mut/Mb from < 10 (change with `--tmb_high`)
-- Cancer types with fewer than 10 samples are listed without ρ
+Everything is computed separately for each TMB assay, because different DNA tests give different mut/Mb for the same tumour.
+
+**Rows**
+
+| Row | What it is |
+|---|---|
+| one row per cancer type | **The main result.** Only the tumours of that cancer type |
+| `ALL (pooled)` | All tumours together, as one group. DNA TMB is first ranked 0–1 within each cancer type (as the model was trained), so tumours of different cancer types are compared fairly |
+| `ALL (median of cancer types)` | The median of the cancer-type rows. A summary, not a new test, so it has no p-value |
+
+**Columns**
+
+| Column | Meaning |
+|---|---|
+| `n`, `n_cancer_types` | Number of tumours and of cancer types in the row |
+| `spearman_rho`, `p_value` | Do xTMB and DNA TMB put the tumours in the same order? 1 = same order, 0 = no relation |
+| `n_high_top20` | Number of TMB-high tumours. TMB-high = **the top 20% of DNA TMB within the cancer type** |
+| `auc_top20`, `aupr_top20` | How well xTMB finds the TMB-high tumours (see below) |
+| `aupr_baseline_top20` | The AUPR expected by chance (0.2, the share of TMB-high tumours). Compare `aupr_top20` with it |
+
+- **AUC** (main): if you pick one TMB-high and one TMB-low tumour, how often xTMB scores the TMB-high one higher. 1 = always, 0.5 = chance. It does not depend on how common TMB-high is, so it compares fairly across cohorts.
+- **AUPR**: how many of the tumours xTMB ranks highest are really TMB-high. It depends on how common TMB-high is, so always read it next to its baseline.
+- Cancer types with fewer than 10 samples are listed without ρ; AUC and AUPR need at least 2 TMB-high and 2 TMB-low tumours.
+
+!!! note "Why top 20% and not a fixed cutoff such as 10 mut/Mb?"
+    The xTMB score is a rank *within* the cancer type: a high score means "high for this cancer type". A fixed cutoff in mut/Mb means something different in each cancer type (few prostate tumours reach 10 mut/Mb, most melanomas do) and in each DNA assay. The top 20% within the cancer type is the definition the model was trained and evaluated with.
 
 Result on the bundled example data (20 TCGA tumours):
 
-| Cancer type | n | Spearman ρ | TMB-high AUC |
-|---|---|---|---|
-| BLCA | 10 | 0.83 | 0.88 |
-| SKCM | 10 | 0.72 | 0.90 |
-| All (pooled) | 20 | 0.76 | 0.85 |
+| Cancer type | n | Spearman ρ | p-value | AUC | AUPR (chance 0.2) |
+|---|---|---|---|---|---|
+| BLCA | 10 | 0.83 | 0.003 | 0.88 | 0.71 |
+| SKCM | 10 | 0.72 | 0.019 | 1.00 | 1.00 |
+| All (pooled) | 20 | 0.77 | < 0.001 | 0.91 | 0.75 |
+| All (median of cancer types) | 20 | 0.78 | – | 0.94 | 0.85 |
+
+This example is small (10 tumours per cancer type, 2 TMB-high per cancer type by the top-20% definition): it shows the output, not the accuracy of the model.
 
 ---
 
@@ -283,7 +304,7 @@ xTMB stops with a message when the input can't be scored (file missing or unknow
 | `Fewer than half of the model genes were found` | Check that gene IDs are HGNC symbols or Ensembl IDs |
 | `coverage_flag = FAIL` | Your gene list is incomplete. Check `myStudy_missing_genes.csv` and re-export with all genes |
 | `SummarizedExperiment is not installed` (Windows) | Run `BiocManager::install(c("SummarizedExperiment", "MultiAssayExperiment"))` |
-| `check_install: FAIL` | Run `pixi install` again. If it still fails, send `check_install.txt` to the contact below |
+| Installation check says `FAIL` | Run `pixi install` again. If it still fails, send the output of `pixi run check-install` to the contact below |
 
 ## 9. Not supported yet
 
