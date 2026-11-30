@@ -57,5 +57,4 @@ pixi run check-install             # installation check -> PASS / FAIL
 
 ## Documentation
 
-- [How to use xTMB](usage.md): install, input files, every way to run it, reading the output, common problems
-- [Documentation website](https://bhklab.github.io/xtmb): the same guide, easier to browse
+- [How to use xTMB](https://bhklab.github.io/xtmb): install, input files, every way to run it, reading the output, common problems
