@@ -28,12 +28,33 @@ ipython = "*"
 ipykernel = "*"
 jupyterlab = "*"
 pip = "*"
+# ---- xTMB R package ---------------------------------------------------------
+r-base = ">=4.3"
+r-matrix = "*"
+"r-data.table" = "*"
+r-jsonlite = "*"
+r-optparse = "*"
+r-testthat = ">=3.0"
+r-glmnet = "*"                                  # for glmnet parity test
+
+# SE / MAE input (optional in DESCRIPTION). Bioconda has no Windows builds, so on
+# Windows pixi installs everything except these: CSV/TSV input works, and SE/MAE users
+# can add them with BiocManager::install(c("SummarizedExperiment", "MultiAssayExperiment")).
+[target.unix.dependencies]
+bioconductor-summarizedexperiment = "*"
+bioconductor-multiassayexperiment = "*"
 
 [pypi-dependencies]
 damply = ">=0.10.0, <0.11"
 
 [tasks]
 example_script = {cmd="python $SCRIPTS/example_script.py", description="Run an example script"}
+
+install-pkg = { cmd = "R CMD INSTALL --no-multiarch --no-test-load .", description = "Install the xtmb R package into the pixi environment" }
+test        = { cmd = "Rscript -e 'testthat::test_local()'", description = "Run the xtmb unit tests" }
+check       = { cmd = "R CMD build --no-build-vignettes . && R CMD check --no-manual xtmb_*.tar.gz", description = "R CMD check the package" }
+verify      = { cmd = "Rscript -e 'xtmb::xtmb_verify()'", depends-on = ["install-pkg"], description = "Score the bundled test data and report PASS/FAIL" }
+predict     = { cmd = "Rscript inst/scripts/xtmb.R predict", depends-on = ["install-pkg"], description = "Score RNA-seq: pixi run predict --expr <file> [--clin <file>] --out <dir>" }
 
 ############################################## QUALITY ###############################################
 # Quality includes linting, type checking, and formatting
