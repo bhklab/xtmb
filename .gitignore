@@ -382,3 +382,6 @@ site/
 # models/
 # sandbox/
 # etc.
+
+# Personal planning notes 
+docs/plan.md
