@@ -2,7 +2,7 @@
 
 **Authors:** [Nasim Bondar Sahebi](https://github.com/sogolsahebi)
 
-**Contact:** [sogolsahebi@users.noreply.github.com](mailto:sogolsahebi@users.noreply.github.com)
+**Contact:** [nasim.bondarsahebi@uhn.ca](mailto:nasim.bondarsahebi@uhn.ca)
 
 **Description:** xTMB: an RNA-based predictor of tumour mutational burden for bulk and single-cell transcriptomes
 
