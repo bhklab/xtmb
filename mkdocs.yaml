@@ -7,6 +7,11 @@ site_author: Nasim Bondar Sahebi
 # The directory where the documentation files are located
 docs_dir: docs
 
+# Private planning notes (git-ignored): never build them into the site
+exclude_docs: |
+    plan.md
+    *_template.md
+
 # The directory where the documentation is built (add to .gitignore if changed)
 site_dir: site
 
@@ -20,11 +25,13 @@ dev_addr: 127.0.0.1:8003
 # The layout of the navigation links
 nav:
   - Home: README.md
-  - Usage: usage.md
-  - Data Sources: data_sources.md
-  - Developer Notes: devnotes.md
+  - How to use xTMB: usage.md
 
 theme: readthedocs
+
+markdown_extensions:
+    - admonition                        # renders the !!! note / tip / warning boxes
+    - tables
 
 plugins:
     - search                            # necessary for search functionality to work
