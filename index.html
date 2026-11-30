@@ -42,15 +42,17 @@
               <ul class="current">
                 <li class="toctree-l1 current"><a class="reference internal current" href="#">Home</a>
     <ul class="current">
-    <li class="toctree-l2"><a class="reference internal" href="#set-up">Set Up</a>
-        <ul>
-    <li class="toctree-l3"><a class="reference internal" href="#prerequisites">Prerequisites</a>
+    <li class="toctree-l2"><a class="reference internal" href="#quick-start">Quick start</a>
     </li>
-    <li class="toctree-l3"><a class="reference internal" href="#installation">Installation</a>
+    <li class="toctree-l2"><a class="reference internal" href="#all-commands">All commands</a>
     </li>
-        </ul>
+    <li class="toctree-l2"><a class="reference internal" href="#whats-in-the-package">What's in the package</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#model">Model</a>
     </li>
     <li class="toctree-l2"><a class="reference internal" href="#documentation">Documentation</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#related">Related</a>
     </li>
     </ul>
                 </li>
@@ -96,27 +98,66 @@
 <p><strong>Contact:</strong> <a href="mailto:nasim.bondarsahebi@uhn.ca">nasim.bondarsahebi@uhn.ca</a></p>
 <hr />
 <p><a href="https://github.com/prefix-dev/pixi"><img alt="pixi-badge" src="https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/prefix-dev/pixi/main/assets/badge/v0.json&amp;style=flat-square" /></a>
-<a href="https://github.com/astral-sh/ruff"><img alt="Ruff" src="https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json&amp;style=flat-square" /></a>
-<a href="https://github.com/squidfunk/mkdocs-material"><img alt="Built with Material for MkDocs" src="https://img.shields.io/badge/mkdocs--material-gray?logo=materialformkdocs&amp;style=flat-square" /></a></p>
-<p><img alt="GitHub last commit" src="https://img.shields.io/github/last-commit/bhklab/xtmb?style=flat-square" />
-<img alt="GitHub issues" src="https://img.shields.io/github/issues/bhklab/xtmb?style=flat-square" />
-<img alt="GitHub pull requests" src="https://img.shields.io/github/issues-pr/bhklab/xtmb?style=flat-square" />
-<img alt="GitHub contributors" src="https://img.shields.io/github/contributors/bhklab/xtmb?style=flat-square" />
+<img alt="GitHub last commit" src="https://img.shields.io/github/last-commit/bhklab/xtmb?style=flat-square" />
 <img alt="GitHub release (latest by date)" src="https://img.shields.io/github/v/release/bhklab/xtmb?style=flat-square" /></p>
-<h2 id="set-up">Set Up</h2>
-<h3 id="prerequisites">Prerequisites</h3>
-<p>Pixi is required to run this project.
-If you haven't installed it yet, <a href="https://pixi.sh/latest/">follow these instructions</a></p>
-<h3 id="installation">Installation</h3>
-<ol>
-<li>Clone this repository to your local machine</li>
-<li>Navigate to the project directory</li>
-<li>Set up the environment using Pixi:</li>
-</ol>
-<pre><code class="language-bash">pixi install
+<blockquote>
+<p><strong>Status:</strong> v0.1 in development. See <a href="usage/">Usage</a> for which parts work yet.</p>
+</blockquote>
+<h2 id="quick-start">Quick start</h2>
+<pre><code class="language-bash">git clone https://github.com/bhklab/xtmb &amp;&amp; cd xtmb
+pixi install                                   # once: R + all packages
+pixi run check-install                         # installation check → PASS / FAIL
 </code></pre>
+<p>Then run xTMB on your data. Values can be TPM or raw counts.</p>
+<pre><code class="language-bash"># CSV / TSV table (+ optional sample sheet with dna_tmb → comparison with DNA TMB)
+pixi run predict --input myStudy_expr.csv --clin myStudy_clin.csv
+
+# SummarizedExperiment (.rds / .rda); clinical data are read from colData
+pixi run predict --input ICB_myStudy.rda
+
+# MultiAssayExperiment (name the experiment if it holds more than one)
+pixi run predict --input myStudy_MAE.rds --experiment gene_expression
+</code></pre>
+<p>Results go to <code>results/&lt;study&gt;/</code>. For all options and how to read the output, see <a href="usage/">How to use xTMB</a>.</p>
+<h2 id="all-commands">All commands</h2>
+<pre><code class="language-bash">pixi run predict --input &lt;file&gt;    # score your data (see --help for all options)
+pixi run example                   # run on the bundled example data -&gt; results/example_*
+pixi run check-install             # installation check -&gt; PASS / FAIL
+</code></pre>
+<h2 id="whats-in-the-package">What's in the package</h2>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>xtmb_predict()</code></td>
+<td>Score RNA-seq with the frozen model; checks input format and gene coverage</td>
+</tr>
+<tr>
+<td><code>xtmb_compare_dna()</code></td>
+<td>Compare predicted xTMB with DNA-based TMB (Spearman ρ per cancer type and assay, pooled, TMB-high AUC)</td>
+</tr>
+<tr>
+<td><code>xtmb_train()</code></td>
+<td>Retrain xTMB on a new cohort (planned)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="model">Model</h2>
+<p><strong>xtmb_v1.0</strong> is an ensemble of 50 LASSO models (4,051 genes). It was trained on TCGA primary tumours (one sample per patient, protein-coding genes, log2(TPM+1)), excluding LAML, DLBC and CHOL. The target is the within-cancer rank of log TMB (MC3), scaled 0–1. The model files are checksum-protected, and the package reproduces the original glmnet predictions exactly.</p>
 <h2 id="documentation">Documentation</h2>
-<p>Click <a href="https://bhklab.github.io/xtmb">here</a> to view the full documentation.</p>
+<ul>
+<li><a href="usage/">How to use xTMB</a>: install, input files, every way to run it, reading the output, common problems</li>
+</ul>
+<h2 id="related">Related</h2>
+<ul>
+<li><a href="https://github.com/bhklab/PredictIO_Nextflow">PredictIO</a>: xTMB will be available as a signature in the PredictIO pipeline.</li>
+<li>Paper analyses and figures are kept in a separate reproducibility repository.</li>
+</ul>
               
             </div>
           </div><footer>
@@ -169,5 +210,5 @@ If you haven't installed it yet, <a href="https://pixi.sh/latest/">follow these 
 
 <!--
 MkDocs version : 1.6.1
-Build Date UTC : 2026-11-30 14:03:03.952874+00:00
+Build Date UTC : 2026-11-30 14:06:29.265683+00:00
 -->
