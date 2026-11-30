@@ -1,13 +1,300 @@
-# Usage Guide
+# How to use xTMB
 
-## Project Configuration
+!!! warning "In development (v0.1)"
+    xTMB v0.1 is being built now. Commands may still change.
 
-TODO:: discuss how to edit the configuration files in the `config/` directory to match your research parameters
+xTMB estimates tumour mutational burden (TMB) from bulk tumour RNA-seq. For each sample it reports a predicted TMB rank within cancer type, an uncertainty estimate from a 50-model ensemble, and the gene coverage of the input. When DNA-based TMB is available, it also reports agreement between the two (Spearman correlation and TMB-high AUC).
 
-TODO:: discuss how to add your input data to the `data/rawdata/` directory and document it properly in the `docs/data_sources/` directory
+## Commands at a glance
 
-TODO:: discuss how to manage and organize your data sources effectively
+| Command | What it does |
+|---|---|
+| `pixi install` | Sets up R and all packages xTMB needs. Run once. |
+| `pixi run check-install` | Optional. Confirms xTMB gives the correct answers on your computer (PASS / FAIL). |
+| `pixi run predict --input <file>` | Scores your data. Add `--clin <file>` to compare with DNA TMB. |
+| `pixi run predict --help` | Lists every option. |
+| `pixi run example` | Runs xTMB on the bundled example data in all three formats. |
 
-## Running Your Analysis
+---
 
-TODO:: discuss using pixi tasks to run the analysis
+## 1. Install (once)
+
+You need [pixi](https://pixi.sh/latest/). It installs R and every package xTMB needs, so you don't have to set up R yourself.
+
+```bash
+# 1. install pixi (macOS / Linux; see pixi.sh for Windows)
+curl -fsSL https://pixi.sh/install.sh | bash
+
+# 2. get xTMB
+git clone https://github.com/bhklab/xtmb
+cd xtmb
+
+# 3. set up the environment (takes a few minutes the first time)
+pixi install
+```
+
+Works on Linux, macOS and Windows.
+
+!!! note "Windows and SummarizedExperiment"
+    On Windows, pixi installs everything except the two Bioconductor packages, because conda has no Windows builds of them. CSV/TSV input works as normal. For SE/MAE input, run this once in R:
+    `BiocManager::install(c("SummarizedExperiment", "MultiAssayExperiment"))`
+
+## 2. Check the installation (optional)
+
+This makes sure xTMB gives the right answers on your computer, before you use it on your own data.
+
+```bash
+pixi run check-install
+```
+
+xTMB comes with 20 example tumours whose correct scores are already known. This command scores them again and checks that the answers match. If everything is fine, you see **PASS**:
+
+```
+── 1. Installation check ───────────────────────────────────
+✔ Model files intact (checksums OK)
+✔ Reference scores reproduced: 20/20 samples (max difference 7.8e-16)   PASS
+```
+
+- **Model files intact:** the model files were not damaged or changed.
+- **Reference scores reproduced:** your installation gives the same scores as the original model.
+
+You don't need to run this yourself: `pixi run predict` does the same check every time and saves the result as `check_install.txt` next to your scores. Run it on its own only if you want to test your setup before your data are ready. If it says **FAIL**, see [Common problems](#8-common-problems).
+
+## 3. Try it on the example data
+
+xTMB comes with example data: 20 TCGA tumours (10 melanoma, 10 bladder) with their DNA TMB. Run it in the format closest to your own data. These are the same commands you will use later, with your own file names.
+
+**CSV table + sample sheet** (most common):
+
+```bash
+pixi run predict --input inst/extdata/xtmb_example_expr.csv.gz --clin inst/extdata/xtmb_example_clin.csv
+```
+
+**SummarizedExperiment** (sample sheet is read from `colData`):
+
+```bash
+pixi run predict --input inst/extdata/xtmb_example_se.rds
+```
+
+**MultiAssayExperiment**:
+
+```bash
+pixi run predict --input inst/extdata/xtmb_example_mae.rds
+```
+
+Results go to `results/xtmb_example/`. [Section 6](#6-your-results) explains each file. To run all three at once: `pixi run example`.
+
+---
+
+## 4. Prepare your files
+
+### File 1: expression data (required)
+
+**Formats**
+
+| Format | Details |
+|---|---|
+| Table | `.csv`, `.tsv` or `.txt`, optionally gzipped (`.gz`). First column = gene IDs, then one column per sample |
+| SummarizedExperiment | saved as `.rds` / `.rda`. With several assays, xTMB picks the one named like "tpm" or "count"; choose another with `--assay` |
+| MultiAssayExperiment | saved as `.rds` / `.rda`. Name the RNA-seq experiment with `--experiment` |
+
+A CSV looks like this:
+
+```
+gene,S01,S02,S03
+TP53,12.4,30.1,8.7
+EGFR,5.2,0.9,44.0
+...
+```
+
+**Values.** TPM or raw counts are preferred. The scale is detected automatically; set it with `--values` if you know it. Everything is converted to log2(TPM + 1), the scale the model was trained on.
+
+| Scale | `--values` | Typical source |
+|---|---|---|
+| TPM | `tpm` | most RNA-seq pipelines |
+| Raw counts | `counts` | converted to TPM with the training gene lengths |
+| log2(TPM + 1) | `log2tpm` | TCGA / recount3 |
+| log2(TPM + 0.001) | `log2tpm_pseudo0.001` | some public immunotherapy datasets |
+| ln(TPM + 1) | `ln_tpm` | Hartwig, PCAWG |
+
+**Genes.** HGNC symbols (`TP53`) or Ensembl IDs (`ENSG00000141510`, with or without version). Provide **all** genes, not a filtered list. Duplicate genes are merged; genes the model does not use are ignored.
+
+**Samples.** Tumour tissue from solid tumours only (blood cancers and normal tissue are not supported).
+
+!!! tip
+    Compute TPM over the *full* transcriptome before removing any genes. If TPM was computed on a filtered gene set, give raw counts instead and xTMB will compute TPM correctly.
+
+### File 2: sample sheet (optional, needed to compare with DNA TMB)
+
+One row per sample. A template is in `inst/extdata/clin_template.csv`.
+
+| Column | Needed? | Example |
+|---|---|---|
+| `sample_id` | **required** | `S01` (must match the expression column names exactly) |
+| `cancer_type` | to compare with DNA TMB | `Melanoma` |
+| `dna_tmb` | to compare with DNA TMB | `12.3` (mut/Mb) |
+| `tmb_assay` | recommended | `FoundationOne CDx`, `WES` |
+| `specimen_type` | recommended | `primary, FFPE` |
+| `treatment`, `response`, `os_months`, `os_event`, `pfs_months`, `pfs_event` | where available | `anti-PD-1`, `PR`, `14.2`, `1` |
+
+For an SE or MAE, the sample sheet is its `colData`, so you don't need a separate file.
+
+---
+
+## 5. Run xTMB
+
+One command does everything, in this order:
+
+1. checks the installation
+2. reads and checks your files
+3. detects the value scale and converts to log2(TPM + 1)
+4. matches gene IDs to the model genes
+5. scores every sample with the 50 models and reports coverage
+6. if `dna_tmb` is given, compares xTMB with DNA TMB
+
+### A. CSV or TSV table
+
+```bash
+# scores only
+pixi run predict --input myStudy_expr.csv
+
+# scores + comparison with DNA TMB
+pixi run predict --input myStudy_expr.csv --clin myStudy_clin.csv
+
+# gzipped raw counts (detected automatically; --values forces it)
+pixi run predict --input myStudy_counts.tsv.gz --values counts
+```
+
+### B. SummarizedExperiment (`.rds` or `.rda`)
+
+```bash
+# clinical data are read from colData(se)
+pixi run predict --input ICB_myStudy.rda
+
+# SE with several assays: choose one
+pixi run predict --input ICB_myStudy.rda --assay gene_expression
+```
+
+### C. MultiAssayExperiment
+
+```bash
+# one experiment: picked automatically
+pixi run predict --input myStudy_MAE.rds
+
+# several experiments: choose the RNA-seq one (and its assay, if it has several)
+pixi run predict --input myStudy_MAE.rds --experiment gene_expression --assay gene_expression
+```
+
+### Several studies
+
+Run `pixi run predict` once per study; each run writes its own folder under `results/`.
+
+### All options
+
+| Option | Default | What it does |
+|---|---|---|
+| `--input` | (required) | expression file: `.csv` / `.tsv` / `.txt` (optionally `.gz`), or an SE/MAE saved as `.rds` / `.rda` |
+| `--clin` | none | sample sheet (CSV/TSV input; SE/MAE use `colData`) |
+| `--assay` | detected | which assay inside an SE/MAE |
+| `--experiment` | detected | which experiment inside an MAE |
+| `--values` | `auto` | value scale, see [Values](#file-1-expression-data-required) |
+| `--study_id` | file name | name used for the output folder and files |
+| `--out` | `results/` | where results are written |
+| `--model` | `xtmb_v1.0` | model version |
+| `--tmb_high` | `10` | DNA TMB cutoff (mut/Mb) for the TMB-high AUC |
+| `--skip_check_install` | off | skip the automatic installation check |
+| `--quiet` | off | print nothing except errors |
+
+---
+
+## 6. Your results
+
+Everything goes in one folder per study:
+
+```
+results/myStudy/
+├── myStudy_xTMB_score.csv            # main result: one row per sample
+├── myStudy_missing_genes.csv         # important model genes your data lack
+├── myStudy_validation_summary.csv    # only if dna_tmb was given
+├── myStudy_xTMB_vs_DNA_TMB.pdf       # only if dna_tmb was given
+├── check_install.txt                 # installation check: PASS / FAIL
+└── run_info.json                     # package + model version, input type, command, date
+```
+
+No expression data is copied into the results folder, so it is safe to share. `run_info.json` records everything needed to repeat the run.
+
+### Reading `myStudy_xTMB_score.csv`
+
+| sample_id | xtmb_score | xtmb_sd | gene_coverage_pct | weight_coverage_pct | coverage_flag |
+|---|---|---|---|---|---|
+| S01 | 0.71 | 0.04 | 98.2 | 99.1 | OK |
+| S02 | 0.22 | 0.05 | 85.0 | 88.4 | WARN |
+
+- **`xtmb_score`** (about 0–1): the predicted TMB *rank* of the tumour within its cancer type. 0.8 means "higher TMB than about 80% of tumours of this type". It is **not** mutations per Mb.
+- **`xtmb_sd`**: how much the 50 models disagree. Smaller means more certain.
+- **`weight_coverage_pct`**: how much of the model your data covers, weighted by gene importance. This matters more than the plain gene count.
+- **`coverage_flag`**: `OK` (≥ 90%), `WARN` (70–90%: use with care), `FAIL` (< 70%: don't trust the score).
+
+### Reading `myStudy_missing_genes.csv`
+
+The important model genes your data lack, most important first. Use it to check whether your pipeline dropped genes.
+
+### Reading `myStudy_validation_summary.csv` (with DNA TMB)
+
+- **Spearman ρ within each cancer type**, computed separately for each TMB assay (the main result)
+- **Pooled ρ** across all samples, and the **mean ρ** across cancer types
+- **TMB-high AUC**: how well xTMB separates DNA TMB ≥ 10 mut/Mb from < 10 (change with `--tmb_high`)
+- Cancer types with fewer than 10 samples are listed without ρ
+
+Result on the bundled example data (20 TCGA tumours):
+
+| Cancer type | n | Spearman ρ | TMB-high AUC |
+|---|---|---|---|
+| BLCA | 10 | 0.83 | 0.88 |
+| SKCM | 10 | 0.72 | 0.90 |
+| All (pooled) | 20 | 0.76 | 0.85 |
+
+---
+
+## 7. Use it from R (without pixi)
+
+If you already work in R, you can call the functions directly:
+
+```r
+remotes::install_github("bhklab/xtmb")
+library(xtmb)
+
+res <- xtmb_predict("myStudy_expr.csv")       # a file path, or an SE / MAE / matrix already in R
+head(res)
+
+val <- xtmb_compare_dna(res, clin = "myStudy_clin.csv")
+val$summary
+```
+
+---
+
+## 8. Common problems
+
+xTMB stops with a message when the input can't be scored (file missing or unknown type, non-numeric values, missing or duplicate sample IDs, sample sheet not matching). It warns but continues when values look log-transformed, more than 10% of values are missing, fewer than 1,000 genes are given, or fewer than half of the model genes are found.
+
+| Message | What to do |
+|---|---|
+| `Sample IDs don't match the sample sheet` | Make the expression column names and `sample_id` identical |
+| `The sample sheet has no sample_id column` | Rename your ID column to `sample_id`, as in the template |
+| `To compare with DNA TMB the sample sheet needs cancer_type` | Add the column, spelled exactly as in the template |
+| `Values look log-transformed` | If they are not, set `--values tpm` or `--values counts` |
+| `Fewer than half of the model genes were found` | Check that gene IDs are HGNC symbols or Ensembl IDs |
+| `coverage_flag = FAIL` | Your gene list is incomplete. Check `myStudy_missing_genes.csv` and re-export with all genes |
+| `SummarizedExperiment is not installed` (Windows) | Run `BiocManager::install(c("SummarizedExperiment", "MultiAssayExperiment"))` |
+| `check_install: FAIL` | Run `pixi install` again. If it still fails, send `check_install.txt` to the contact below |
+
+## 9. Not supported yet
+
+| | Status |
+|---|---|
+| Several studies in one command | Planned; run once per study for now |
+| Blood cancers, normal tissue | Not supported (excluded from training) |
+| Output in mutations per Mb | By design: the score is a rank within cancer type |
+| Retraining on a new cohort | Planned for a later version |
+
+**Contact:** Nasim Bondar Sahebi, [nasim.bondarsahebi@uhn.ca](mailto:nasim.bondarsahebi@uhn.ca)
