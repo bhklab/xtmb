@@ -385,3 +385,7 @@ site/
 
 # Personal planning notes 
 docs/plan.md
+
+# Unfilled template files from the bhklab project template (kept locally, not pushed)
+*_template.*
+!inst/extdata/clin_template.csv
