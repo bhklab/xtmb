@@ -10,7 +10,7 @@
 ![GitHub last commit](https://img.shields.io/github/last-commit/bhklab/xtmb?style=flat-square)
 ![GitHub release (latest by date)](https://img.shields.io/github/v/release/bhklab/xtmb?style=flat-square)
 
-> **Status:** v0.1 in development. See [Usage](usage.md) for which parts work yet.
+> **Status:** v0.1 in development.
 
 ## Quick start
 
@@ -33,7 +33,7 @@ pixi run predict --input ICB_myStudy.rda
 pixi run predict --input myStudy_MAE.rds --experiment gene_expression
 ```
 
-Results go to `results/<study>/`. For all options and how to read the output, see [How to use xTMB](usage.md).
+Results go to `results/<study>/`.
 
 ## All commands
 
