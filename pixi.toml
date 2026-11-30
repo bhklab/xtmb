@@ -3,7 +3,7 @@ name = "xtmb"
 authors = [
     "Nasim Bondar Sahebi <nasim.bondarsahebi@uhn.ca>"
 ]
-description = "xTMB: an RNA-based predictor of tumour mutational burden for bulk and single-cell transcriptomes"
+description = "xTMB: an RNA-based predictor of tumour mutational burden for bulk tumour RNA-seq"
 license = "MIT"
 channels = ["conda-forge", "bioconda"]
 platforms = ["osx-arm64", "linux-64", "win-64", "osx-64"]
@@ -35,6 +35,10 @@ r-matrix = "*"
 "r-r.utils" = "*"                                # lets data.table read the .gz model files
 r-jsonlite = "*"
 r-optparse = "*"
+r-cli = ">=3.6"                                  # styled terminal output (colours, symbols, progress)
+r-rlang = "*"                                   # formatted error messages
+r-roxygen2 = "*"                                # builds help pages + NAMESPACE (pixi run document)
+r-irkernel = "*"                                # R kernel for the quickstart notebook
 r-testthat = ">=3.0"
 r-glmnet = "*"                                  # for glmnet parity test
 
@@ -49,13 +53,18 @@ bioconductor-multiassayexperiment = "*"
 damply = ">=0.10.0, <0.11"
 
 [tasks]
-example_script = {cmd="python $SCRIPTS/example_script.py", description="Run an example script"}
 
-install-pkg = { cmd = "R CMD INSTALL --no-multiarch --no-test-load .", description = "Install the xtmb R package into the pixi environment" }
-test        = { cmd = "Rscript -e 'testthat::test_local()'", description = "Run the xtmb unit tests" }
-check       = { cmd = "R CMD build --no-build-vignettes . && R CMD check --no-manual xtmb_*.tar.gz", description = "R CMD check the package" }
-verify      = { cmd = "Rscript -e 'xtmb::xtmb_verify()'", depends-on = ["install-pkg"], description = "Score the bundled test data and report PASS/FAIL" }
-predict     = { cmd = "Rscript inst/scripts/xtmb.R predict", depends-on = ["install-pkg"], description = "Score RNA-seq: pixi run predict --expr <file> [--clin <file>] --out <dir>" }
+# ---- for users -------------------------------------------------------------------------
+predict          = { cmd = "Rscript workflow/scripts/run_xtmb.R predict", depends-on = ["install-pkg"], description = "Score your RNA-seq: pixi run predict --input <file> [--clin <file>] (see --help)" }
+example          = { cmd = "Rscript workflow/scripts/run_xtmb.R example", depends-on = ["install-pkg"], description = "Run xTMB on the bundled example data (CSV, SE, MAE) -> results/example_*" }
+check-install    = { cmd = "Rscript workflow/scripts/run_xtmb.R check-install", depends-on = ["install-pkg"], description = "Installation check: score the bundled example data, compare with reference scores, report PASS/FAIL" }
+
+# ---- for developers --------------------------------------------------------------------
+install-pkg      = { cmd = "Rscript workflow/scripts/install_pkg.R", description = "Install the xtmb R package into the pixi environment (skipped when nothing changed)" }
+document         = { cmd = "Rscript -e 'roxygen2::roxygenise()'", description = "Rebuild man/ help pages and NAMESPACE from the #' comments in R/" }
+test             = { cmd = "Rscript -e 'testthat::test_local()'", description = "Run the unit tests in tests/testthat/" }
+pkg-check        = { cmd = "R CMD build --no-build-vignettes . && R CMD check --no-manual xtmb_*.tar.gz", description = "Full R CMD check of the package (CRAN-style)" }
+preview-messages = { cmd = "Rscript -e 'xtmb:::ui_demo()'", depends-on = ["install-pkg"], description = "Show what the terminal messages look like (made-up numbers)" }
 
 ############################################## QUALITY ###############################################
 # Quality includes linting, type checking, and formatting
