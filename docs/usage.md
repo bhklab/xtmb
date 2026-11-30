@@ -51,12 +51,9 @@ xTMB comes with 20 example tumours whose correct scores are already known. This 
 
 ```
 ── 1. Installation check ───────────────────────────────────
-✔ Model files intact (checksums OK)
-✔ Reference scores reproduced: 20/20 samples (max difference 7.8e-16)   PASS
+✔ Model files are complete and unchanged
+✔ Example data gives the expected scores: 20/20 samples   PASS
 ```
-
-- **Model files intact:** the model files were not damaged or changed.
-- **Reference scores reproduced:** your installation gives the same scores as the original model.
 
 You don't need to run this yourself: `pixi run predict` does the same check every time and saves the result as `check_install.txt` next to your scores. Run it on its own only if you want to test your setup before your data are ready. If it says **FAIL**, see [Common problems](#8-common-problems).
 
