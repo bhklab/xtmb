@@ -48,12 +48,12 @@ pixi run check-install             # installation check -> PASS / FAIL
 | Function | What it does |
 |---|---|
 | `xtmb_predict()` | Score RNA-seq with the frozen model; checks input format and gene coverage |
-| `xtmb_compare_dna()` | Compare predicted xTMB with DNA-based TMB (Spearman ρ per cancer type and assay, pooled, TMB-high AUC) |
+| `xtmb_compare_dna()` | Compare predicted xTMB with DNA-based TMB (Spearman ρ, and AUC / AUPR for TMB-high, per cancer type and assay) |
 | `xtmb_train()` | Retrain xTMB on a new cohort (planned) |
 
 ## Model
 
-**xtmb_v1.0** is an ensemble of 50 LASSO models (4,051 genes). It was trained on TCGA primary tumours (one sample per patient, protein-coding genes, log2(TPM+1)), excluding LAML, DLBC and CHOL. The target is the within-cancer rank of log TMB (MC3), scaled 0–1. The model files are checksum-protected, and the package reproduces the original glmnet predictions exactly.
+**xtmb_v1.0** is an ensemble of 50 L1-regularized regression models using 4,051 unique genes. The model was trained on normalized RNA-seq data (log2(TPM+1)) from primary tumors in The Cancer Genome Atlas (TCGA). The prediction target is DNA-based tumor mutational burden (TMB), ranked within each cancer type and scaled from 0 to 1. The package reproduces predictions from the original trained models.
 
 ## Documentation
 
