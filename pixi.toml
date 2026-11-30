@@ -1,7 +1,7 @@
 [workspace]
 name = "xtmb"
 authors = [
-    "Nasim Bondar Sahebi <sogolsahebi@users.noreply.github.com>"
+    "Nasim Bondar Sahebi <nasim.bondarsahebi@uhn.ca>"
 ]
 description = "xTMB: an RNA-based predictor of tumour mutational burden for bulk and single-cell transcriptomes"
 license = "MIT"
