@@ -33,13 +33,13 @@ pixi run predict --input ICB_myStudy.rda
 pixi run predict --input myStudy_MAE.rds --experiment gene_expression
 ```
 
-Results go to `results/<study>/`.
+Results go to `data/results/<study>/<date-time>/`, a new folder for every run.
 
 ## All commands
 
 ```bash
 pixi run predict --input <file>    # score your data (see --help for all options)
-pixi run example                   # run on the bundled example data -> results/example_*
+pixi run example                   # run on the bundled example data -> data/results/examples/
 pixi run check-install             # installation check -> PASS / FAIL
 ```
 
