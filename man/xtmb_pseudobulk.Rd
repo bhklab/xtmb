@@ -7,16 +7,17 @@
 xtmb_pseudobulk(counts, cell_map, min_cells = 20)
 }
 \arguments{
-\item{counts}{sparse or dense genes x cells raw UMI/read counts}
+\item{counts}{Sparse or dense matrix of raw counts (genes x cells).}
 
-\item{cell_map}{data.frame with columns `cell` and `sample`}
+\item{cell_map}{Data frame with cell and sample columns.}
 
-\item{min_cells}{samples with fewer cells are dropped (noisy pseudobulk)}
+\item{min_cells}{Minimum number of cells per sample. Default is 20.}
 }
 \value{
-genes x samples count matrix (attribute `n_cells`).
+A genes-by-samples count matrix with the number of cells
+  per sample stored in the n_cells attribute.
 }
 \description{
-Sums the raw counts of the cells belonging to each sample, so the result can be
-scored like bulk counts with `xtmb_predict(pb, values = "counts")`.
+Sums raw counts across cells within each sample. The resulting
+pseudobulk matrix can be used for xTMB prediction.
 }

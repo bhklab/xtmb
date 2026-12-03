@@ -7,21 +7,20 @@
 xtmb_load_model(version = DEFAULT_MODEL, path = NULL, verify = TRUE)
 }
 \arguments{
-\item{version}{Model version; see [xtmb_list_models()]. Default `"xtmb_v1.0"`.}
+\item{version}{Model version. Default is "xtmb_v1.0".}
 
-\item{path}{Optional folder holding a model bundle (overrides `version`).}
+\item{path}{Optional path to a custom model directory. Overrides version.}
 
-\item{verify}{Check file checksums (default `TRUE`).}
+\item{verify}{If TRUE, check model file integrity.}
 }
 \value{
-An `xtmb_model` object.
+An xtmb_model object.
 }
 \description{
-Loads a frozen model bundle (coefficients of the 50 LASSO repeats, their gene
-panels and the training gene annotation) and checks every file against the
-MD5 checksums in its `MANIFEST.json`.
+Loads the pretrained model coefficients, gene panels, and gene annotation.
+Checks model file integrity using MD5 checksums.
 }
 \examples{
-m <- xtmb_load_model()
-m
+model <- xtmb_load_model()
+model
 }

@@ -4,14 +4,17 @@
 \name{xtmb-package}
 \alias{xtmb}
 \alias{xtmb-package}
-\title{xTMB: predict tumour mutational burden from RNA-seq}
+\title{xTMB: Predict tumour mutational burden from RNA-seq}
 \description{
-Scores tumour RNA-seq with the frozen xTMB model (an ensemble of 50 LASSO models
-trained on TCGA primary tumours), and compares the scores with DNA-based TMB.
+Predicts xTMB scores from gene expression data using an ensemble of
+50 L1-regularized regression models trained on TCGA primary tumours.
 }
 \details{
-Main functions: [xtmb_predict()] (scores), [xtmb_compare_dna()] (comparison with DNA
-TMB) and [xtmb_check_install()] (installation check). Example data: [xtmb_example()].
+Main functions:
+- [xtmb_predict()]: Predict xTMB scores.
+- [xtmb_compare_dna()]: Compare xTMB with DNA-based TMB.
+- [xtmb_check_install()]: Check package and model installation.
+- [xtmb_example()]: Access bundled example data.
 }
 \seealso{
 Useful links:

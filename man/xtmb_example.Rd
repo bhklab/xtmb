@@ -2,24 +2,28 @@
 % Please edit documentation in R/example.R
 \name{xtmb_example}
 \alias{xtmb_example}
-\title{Paths to the bundled example data}
+\title{Get example data files}
 \usage{
 xtmb_example(which = c("expr", "clin", "se", "mae", "reference", "template"))
 }
 \arguments{
-\item{which}{One of `"expr"` (CSV of TPM), `"clin"` (sample sheet), `"se"`
-(SummarizedExperiment `.rds`, assay `"gene_expression"` = log2(TPM + 0.001), as in
-PredictIO), `"mae"` (MultiAssayExperiment `.rds`, experiment `"gene_expression"`),
-`"reference"` (reference scores used by [xtmb_check_install()]) or
-`"template"` (empty sample-sheet template with every column).}
+\item{which}{Example file to use:
+- "expr": Gene expression in TPM (CSV).
+- "clin": Sample metadata (CSV).
+- "se": SummarizedExperiment with assay "expr", log2(TPM + 1).
+- "mae": MultiAssayExperiment with experiment "expr", assay "expr".
+- "reference": Expected xTMB scores for installation checks.
+- "template": Empty sample sheet template.}
 }
 \value{
-File path.
+Path to the selected file.
 }
 \description{
-20 public TCGA primary tumours (10 melanoma, 10 bladder) with expression for the
-model genes and WES-based DNA TMB (TCGA MC3), in every input format xTMB accepts.
+Returns the file path for bundled example data from 20 TCGA tumour
+samples (10 melanoma and 10 bladder), including gene expression
+and DNA-based TMB.
 }
 \examples{
 xtmb_example("expr")
+xtmb_example("clin")
 }

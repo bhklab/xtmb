@@ -15,43 +15,46 @@ xtmb_predict(
 )
 }
 \arguments{
-\item{input}{Expression data: a file path (CSV/TSV, or a SummarizedExperiment /
-MultiAssayExperiment saved as `.rds` / `.rda`), an object of those classes, a
-genes x samples matrix, or the result of [xtmb_read()].}
+\item{input}{Expression data as a file path, matrix, SummarizedExperiment,
+MultiAssayExperiment, or output from xtmb_read().}
 
-\item{clin}{Optional sample sheet: a path to a `.csv` / `.tsv` file or a data.frame,
-with a `sample_id` column. For SE/MAE input, `colData` is used when `clin` is not given.}
+\item{clin}{Optional sample sheet with a sampleid column
+column.
+Uses colData for SE/MAE input if not provided.}
 
-\item{assay}{For SE/MAE input: which assay to use. Detected when there is only one,
-or one whose name contains "tpm" or "count".}
+\item{assay}{Assay name for SE/MAE input. Automatically selected
+when possible.}
 
-\item{experiment}{For MAE input: which experiment holds the RNA-seq.}
+\item{experiment}{Experiment name for MAE input.}
 
-\item{values}{Scale of the expression values. `"auto"` (default) detects TPM, raw
-counts or log2(TPM + 1). Set it when you know: `"tpm"`, `"counts"`, `"log2tpm"`
-(log2(TPM + 1)), `"log2tpm_pseudo0.001"` (log2(TPM + 0.001), as in PredictIO) or
-`"ln_tpm"` (natural log, ln(TPM + 1)).}
+\item{values}{Expression scale:
+- "auto": Automatically detect the expression scale (default).
+- "tpm": TPM values.
+- "counts": Raw counts.
+- "log2tpm": log2(TPM + 1).
+- "log2tpm_pseudo0.001": log2(TPM + 0.001).
+- "ln_tpm": ln(TPM + 1).}
 
-\item{model}{A model from [xtmb_load_model()]; the default model is loaded when `NULL`.}
+\item{model}{Model from xtmb_load_model(). Uses the default model if NULL.}
 
-\item{quiet}{Suppress progress messages.}
+\item{quiet}{If TRUE, suppress progress messages.}
 }
 \value{
-A data.frame with one row per sample:
-  * `sample_id`
-  * `xtmb_score`: predicted TMB rank within cancer type (about 0 to 1); not mut/Mb
-  * `xtmb_sd`: spread of the score across the 50 models (smaller = more certain)
-  * `gene_coverage_pct`, `weight_coverage_pct`: how much of the model the input covers
-  * `coverage_flag`: `OK` (>= 90% weight coverage), `WARN` (70-90%), `FAIL` (< 70%)
-  * `model_version`
-  * the sample-sheet columns, when a sample sheet was given.
+A data frame with one row per sample:
+  - sampleid: Sample identifier.
+  - xtmb_score: Predicted within-cancer TMB rank (approximately 0-1).
+  - xtmb_sd: Standard deviation of predictions across the models.
+  - gene_coverage_pct: Percentage of model genes available.
+  - weight_coverage_pct: Percentage of model weight covered.
+  - coverage_flag: OK (>=90%), WARN (70-90%), or FAIL (<70%).
+  - model_version: Model version used for prediction.
+  - Sample sheet columns, if provided.
 
-  Attributes: `missing_genes` (see [xtmb_missing_genes()]) and `input_info`
-  (format, values, gene ID type, counts).
+  Missing genes and input information are stored as attributes.
 }
 \description{
-Scores tumour RNA-seq with the frozen xTMB model. Gene mapping, normalisation and
-log transformation are done for you.
+Predicts xTMB using a pretrained model. Gene mapping, normalization,
+and log transformation are handled automatically.
 }
 \examples{
 res <- xtmb_predict(xtmb_example("expr"), clin = xtmb_example("clin"))

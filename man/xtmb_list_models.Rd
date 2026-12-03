@@ -2,15 +2,15 @@
 % Please edit documentation in R/model.R
 \name{xtmb_list_models}
 \alias{xtmb_list_models}
-\title{List the bundled xTMB model versions}
+\title{List available xTMB models}
 \usage{
 xtmb_list_models()
 }
 \value{
-Character vector of model versions, e.g. `"xtmb_v1.0"`.
+Character vector of available model versions.
 }
 \description{
-List the bundled xTMB model versions
+List available xTMB models
 }
 \examples{
 xtmb_list_models()

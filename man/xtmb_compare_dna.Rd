@@ -7,34 +7,24 @@
 xtmb_compare_dna(scores, clin = NULL, min_n = 10, quiet = FALSE)
 }
 \arguments{
-\item{scores}{Output of [xtmb_predict()]. If it already holds the sample-sheet
-columns (`cancer_type`, `dna_tmb`, ...), `clin` is not needed.}
+\item{scores}{Output from xtmb_predict().}
 
-\item{clin}{Optional sample sheet (path or data.frame) with `sample_id`,
-`cancer_type` and `dna_tmb` (mut/Mb); `tmb_assay` is used when present.}
+\item{clin}{Optional sample sheet with sampleid, cancer_type, dna_tmb
+(mut/Mb), and tmb_assay (if available).}
 
-\item{min_n}{Minimum samples for a correlation (smaller groups are reported
-with `n` but no rho). Default 10.}
+\item{min_n}{Minimum number of samples for correlation. Default is 10.}
 
-\item{quiet}{Suppress progress messages.}
+\item{quiet}{If TRUE, suppress messages.}
 }
 \value{
-A list:
-  * `summary`: one row per cancer type x assay, plus `ALL (pooled)` and
-    `ALL (median of cancer types)` rows per assay. Columns:
-    - `n`, `n_cancer_types`
-    - `spearman_rho`, `p_value`: xTMB score vs DNA TMB ranked 0-1 within the
-      cancer type (as the training target). No p-value on the median row: it is
-      a summary, not a test.
-    - TMB-high = top 20% of DNA TMB within the cancer type: `n_high_top20`,
-      `auc_top20`, `aupr_top20`, `aupr_baseline_top20` (AUPR expected by chance)
-  * `data`: the per-sample table used, with `dna_tmb_rank` and `high_top20`.
+A list with summary statistics and sample-level data.
 }
 \description{
-Compare xTMB with DNA-based TMB
+Evaluates xTMB predictions using Spearman correlation, AUROC, and AUPR.
+DNA TMB is ranked within each cancer type and TMB assay.
 }
 \examples{
-res <- xtmb_predict(xtmb_example("expr"), clin = xtmb_example("clin"), quiet = TRUE)
+res <- xtmb_predict(xtmb_example("expr"), clin = xtmb_example("clin"))
 val <- xtmb_compare_dna(res)
 val$summary
 }

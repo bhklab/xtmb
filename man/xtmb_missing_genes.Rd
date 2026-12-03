@@ -2,23 +2,25 @@
 % Please edit documentation in R/score.R
 \name{xtmb_missing_genes}
 \alias{xtmb_missing_genes}
-\title{Important model genes missing from your data}
+\title{Identify missing model genes}
 \usage{
 xtmb_missing_genes(expr, model, min_frac = 0.5)
 }
 \arguments{
-\item{expr}{Genes x samples matrix with gene symbols as row names
-(for example `attr(xtmb_predict(...), "expr")`).}
+\item{expr}{Genes-by-samples matrix with gene symbols as row names.}
 
-\item{model}{A model from [xtmb_load_model()].}
+\item{model}{Model from xtmb_load_model().}
 
-\item{min_frac}{Minimum fraction of repeats selecting a gene (default 0.5).}
+\item{min_frac}{Minimum fraction of models selecting a gene.
+Default is 0.5.}
 }
 \value{
-data.frame with `gene`, `pct_repeats`, `mean_abs_coef`.
+A data frame containing:
+  - gene: Missing gene symbol.
+  - pct_repeats: Percentage of models selecting the gene.
+  - mean_abs_coef: Mean absolute non-zero coefficient.
 }
 \description{
-Lists the stable model genes (selected in at least `min_frac` of the 50 repeats)
-that are absent from the input, ranked by importance. Use it to see which genes
-your pipeline drops when `coverage_flag` is WARN or FAIL.
+Identifies important model genes that are missing from the input data.
+Genes are ranked by selection frequency and coefficient magnitude.
 }
