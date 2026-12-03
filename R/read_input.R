@@ -8,7 +8,8 @@
 #' @param input Expression data as a CSV/TSV file, RDS/RDA file,
 #'   matrix, data frame, SummarizedExperiment, or MultiAssayExperiment.
 #'   Genes should be rows and samples should be columns.
-#' @param clin Optional sample sheet containing a sample_id column.
+#' @param clin Optional sample sheet with a sampleid column
+#'   column.
 #'   Uses colData for SE/MAE input if not provided.
 #' @param assay Assay name for SE/MAE input. Automatically selected
 #'   when possible.
@@ -190,8 +191,12 @@ pick_assay <- function(available, assay, what = "assay") {
     return(available)
   }
 
-  # Prefer TPM, then counts
-  preferred <- grep("tpm", available, ignore.case = TRUE, value = TRUE)
+  # Prefer "expr", then TPM, then counts
+  preferred <- intersect("expr", available)
+
+  if (!length(preferred)) {
+    preferred <- grep("tpm", available, ignore.case = TRUE, value = TRUE)
+  }
 
   if (!length(preferred)) {
     preferred <- grep("count", available, ignore.case = TRUE, value = TRUE)
@@ -247,11 +252,13 @@ from_se <- function(se, assay = NULL) {
   clin <- NULL
 
   if (ncol(col_data)) {
-    if (!"sample_id" %in% names(col_data)) {
-      col_data <- cbind(sample_id = colnames(mat), col_data)
+    col_data <- use_sampleid(col_data)
+
+    if (!"sampleid" %in% names(col_data)) {
+      col_data <- cbind(sampleid = colnames(mat), col_data)
     }
 
-    col_data$sample_id <- as.character(col_data$sample_id)
+    col_data$sampleid <- as.character(col_data$sampleid)
     rownames(col_data) <- NULL
     clin <- col_data
   }
@@ -286,9 +293,9 @@ from_mae <- function(mae, experiment = NULL, assay = NULL) {
     ]
 
     clin <- col_data[match(primary, rownames(col_data)), , drop = FALSE]
-    clin$sample_id <- colnames(res$expr)
+    clin$sampleid <- colnames(res$expr)
 
-    clin <- clin[, c("sample_id", setdiff(names(clin), "sample_id")), drop = FALSE]
+    clin <- clin[, c("sampleid", setdiff(names(clin), "sampleid")), drop = FALSE]
     rownames(clin) <- NULL
 
     res$clin <- clin
@@ -393,27 +400,28 @@ read_clin <- function(clin) {
   }
 
   names(clin) <- trimws(names(clin))
+  clin <- use_sampleid(clin)
 
   # Check the sample ID column
-  if (!"sample_id" %in% names(clin)) {
+  if (!"sampleid" %in% names(clin)) {
     similar <- names(clin)[
       gsub("[^a-z]", "", tolower(names(clin))) %in%
         c("sampleid", "sample", "id")
     ]
 
     ui_abort(
-      "Sample sheet must contain a {.field sample_id} column.",
+      "Sample sheet must contain a {.field sampleid} column.",
       details = if (length(similar)) {
-        "Found {.val {similar}}. Rename it to {.field sample_id}."
+        "Found {.val {similar}}. Rename it to {.field sampleid}."
       } else NULL,
       hint = "See the template: {.file {xtmb_example('template')}}"
     )
   }
 
-  clin$sample_id <- as.character(clin$sample_id)
+  clin$sampleid <- as.character(clin$sampleid)
 
   # Check duplicate sample IDs
-  duplicates <- unique(clin$sample_id[duplicated(clin$sample_id)])
+  duplicates <- unique(clin$sampleid[duplicated(clin$sampleid)])
 
   if (length(duplicates)) {
     ui_abort(
@@ -429,16 +437,16 @@ read_clin <- function(clin) {
 # Match metadata to expression samples
 #' @noRd
 match_clin <- function(clin, samples) {
-  missing <- setdiff(samples, clin$sample_id)
+  missing <- setdiff(samples, clin$sampleid)
 
   if (length(missing) == length(samples)) {
     ui_abort(
       "No sample IDs match between expression data and the sample sheet.",
       details = c(
         "Expression: {.val {utils::head(samples, 3)}}",
-        "Sample sheet: {.val {utils::head(clin$sample_id, 3)}}"
+        "Sample sheet: {.val {utils::head(clin$sampleid, 3)}}"
       ),
-      hint = "Make expression column names and {.field sample_id} identical."
+      hint = "Make expression column names and {.field sampleid} identical."
     )
   }
 
@@ -450,13 +458,25 @@ match_clin <- function(clin, samples) {
     )
   }
 
-  extra <- setdiff(clin$sample_id, samples)
+  extra <- setdiff(clin$sampleid, samples)
 
   if (length(extra)) {
     ui_info("Ignoring {length(extra)} sample-sheet rows without expression data.")
   }
 
-  clin[match(samples, clin$sample_id), , drop = FALSE]
+  clin[match(samples, clin$sampleid), , drop = FALSE]
+}
+
+
+# Accept the older name sample_id as sampleid. Names follow
+# https://github.com/bhklab/mar40-data-harmonization
+#' @noRd
+use_sampleid <- function(clin) {
+  if ("sample_id" %in% names(clin) && !"sampleid" %in% names(clin)) {
+    names(clin)[names(clin) == "sample_id"] <- "sampleid"
+  }
+
+  clin
 }
 
 

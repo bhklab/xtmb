@@ -3,10 +3,10 @@ options(xtmb.quiet = TRUE)
 test_that("the sample sheet must match the expression samples", {
   clin <- read.csv(xtmb_example("clin"))
   expect_error(xtmb_read(xtmb_example("expr"), clin = clin[-1, ]), "don't match")
-  bad <- clin; bad$sample_id <- paste0("X", bad$sample_id)
+  bad <- clin; bad$sampleid <- paste0("X", bad$sampleid)
   expect_error(xtmb_read(xtmb_example("expr"), clin = bad), "No sample ID matches")
   names(clin)[1] <- "Sample"
-  expect_error(xtmb_read(xtmb_example("expr"), clin = clin), "sample_id")
+  expect_error(xtmb_read(xtmb_example("expr"), clin = clin), "sampleid")
 })
 
 test_that("bad inputs give clear errors", {
@@ -20,6 +20,17 @@ test_that("bad inputs give clear errors", {
 test_that("SE assays are chosen by name or detected", {
   skip_if_not_installed("SummarizedExperiment")
   x <- xtmb_read(xtmb_example("se"))
-  expect_equal(x$source$assay, "gene_expression")
+  expect_equal(x$source$assay, "expr")
   expect_error(xtmb_read(xtmb_example("se"), assay = "nope"), "No assay")
+})
+
+test_that("expr is picked first and old sample_id is accepted", {
+  expect_equal(pick_assay(c("snv", "expr", "cna"), NULL, "experiment"), "expr")
+  expect_equal(pick_assay(c("counts", "expr", "tpm"), NULL), "expr")
+  expect_equal(pick_assay(c("counts", "log2tpm"), NULL), "log2tpm")
+
+  clin <- read.csv(xtmb_example("clin"))
+  names(clin)[names(clin) == "sampleid"] <- "sample_id"
+  x <- xtmb_read(xtmb_example("expr"), clin = clin)
+  expect_true("sampleid" %in% names(x$clin))
 })

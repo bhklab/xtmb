@@ -23,7 +23,7 @@ test_that("CSV, SummarizedExperiment and MultiAssayExperiment give the same scor
   a <- xtmb_predict(xtmb_example("expr"), model = m)
   b <- xtmb_predict(xtmb_example("se"), model = m)
   c <- xtmb_predict(xtmb_example("mae"), model = m)   # one experiment: picked automatically
-  expect_equal(a$xtmb_score, b$xtmb_score, tolerance = 1e-8)   # SE holds log2(TPM + 0.001)
+  expect_equal(a$xtmb_score, b$xtmb_score, tolerance = 1e-8)   # SE holds log2(TPM + 1)
   expect_equal(a$xtmb_score, c$xtmb_score, tolerance = 1e-8)
   expect_true(all(c("cancer_type", "dna_tmb") %in% names(b)))   # colData joined
 })

@@ -4,7 +4,7 @@
 #' DNA TMB is ranked within each cancer type and TMB assay.
 #'
 #' @param scores Output from xtmb_predict().
-#' @param clin Optional sample sheet with sample_id, cancer_type, dna_tmb
+#' @param clin Optional sample sheet with sampleid, cancer_type, dna_tmb
 #'   (mut/Mb), and tmb_assay (if available).
 #' @param min_n Minimum number of samples for correlation. Default is 10.
 #' @param quiet If TRUE, suppress messages.
@@ -19,7 +19,7 @@ xtmb_compare_dna <- function(scores, clin = NULL, min_n = 10, quiet = FALSE) {
   on.exit(options(old))
 
   # Check input scores
-  if (!all(c("sample_id", "xtmb_score") %in% names(scores))) {
+  if (!all(c("sampleid", "xtmb_score") %in% names(scores))) {
     ui_abort("{.arg scores} must be the output of {.fn xtmb_predict}.")
   }
 
@@ -28,8 +28,8 @@ xtmb_compare_dna <- function(scores, clin = NULL, min_n = 10, quiet = FALSE) {
   # Add clinical data if provided
   if (!is.null(clin)) {
     cl <- read_clin(clin)
-    d <- d[, setdiff(names(d), setdiff(names(cl), "sample_id")), drop = FALSE]
-    d <- merge(d, cl, by = "sample_id", all.x = TRUE, sort = FALSE)
+    d <- d[, setdiff(names(d), setdiff(names(cl), "sampleid")), drop = FALSE]
+    d <- merge(d, cl, by = "sampleid", all.x = TRUE, sort = FALSE)
   }
 
   required <- c("cancer_type", "dna_tmb")

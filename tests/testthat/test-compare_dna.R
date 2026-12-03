@@ -4,9 +4,9 @@ test_that("validation reports Spearman rho per cancer type and pooled", {
   res <- xtmb_predict(xtmb_example("expr"), clin = xtmb_example("clin"))
   val <- xtmb_compare_dna(res)
   s <- val$summary
-  expect_setequal(s$cancer_type[s$level == "cancer type"], c("SKCM", "BLCA"))
-  sk <- res[res$cancer_type == "SKCM", ]
-  expect_equal(s$spearman_rho[s$cancer_type == "SKCM"],
+  expect_setequal(s$cancer_type[s$level == "cancer type"], c("Melanoma", "Bladder"))
+  sk <- res[res$cancer_type == "Melanoma", ]
+  expect_equal(s$spearman_rho[s$cancer_type == "Melanoma"],
                unname(cor(sk$xtmb_score, sk$dna_tmb, method = "spearman")))
   expect_true(s$auc_top20[s$cancer_type == "ALL (pooled)"] > 0.5)
   # median row = median of the cancer-type rows, no p-value
@@ -21,7 +21,7 @@ test_that("validation reports Spearman rho per cancer type and pooled", {
 test_that("top-20% TMB-high is set within each cancer type, as in training", {
   res <- xtmb_predict(xtmb_example("expr"), clin = xtmb_example("clin"))
   val <- xtmb_compare_dna(res)
-  for (ct in c("SKCM", "BLCA")) {
+  for (ct in c("Melanoma", "Bladder")) {
     dd  <- val$data[val$data$cancer_type == ct, ]
     thr <- quantile(dd$dna_tmb, 0.8, type = 7)
     expect_equal(dd$high_top20, dd$dna_tmb >= thr)
@@ -33,8 +33,8 @@ test_that("top-20% TMB-high is set within each cancer type, as in training", {
   s <- val$summary
   expect_equal(s$spearman_rho[s$cancer_type == "ALL (pooled)"],
                unname(cor(val$data$xtmb_score, rk, method = "spearman")))
-  expect_equal(s$aupr_baseline_top20[s$cancer_type == "SKCM"],
-               mean(val$data$high_top20[val$data$cancer_type == "SKCM"]))
+  expect_equal(s$aupr_baseline_top20[s$cancer_type == "Melanoma"],
+               mean(val$data$high_top20[val$data$cancer_type == "Melanoma"]))
 })
 
 test_that("validation needs dna_tmb and handles small groups", {

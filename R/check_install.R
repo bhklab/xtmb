@@ -56,7 +56,7 @@ xtmb_check_install <- function(tolerance = 1e-8, quiet = FALSE) {
   }
 
   # Compare predicted and reference scores
-  predicted <- res$xtmb_score[match(ref$sample_id, res$sample_id)]
+  predicted <- res$xtmb_score[match(ref$sampleid, res$sampleid)]
   diff <- abs(predicted - ref$xtmb_score)
 
   out$n_samples <- nrow(ref)

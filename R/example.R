@@ -7,8 +7,8 @@
 #' @param which Example file to use:
 #'   - "expr": Gene expression in TPM (CSV).
 #'   - "clin": Sample metadata (CSV).
-#'   - "se": SummarizedExperiment with log2(TPM + 0.001) expression.
-#'   - "mae": MultiAssayExperiment with gene expression.
+#'   - "se": SummarizedExperiment with assay "expr", log2(TPM + 1).
+#'   - "mae": MultiAssayExperiment with experiment "expr", assay "expr".
 #'   - "reference": Expected xTMB scores for installation checks.
 #'   - "template": Empty sample sheet template.
 #' @return Path to the selected file.

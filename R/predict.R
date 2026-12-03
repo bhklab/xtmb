@@ -23,7 +23,7 @@ VALUE_TYPES <- c(
 #' @param model Model from xtmb_load_model(). Uses the default model if NULL.
 #' @param quiet If TRUE, suppress progress messages.
 #' @return A data frame with one row per sample:
-#'   - sample_id: Sample identifier.
+#'   - sampleid: Sample identifier.
 #'   - xtmb_score: Predicted within-cancer TMB rank (approximately 0-1).
 #'   - xtmb_sd: Standard deviation of predictions across the models.
 #'   - gene_coverage_pct: Percentage of model genes available.
@@ -80,10 +80,6 @@ xtmb_predict <- function(input, clin = NULL, assay = NULL, experiment = NULL,
 
     ui_ok("Values: {label} (detected) {cli::symbol$arrow_right} log2(TPM + 1)")
 
-    if (values == "log2tpm") {
-      ui_warn("Values appear log-transformed. If not, set {.arg values} to {.val tpm} or {.val counts}.")
-    }
-
   } else {
     ui_ok("Values: {values} (provided) {cli::symbol$arrow_right} log2(TPM + 1)")
 
@@ -137,7 +133,7 @@ xtmb_predict <- function(input, clin = NULL, assay = NULL, experiment = NULL,
   ui_ok("Scored {.strong {nrow(res)}} sample{?s} using {n_models} models.")
   ui_ok("Median weight coverage: {.strong {median_coverage}%} (OK {n_flag[['OK']]} | WARN {n_flag[['WARN']]} | FAIL {n_flag[['FAIL']]})")
 
-  low <- res$sample_id[res$coverage_flag != "OK"]
+  low <- res$sampleid[res$coverage_flag != "OK"]
 
   if (length(low)) {
     ui_warn("{length(low)} sample{?s} flagged WARN/FAIL: {.val {utils::head(low, 5)}}. See the missing-genes report.")
@@ -146,7 +142,7 @@ xtmb_predict <- function(input, clin = NULL, assay = NULL, experiment = NULL,
   # Add sample metadata
   if (!is.null(x$clin)) {
     extra <- x$clin[, setdiff(names(x$clin), names(res)), drop = FALSE]
-    idx <- match(res$sample_id, x$clin$sample_id)
+    idx <- match(res$sampleid, x$clin$sampleid)
 
     res <- cbind(res, extra[idx, , drop = FALSE])
     rownames(res) <- NULL

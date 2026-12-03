@@ -47,7 +47,7 @@ score_xtmb <- function(expr, model) {
 
   # Return sample-level predictions
   data.frame(
-    sample_id = colnames(expr),
+    sampleid = colnames(expr),
     xtmb_score = unname(score),
     xtmb_score_clamped = unname(pmin(pmax(score, 0), 1)),
     xtmb_sd = unname(apply(per_repeat, 2, stats::sd)),

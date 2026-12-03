@@ -24,13 +24,13 @@ Examples:
   pixi run predict --input ICB_myStudy.rds
 
   # MultiAssayExperiment (name the experiment if it holds more than one)
-  pixi run predict --input myStudy_MAE.rds --experiment gene_expression
+  pixi run predict --input myStudy_MAE.rds --experiment expr
 
 Results go to <out>/<study_id>/<date-time>/ (default out: data/results). Docs: docs/usage.md"
 
 options_list <- list(
   make_option("--input", type = "character", help = "Expression file: .csv/.tsv(.gz), or SE/MAE as .rds/.rda [required]"),
-  make_option("--clin", type = "character", help = "Sample sheet (.csv/.tsv) with sample_id [+ cancer_type, dna_tmb, tmb_assay]"),
+  make_option("--clin", type = "character", help = "Sample sheet (.csv/.tsv) with sampleid [+ cancer_type, dna_tmb, tmb_assay]"),
   make_option("--assay", type = "character", help = "SE/MAE: which assay to use [detected]"),
   make_option("--experiment", type = "character", help = "MAE: which experiment holds the RNA-seq [detected]"),
   make_option("--values", type = "character", default = "auto",

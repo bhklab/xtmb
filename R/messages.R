@@ -244,7 +244,7 @@ ui_demo <- function() {
       ui_abort(
         "Sample IDs do not match the sample sheet.",
         details = "Missing sample IDs: S12, S14, S20.",
-        hint = "Check that expression column names match {.field sample_id}."
+        hint = "Check that expression column names match {.field sampleid}."
       ),
       error = function(e) message(conditionMessage(e))
     )
