@@ -53,6 +53,10 @@
     <li class="toctree-l2"><a class="reference internal" href="#4-prepare-your-files">4. Prepare your files</a>
         <ul>
     <li class="toctree-l3"><a class="reference internal" href="#file-1-expression-data-required">File 1: expression data (required)</a>
+        <ul>
+    <li class="toctree-l4"><a class="reference internal" href="#assay-and-experiment-names">Assay and experiment names</a>
+    </li>
+        </ul>
     </li>
     <li class="toctree-l3"><a class="reference internal" href="#file-2-sample-sheet-optional-needed-to-compare-with-dna-tmb">File 2: sample sheet (optional, needed to compare with DNA TMB)</a>
     </li>
@@ -212,11 +216,35 @@ pixi install
 </tr>
 <tr>
 <td>SummarizedExperiment</td>
-<td>saved as <code>.rds</code> / <code>.rda</code>. With several assays, xTMB picks the one named like "tpm" or "count"; choose another with <code>--assay</code></td>
+<td>saved as <code>.rds</code> / <code>.rda</code>. The assay is picked by name, see <a href="#assay-and-experiment-names">Assay and experiment names</a></td>
 </tr>
 <tr>
 <td>MultiAssayExperiment</td>
-<td>saved as <code>.rds</code> / <code>.rda</code>. Name the RNA-seq experiment with <code>--experiment</code></td>
+<td>saved as <code>.rds</code> / <code>.rda</code>. The RNA experiment and its assay are picked by name, see <a href="#assay-and-experiment-names">Assay and experiment names</a></td>
+</tr>
+</tbody>
+</table>
+<h4 id="assay-and-experiment-names">Assay and experiment names</h4>
+<p>Follow the <a href="https://github.com/bhklab/mar40-data-harmonization">data harmonization standard</a>:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Name / scale</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Experiment (MAE)</td>
+<td><code>expr</code></td>
+</tr>
+<tr>
+<td>Assay (SE / MAE)</td>
+<td><code>expr</code></td>
+</tr>
+<tr>
+<td>Values</td>
+<td>log2(TPM + 1)</td>
 </tr>
 </tbody>
 </table>
@@ -226,7 +254,7 @@ TP53,12.4,30.1,8.7
 EGFR,5.2,0.9,44.0
 ...
 </code></pre>
-<p><strong>Values.</strong> TPM or raw counts are preferred. The scale is detected automatically; set it with <code>--values</code> if you know it. Everything is converted to log2(TPM + 1), the scale the model was trained on.</p>
+<p><strong>Values.</strong> TPM or log2(TPM + 1) is preferred; raw counts also work. The scale is detected automatically; set it with <code>--values</code> if you know it. Everything is converted to log2(TPM + 1), the scale the model was trained on.</p>
 <table>
 <thead>
 <tr>
@@ -270,25 +298,30 @@ EGFR,5.2,0.9,44.0
 <p>Compute TPM over the <em>full</em> transcriptome before removing any genes. If TPM was computed on a filtered gene set, give raw counts instead and xTMB will compute TPM correctly.</p>
 </div>
 <h3 id="file-2-sample-sheet-optional-needed-to-compare-with-dna-tmb">File 2: sample sheet (optional, needed to compare with DNA TMB)</h3>
-<p>One row per sample. A template is in <code>inst/extdata/clin_template.csv</code>.</p>
+<p>One row per sample. Column names follow the same data harmonization standard as above; <code>dna_tmb</code>, <code>tmb_assay</code> and <code>msi_status</code> are xTMB additions (the standard has no TMB-value column). A template is in <code>inst/extdata/clin_template.csv</code>.</p>
 <table>
 <thead>
 <tr>
 <th>Column</th>
 <th>Needed?</th>
-<th>Example</th>
+<th>Values / example</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>sample_id</code></td>
+<td><code>sampleid</code></td>
 <td><strong>required</strong></td>
-<td><code>S01</code> (must match the expression column names exactly)</td>
+<td><code>S01</code>, must match the expression column names exactly</td>
+</tr>
+<tr>
+<td><code>cohort</code>, <code>patientid</code></td>
+<td>recommended</td>
+<td><code>myStudy</code>, <code>P01</code></td>
 </tr>
 <tr>
 <td><code>cancer_type</code></td>
 <td>to compare with DNA TMB</td>
-<td><code>Melanoma</code></td>
+<td>OncoTree level 1, e.g. <code>Melanoma</code></td>
 </tr>
 <tr>
 <td><code>dna_tmb</code></td>
@@ -301,17 +334,58 @@ EGFR,5.2,0.9,44.0
 <td><code>FoundationOne CDx</code>, <code>WES</code></td>
 </tr>
 <tr>
-<td><code>specimen_type</code></td>
-<td>recommended</td>
-<td><code>primary, FFPE</code></td>
+<td><code>msi_status</code></td>
+<td>where available</td>
+<td><code>MSS</code>, <code>MSI-H</code></td>
 </tr>
 <tr>
-<td><code>treatment</code>, <code>response</code>, <code>os_months</code>, <code>os_event</code>, <code>pfs_months</code>, <code>pfs_event</code></td>
+<td><code>treatment</code></td>
 <td>where available</td>
-<td><code>anti-PD-1</code>, <code>PR</code>, <code>14.2</code>, <code>1</code></td>
+<td><code>PD-1/PD-L1</code>, <code>CTLA4</code>, <code>IO+combo</code>, <code>IO+chemo</code>, <code>IO+targeted</code></td>
+</tr>
+<tr>
+<td><code>regimen</code></td>
+<td>where available</td>
+<td><code>pembrolizumab</code></td>
+</tr>
+<tr>
+<td><code>sample_timing</code></td>
+<td>recommended</td>
+<td><code>Pre</code>, <code>On</code>, <code>Post</code></td>
+</tr>
+<tr>
+<td><code>sample_type</code>, <code>sample_source</code></td>
+<td>recommended</td>
+<td><code>tumour tissue, FFPE</code>; <code>Primary</code>, <code>Metastatic</code></td>
+</tr>
+<tr>
+<td><code>recist</code></td>
+<td>where available</td>
+<td><code>CR</code>, <code>PR</code>, <code>SD</code>, <code>PD</code>, <code>NE</code></td>
+</tr>
+<tr>
+<td><code>response</code></td>
+<td>where available</td>
+<td><code>R</code>, <code>NR</code> (binary-response rule of the harmonization standard)</td>
+</tr>
+<tr>
+<td><code>survival_time_os</code>, <code>event_occurred_os</code></td>
+<td>where available</td>
+<td>months; <code>1</code> = death, <code>0</code> = censored</td>
+</tr>
+<tr>
+<td><code>survival_time_pfs</code>, <code>event_occurred_pfs</code></td>
+<td>where available</td>
+<td>months; <code>1</code> = progression/death, <code>0</code> = censored</td>
+</tr>
+<tr>
+<td><code>age</code>, <code>sex</code>, <code>stage</code></td>
+<td>where available</td>
+<td><code>64</code>, <code>F</code>, <code>IV</code></td>
 </tr>
 </tbody>
 </table>
+<p>Use <code>NA</code> for unknown values.</p>
 <p>For an SE or MAE, the sample sheet is its <code>colData</code>, so you don't need a separate file.</p>
 <hr />
 <h2 id="5-run-xtmb">5. Run xTMB</h2>
@@ -334,18 +408,18 @@ pixi run predict --input myStudy_expr.csv --clin myStudy_clin.csv
 pixi run predict --input myStudy_counts.tsv.gz --values counts
 </code></pre>
 <h3 id="b-summarizedexperiment-rds-or-rda">B. SummarizedExperiment (<code>.rds</code> or <code>.rda</code>)</h3>
-<pre><code class="language-bash"># clinical data are read from colData(se)
-pixi run predict --input ICB_myStudy.rda
+<pre><code class="language-bash"># assay &quot;expr&quot;; clinical data are read from colData(se)
+pixi run predict --input myStudy_SE.rds
 
-# SE with several assays: choose one
-pixi run predict --input ICB_myStudy.rda --assay gene_expression
+# assay with another name
+pixi run predict --input myStudy_SE.rds --assay gene_expression
 </code></pre>
 <h3 id="c-multiassayexperiment">C. MultiAssayExperiment</h3>
-<pre><code class="language-bash"># one experiment: picked automatically
+<pre><code class="language-bash"># experiment &quot;expr&quot;, assay &quot;expr&quot;; clinical data are read from colData(mae)
 pixi run predict --input myStudy_MAE.rds
 
-# several experiments: choose the RNA-seq one (and its assay, if it has several)
-pixi run predict --input myStudy_MAE.rds --experiment gene_expression --assay gene_expression
+# experiment / assay with other names
+pixi run predict --input myStudy_MAE.rds --experiment rnaseq --assay gene_expression
 </code></pre>
 <h3 id="several-studies">Several studies</h3>
 <p>Run <code>pixi run predict</code> once per study; each run writes its own folder under <code>data/results/</code>.</p>
@@ -421,7 +495,7 @@ pixi run predict --input myStudy_MAE.rds --experiment gene_expression --assay ge
 <table>
 <thead>
 <tr>
-<th>sample_id</th>
+<th>sampleid</th>
 <th>xtmb_score</th>
 <th>xtmb_sd</th>
 <th>gene_coverage_pct</th>
@@ -535,7 +609,7 @@ pixi run predict --input myStudy_MAE.rds --experiment gene_expression --assay ge
 </thead>
 <tbody>
 <tr>
-<td>BLCA</td>
+<td>Bladder</td>
 <td>10</td>
 <td>0.83</td>
 <td>0.003</td>
@@ -543,7 +617,7 @@ pixi run predict --input myStudy_MAE.rds --experiment gene_expression --assay ge
 <td>0.71</td>
 </tr>
 <tr>
-<td>SKCM</td>
+<td>Melanoma</td>
 <td>10</td>
 <td>0.72</td>
 <td>0.019</td>
@@ -583,7 +657,7 @@ val$summary
 </code></pre>
 <hr />
 <h2 id="8-common-problems">8. Common problems</h2>
-<p>xTMB stops with a message when the input can't be scored (file missing or unknown type, non-numeric values, missing or duplicate sample IDs, sample sheet not matching). It warns but continues when values look log-transformed, more than 10% of values are missing, fewer than 1,000 genes are given, or fewer than half of the model genes are found.</p>
+<p>xTMB stops with a message when the input can't be scored (file missing or unknown type, non-numeric values, missing or duplicate sample IDs, sample sheet not matching). It warns but continues when more than 10% of values are missing, fewer than 1,000 genes are given, or fewer than half of the model genes are found.</p>
 <table>
 <thead>
 <tr>
@@ -594,19 +668,19 @@ val$summary
 <tbody>
 <tr>
 <td><code>Sample IDs don't match the sample sheet</code></td>
-<td>Make the expression column names and <code>sample_id</code> identical</td>
+<td>Make the expression column names and <code>sampleid</code> identical</td>
 </tr>
 <tr>
-<td><code>The sample sheet has no sample_id column</code></td>
-<td>Rename your ID column to <code>sample_id</code>, as in the template</td>
+<td><code>The sample sheet has no sampleid column</code></td>
+<td>Rename your ID column to <code>sampleid</code>, as in the template</td>
 </tr>
 <tr>
 <td><code>To compare with DNA TMB the sample sheet needs cancer_type</code></td>
 <td>Add the column, spelled exactly as in the template</td>
 </tr>
 <tr>
-<td><code>Values look log-transformed</code></td>
-<td>If they are not, set <code>--values tpm</code> or <code>--values counts</code></td>
+<td><code>Values appear log-transformed, but values is set to tpm</code></td>
+<td>Remove <code>--values</code>, or set it to the scale your data are in</td>
 </tr>
 <tr>
 <td><code>Fewer than half of the model genes were found</code></td>
@@ -701,5 +775,5 @@ val$summary
 
 <!--
 MkDocs version : 1.6.1
-Build Date UTC : 2026-12-03 23:24:30.663116+00:00
+Build Date UTC : 2026-12-03 23:24:51.217343+00:00
 -->
