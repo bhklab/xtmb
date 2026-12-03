@@ -53,40 +53,56 @@ per  <- sapply(reps, function(m) {
   cm <- intersect(g, colnames(X_t)); X[, cm] <- X_t[, cm]
   as.numeric(predict(m$fit, newx = X, s = "lambda.min")[, 1])
 })
-reference <- data.frame(sample_id = ids, xtmb_score = rowMeans(per),
+reference <- data.frame(sampleid = ids, xtmb_score = rowMeans(per),
                         xtmb_sd = apply(per, 1, sd))
 cat(sprintf("reference: %d repeats, %d samples\n", ncol(per), nrow(per)))
 
 # ---- write every input format -------------------------------------------------
 tpm <- 2^log2tpm[intersect(model_genes, rownames(log2tpm)), ] - 1
 tpm[tpm < 0] <- 0
-clin <- data.frame(sample_id = ids, cancer_type = cd$cancer_type,
+# Names follow https://github.com/bhklab/mar40-data-harmonization
+# (cancer_type: broad names, as in its examples)
+oncotree <- c(SKCM = "Melanoma", BLCA = "Bladder")
+stopifnot(all(cd$cancer_type %in% names(oncotree)))
+patients <- sprintf("P%02d", seq_along(ids))
+clin <- data.frame(cohort = "TCGA_example", patientid = patients, sampleid = ids,
+                   cancer_type = unname(oncotree[cd$cancer_type]),
                    dna_tmb = round(cd$dna_tmb, 4), tmb_assay = "WES (TCGA MC3)",
-                   specimen_type = "primary, fresh-frozen")
+                   sample_type = "tumour tissue, fresh-frozen",
+                   sample_source = "Primary")
 
 expr_df <- data.frame(gene = rownames(tpm), tpm, check.names = FALSE)
 data.table::fwrite(expr_df, file.path(out, "xtmb_example_expr.csv.gz"))
 data.table::fwrite(clin, file.path(out, "xtmb_example_clin.csv"))
 
-# SE / MAE follow the PredictIO convention (PredictioR ICB_* objects): one assay called
-# "gene_expression" holding log2(TPM + 0.001). The CSV stays TPM, so the example
-# data cover two value scales and xTMB's scale detection.
-se <- SummarizedExperiment(assays = list(gene_expression = log2(tpm + 0.001)),
+# SE / MAE as in the harmonization standard: experiment "expr", assay "expr",
+# log2(TPM + 1). The CSV stays TPM, so the examples cover two value scales.
+se <- SummarizedExperiment(assays = list(expr = log2(tpm + 1)),
                            colData = S4Vectors::DataFrame(clin, row.names = ids))
 saveRDS(se, file.path(out, "xtmb_example_se.rds"), compress = "xz")
 
-mae <- MultiAssayExperiment(experiments = ExperimentList(gene_expression = se),
-                            colData = S4Vectors::DataFrame(clin, row.names = ids))
+# MAE colData is one row per patient; sampleMap links samples to patients
+mae <- MultiAssayExperiment(
+  experiments = ExperimentList(expr = se),
+  colData = S4Vectors::DataFrame(clin[, setdiff(names(clin), "sampleid")],
+                                 row.names = patients),
+  sampleMap = S4Vectors::DataFrame(assay = factor("expr"), primary = patients,
+                                   colname = ids)
+)
 saveRDS(mae, file.path(out, "xtmb_example_mae.rds"), compress = "xz")
 
 data.table::fwrite(reference, file.path(out, "xtmb_example_reference.csv"))
 
-# empty sample-sheet template for partners
-template <- data.frame(sample_id = "S01", cancer_type = "Melanoma", dna_tmb = 12.3,
-                       tmb_assay = "FoundationOne CDx", specimen_type = "primary, FFPE",
-                       treatment = "anti-PD-1", line_of_therapy = 1,
-                       biopsy_timing = "before treatment", response = "PR",
-                       os_months = 24.1, os_event = 0, pfs_months = 11.5, pfs_event = 1,
-                       age = 64, sex = "F", stage = "IV", msi_status = "MSS")
+# empty sample-sheet template for partners. Column names follow
+# https://github.com/bhklab/mar40-data-harmonization, plus dna_tmb, tmb_assay, msi_status
+template <- data.frame(cohort = "myStudy", patientid = "P01", sampleid = "S01",
+                       cancer_type = "Melanoma", dna_tmb = 12.3,
+                       tmb_assay = "FoundationOne CDx", msi_status = "MSS",
+                       treatment = "PD-1/PD-L1", regimen = "pembrolizumab",
+                       sample_timing = "Pre", sample_type = "tumour tissue, FFPE",
+                       sample_source = "Primary", recist = "PR", response = "R",
+                       survival_time_os = 24.1, event_occurred_os = 0,
+                       survival_time_pfs = 11.5, event_occurred_pfs = 1,
+                       age = 64, sex = "F", stage = "IV")
 data.table::fwrite(template, file.path(out, "clin_template.csv"))
 print(file.info(list.files(out, full.names = TRUE))[, "size", drop = FALSE])
