@@ -7,29 +7,26 @@
 xtmb_read(input, clin = NULL, assay = NULL, experiment = NULL)
 }
 \arguments{
-\item{input}{One of:
-* a path to a `.csv` / `.tsv` table (optionally `.gz`): first column = gene IDs,
-  one column per sample;
-* a path to a `.rds` / `.rda` file holding a `SummarizedExperiment` or
-  `MultiAssayExperiment`;
-* a matrix / data.frame (genes x samples, gene IDs as row names), a
-  `SummarizedExperiment` or a `MultiAssayExperiment` already in R.}
+\item{input}{Expression data as a CSV/TSV file, RDS/RDA file,
+matrix, data frame, SummarizedExperiment, or MultiAssayExperiment.
+Genes should be rows and samples should be columns.}
 
-\item{clin}{Optional sample sheet: a path to a `.csv` / `.tsv` file or a data.frame,
-with a `sample_id` column. For SE/MAE input, `colData` is used when `clin` is not given.}
+\item{clin}{Optional sample sheet with a sampleid column
+column.
+Uses colData for SE/MAE input if not provided.}
 
-\item{assay}{For SE/MAE input: which assay to use. Detected when there is only one,
-or one whose name contains "tpm" or "count".}
+\item{assay}{Assay name for SE/MAE input. Automatically selected
+when possible.}
 
-\item{experiment}{For MAE input: which experiment holds the RNA-seq.}
+\item{experiment}{Experiment name for MAE input.}
 }
 \value{
-An `xtmb_input` object: a list with `expr` (genes x samples matrix),
-  `clin` (data.frame or `NULL`) and `source` (what was read).
+An xtmb_input object containing expression data,
+  sample metadata, and input information.
 }
 \description{
-Reads an expression matrix and, optionally, a sample sheet, and checks both.
-Usually you don't call this yourself: [xtmb_predict()] calls it for you.
+Reads and checks expression data and optional sample metadata.
+This function is called automatically by xtmb_predict().
 }
 \examples{
 x <- xtmb_read(xtmb_example("expr"), clin = xtmb_example("clin"))

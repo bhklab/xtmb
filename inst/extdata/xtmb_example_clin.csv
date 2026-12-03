@@ -1,21 +1,21 @@
-sample_id,cancer_type,dna_tmb,tmb_assay,specimen_type
-S01,SKCM,2.0526,WES (TCGA MC3),"primary, fresh-frozen"
-S02,SKCM,1.8158,WES (TCGA MC3),"primary, fresh-frozen"
-S03,SKCM,77.7105,WES (TCGA MC3),"primary, fresh-frozen"
-S04,SKCM,2.3684,WES (TCGA MC3),"primary, fresh-frozen"
-S05,SKCM,10.5,WES (TCGA MC3),"primary, fresh-frozen"
-S06,SKCM,13.0789,WES (TCGA MC3),"primary, fresh-frozen"
-S07,SKCM,10.2105,WES (TCGA MC3),"primary, fresh-frozen"
-S08,SKCM,16.3158,WES (TCGA MC3),"primary, fresh-frozen"
-S09,SKCM,10.5526,WES (TCGA MC3),"primary, fresh-frozen"
-S10,SKCM,38.1316,WES (TCGA MC3),"primary, fresh-frozen"
-S11,BLCA,12.3421,WES (TCGA MC3),"primary, fresh-frozen"
-S12,BLCA,6.7368,WES (TCGA MC3),"primary, fresh-frozen"
-S13,BLCA,0.8947,WES (TCGA MC3),"primary, fresh-frozen"
-S14,BLCA,50.7368,WES (TCGA MC3),"primary, fresh-frozen"
-S15,BLCA,3.5526,WES (TCGA MC3),"primary, fresh-frozen"
-S16,BLCA,8.7105,WES (TCGA MC3),"primary, fresh-frozen"
-S17,BLCA,1.9474,WES (TCGA MC3),"primary, fresh-frozen"
-S18,BLCA,9.8158,WES (TCGA MC3),"primary, fresh-frozen"
-S19,BLCA,12.6316,WES (TCGA MC3),"primary, fresh-frozen"
-S20,BLCA,18.9737,WES (TCGA MC3),"primary, fresh-frozen"
+cohort,patientid,sampleid,cancer_type,dna_tmb,tmb_assay,sample_type,sample_source
+TCGA_example,P01,S01,Melanoma,2.0526,WES (TCGA MC3),"tumour tissue, fresh-frozen",Primary
+TCGA_example,P02,S02,Melanoma,1.8158,WES (TCGA MC3),"tumour tissue, fresh-frozen",Primary
+TCGA_example,P03,S03,Melanoma,77.7105,WES (TCGA MC3),"tumour tissue, fresh-frozen",Primary
+TCGA_example,P04,S04,Melanoma,2.3684,WES (TCGA MC3),"tumour tissue, fresh-frozen",Primary
+TCGA_example,P05,S05,Melanoma,10.5,WES (TCGA MC3),"tumour tissue, fresh-frozen",Primary
+TCGA_example,P06,S06,Melanoma,13.0789,WES (TCGA MC3),"tumour tissue, fresh-frozen",Primary
+TCGA_example,P07,S07,Melanoma,10.2105,WES (TCGA MC3),"tumour tissue, fresh-frozen",Primary
+TCGA_example,P08,S08,Melanoma,16.3158,WES (TCGA MC3),"tumour tissue, fresh-frozen",Primary
+TCGA_example,P09,S09,Melanoma,10.5526,WES (TCGA MC3),"tumour tissue, fresh-frozen",Primary
+TCGA_example,P10,S10,Melanoma,38.1316,WES (TCGA MC3),"tumour tissue, fresh-frozen",Primary
+TCGA_example,P11,S11,Bladder,12.3421,WES (TCGA MC3),"tumour tissue, fresh-frozen",Primary
+TCGA_example,P12,S12,Bladder,6.7368,WES (TCGA MC3),"tumour tissue, fresh-frozen",Primary
+TCGA_example,P13,S13,Bladder,0.8947,WES (TCGA MC3),"tumour tissue, fresh-frozen",Primary
+TCGA_example,P14,S14,Bladder,50.7368,WES (TCGA MC3),"tumour tissue, fresh-frozen",Primary
+TCGA_example,P15,S15,Bladder,3.5526,WES (TCGA MC3),"tumour tissue, fresh-frozen",Primary
+TCGA_example,P16,S16,Bladder,8.7105,WES (TCGA MC3),"tumour tissue, fresh-frozen",Primary
+TCGA_example,P17,S17,Bladder,1.9474,WES (TCGA MC3),"tumour tissue, fresh-frozen",Primary
+TCGA_example,P18,S18,Bladder,9.8158,WES (TCGA MC3),"tumour tissue, fresh-frozen",Primary
+TCGA_example,P19,S19,Bladder,12.6316,WES (TCGA MC3),"tumour tissue, fresh-frozen",Primary
+TCGA_example,P20,S20,Bladder,18.9737,WES (TCGA MC3),"tumour tissue, fresh-frozen",Primary
