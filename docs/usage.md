@@ -92,8 +92,18 @@ Results go to `data/results/xtmb_example/<date-time>/`. [Section 6](#6-your-resu
 | Format | Details |
 |---|---|
 | Table | `.csv`, `.tsv` or `.txt`, optionally gzipped (`.gz`). First column = gene IDs, then one column per sample |
-| SummarizedExperiment | saved as `.rds` / `.rda`. With several assays, xTMB picks the one named like "tpm" or "count"; choose another with `--assay` |
-| MultiAssayExperiment | saved as `.rds` / `.rda`. Name the RNA-seq experiment with `--experiment` |
+| SummarizedExperiment | saved as `.rds` / `.rda`. The assay is picked by name, see [Assay and experiment names](#assay-and-experiment-names) |
+| MultiAssayExperiment | saved as `.rds` / `.rda`. The RNA experiment and its assay are picked by name, see [Assay and experiment names](#assay-and-experiment-names) |
+
+#### Assay and experiment names
+
+Follow the [data harmonization standard](https://github.com/bhklab/mar40-data-harmonization):
+
+| | Name / scale |
+|---|---|
+| Experiment (MAE) | `expr` |
+| Assay (SE / MAE) | `expr` |
+| Values | log2(TPM + 1) |
 
 A CSV looks like this:
 
@@ -104,7 +114,7 @@ EGFR,5.2,0.9,44.0
 ...
 ```
 
-**Values.** TPM or raw counts are preferred. The scale is detected automatically; set it with `--values` if you know it. Everything is converted to log2(TPM + 1), the scale the model was trained on.
+**Values.** TPM or log2(TPM + 1) is preferred; raw counts also work. The scale is detected automatically; set it with `--values` if you know it. Everything is converted to log2(TPM + 1), the scale the model was trained on.
 
 | Scale | `--values` | Typical source |
 |---|---|---|
@@ -123,16 +133,27 @@ EGFR,5.2,0.9,44.0
 
 ### File 2: sample sheet (optional, needed to compare with DNA TMB)
 
-One row per sample. A template is in `inst/extdata/clin_template.csv`.
+One row per sample. Column names follow the same data harmonization standard as above; `dna_tmb`, `tmb_assay` and `msi_status` are xTMB additions (the standard has no TMB-value column). A template is in `inst/extdata/clin_template.csv`.
 
-| Column | Needed? | Example |
+| Column | Needed? | Values / example |
 |---|---|---|
-| `sample_id` | **required** | `S01` (must match the expression column names exactly) |
-| `cancer_type` | to compare with DNA TMB | `Melanoma` |
+| `sampleid` | **required** | `S01`, must match the expression column names exactly |
+| `cohort`, `patientid` | recommended | `myStudy`, `P01` |
+| `cancer_type` | to compare with DNA TMB | OncoTree level 1, e.g. `Melanoma` |
 | `dna_tmb` | to compare with DNA TMB | `12.3` (mut/Mb) |
 | `tmb_assay` | recommended | `FoundationOne CDx`, `WES` |
-| `specimen_type` | recommended | `primary, FFPE` |
-| `treatment`, `response`, `os_months`, `os_event`, `pfs_months`, `pfs_event` | where available | `anti-PD-1`, `PR`, `14.2`, `1` |
+| `msi_status` | where available | `MSS`, `MSI-H` |
+| `treatment` | where available | `PD-1/PD-L1`, `CTLA4`, `IO+combo`, `IO+chemo`, `IO+targeted` |
+| `regimen` | where available | `pembrolizumab` |
+| `sample_timing` | recommended | `Pre`, `On`, `Post` |
+| `sample_type`, `sample_source` | recommended | `tumour tissue, FFPE`; `Primary`, `Metastatic` |
+| `recist` | where available | `CR`, `PR`, `SD`, `PD`, `NE` |
+| `response` | where available | `R`, `NR` (binary-response rule of the harmonization standard) |
+| `survival_time_os`, `event_occurred_os` | where available | months; `1` = death, `0` = censored |
+| `survival_time_pfs`, `event_occurred_pfs` | where available | months; `1` = progression/death, `0` = censored |
+| `age`, `sex`, `stage` | where available | `64`, `F`, `IV` |
+
+Use `NA` for unknown values.
 
 For an SE or MAE, the sample sheet is its `colData`, so you don't need a separate file.
 
@@ -164,21 +185,21 @@ pixi run predict --input myStudy_counts.tsv.gz --values counts
 ### B. SummarizedExperiment (`.rds` or `.rda`)
 
 ```bash
-# clinical data are read from colData(se)
-pixi run predict --input ICB_myStudy.rda
+# assay "expr"; clinical data are read from colData(se)
+pixi run predict --input myStudy_SE.rds
 
-# SE with several assays: choose one
-pixi run predict --input ICB_myStudy.rda --assay gene_expression
+# assay with another name
+pixi run predict --input myStudy_SE.rds --assay gene_expression
 ```
 
 ### C. MultiAssayExperiment
 
 ```bash
-# one experiment: picked automatically
+# experiment "expr", assay "expr"; clinical data are read from colData(mae)
 pixi run predict --input myStudy_MAE.rds
 
-# several experiments: choose the RNA-seq one (and its assay, if it has several)
-pixi run predict --input myStudy_MAE.rds --experiment gene_expression --assay gene_expression
+# experiment / assay with other names
+pixi run predict --input myStudy_MAE.rds --experiment rnaseq --assay gene_expression
 ```
 
 ### Several studies
@@ -218,7 +239,7 @@ No expression data is copied into the results folder, so it is safe to share. `r
 
 ### Reading `myStudy_xTMB_score.csv`
 
-| sample_id | xtmb_score | xtmb_sd | gene_coverage_pct | weight_coverage_pct | coverage_flag |
+| sampleid | xtmb_score | xtmb_sd | gene_coverage_pct | weight_coverage_pct | coverage_flag |
 |---|---|---|---|---|---|
 | S01 | 0.71 | 0.04 | 98.2 | 99.1 | OK |
 | S02 | 0.22 | 0.05 | 85.0 | 88.4 | WARN |
@@ -265,8 +286,8 @@ Result on the bundled example data (20 TCGA tumours):
 
 | Cancer type | n | Spearman ρ | p-value | AUC | AUPR (chance 0.2) |
 |---|---|---|---|---|---|
-| BLCA | 10 | 0.83 | 0.003 | 0.88 | 0.71 |
-| SKCM | 10 | 0.72 | 0.019 | 1.00 | 1.00 |
+| Bladder | 10 | 0.83 | 0.003 | 0.88 | 0.71 |
+| Melanoma | 10 | 0.72 | 0.019 | 1.00 | 1.00 |
 | All (pooled) | 20 | 0.77 | < 0.001 | 0.91 | 0.75 |
 | All (median of cancer types) | 20 | 0.78 | – | 0.94 | 0.85 |
 
@@ -293,14 +314,14 @@ val$summary
 
 ## 8. Common problems
 
-xTMB stops with a message when the input can't be scored (file missing or unknown type, non-numeric values, missing or duplicate sample IDs, sample sheet not matching). It warns but continues when values look log-transformed, more than 10% of values are missing, fewer than 1,000 genes are given, or fewer than half of the model genes are found.
+xTMB stops with a message when the input can't be scored (file missing or unknown type, non-numeric values, missing or duplicate sample IDs, sample sheet not matching). It warns but continues when more than 10% of values are missing, fewer than 1,000 genes are given, or fewer than half of the model genes are found.
 
 | Message | What to do |
 |---|---|
-| `Sample IDs don't match the sample sheet` | Make the expression column names and `sample_id` identical |
-| `The sample sheet has no sample_id column` | Rename your ID column to `sample_id`, as in the template |
+| `Sample IDs don't match the sample sheet` | Make the expression column names and `sampleid` identical |
+| `The sample sheet has no sampleid column` | Rename your ID column to `sampleid`, as in the template |
 | `To compare with DNA TMB the sample sheet needs cancer_type` | Add the column, spelled exactly as in the template |
-| `Values look log-transformed` | If they are not, set `--values tpm` or `--values counts` |
+| `Values appear log-transformed, but values is set to tpm` | Remove `--values`, or set it to the scale your data are in |
 | `Fewer than half of the model genes were found` | Check that gene IDs are HGNC symbols or Ensembl IDs |
 | `coverage_flag = FAIL` | Your gene list is incomplete. Check `myStudy_missing_genes.csv` and re-export with all genes |
 | `SummarizedExperiment is not installed` (Windows) | Run `BiocManager::install(c("SummarizedExperiment", "MultiAssayExperiment"))` |

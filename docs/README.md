@@ -20,18 +20,39 @@ pixi install                                   # once: R + all packages
 pixi run check-install                         # installation check → PASS / FAIL
 ```
 
-Then run xTMB on your data. Values can be TPM or raw counts.
+Then run xTMB on your data.
 
 ```bash
-# CSV / TSV table (+ optional sample sheet with dna_tmb → comparison with DNA TMB)
+# CSV / TSV table + optional sample sheet
 pixi run predict --input myStudy_expr.csv --clin myStudy_clin.csv
 
-# SummarizedExperiment (.rds / .rda); clinical data are read from colData
-pixi run predict --input ICB_myStudy.rda
+# SummarizedExperiment (.rds / .rda)
+pixi run predict --input myStudy_SE.rds
 
-# MultiAssayExperiment (name the experiment if it holds more than one)
-pixi run predict --input myStudy_MAE.rds --experiment gene_expression
+# MultiAssayExperiment (.rds / .rda)
+pixi run predict --input myStudy_MAE.rds
 ```
+
+## Names xTMB expects
+
+Prepare your data following the [data harmonization standard](https://github.com/bhklab/mar40-data-harmonization).
+
+| | CSV / TSV | SummarizedExperiment | MultiAssayExperiment |
+|---|---|---|---|
+| Expression | genes × samples; first column = gene IDs | assay `expr` | experiment `expr`, assay `expr` |
+| Values | log2(TPM + 1) | log2(TPM + 1) | log2(TPM + 1) |
+| Sample sheet | separate file, `--clin` | `colData` | `colData` |
+| Sample ID | `sampleid` column = expression column names | assay column names (must equal `colData$sampleid`, if present) | assay column names |
+
+Sample-sheet columns (all inputs):
+
+| Column | Needed for |
+|---|---|
+| `sampleid` | CSV sample sheet only; SE/MAE use the assay column names |
+| `cancer_type`, `dna_tmb` (mut/Mb) | comparison with DNA TMB |
+| `tmb_assay` | recommended with `dna_tmb` |
+
+Full column list: [usage guide](usage.md#file-2-sample-sheet-optional-needed-to-compare-with-dna-tmb); template: `inst/extdata/clin_template.csv`.
 
 Results go to `data/results/<study>/<date-time>/`, a new folder for every run.
 
