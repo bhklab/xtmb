@@ -684,6 +684,41 @@ val &lt;- xtmb_vs_dna_tmb(res, clin = &quot;myStudy_clin.csv&quot;)
 val$summary
 </code></pre>
 <hr />
+<p>All exported functions:</p>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>xtmb_predict()</code></td>
+<td>Score RNA-seq with the frozen model; checks input format and gene coverage</td>
+</tr>
+<tr>
+<td><code>xtmb_vs_dna_tmb()</code></td>
+<td>Compare predicted xTMB with DNA-based TMB (Spearman ρ, and AUC / AUPR for TMB-high, per cancer type and assay)</td>
+</tr>
+<tr>
+<td><code>xtmb_io_association()</code></td>
+<td>Associate xTMB (and DNA TMB, signatures) with immunotherapy response, OS and PFS, as in PredictioR</td>
+</tr>
+<tr>
+<td><code>xtmb_signature_scores()</code></td>
+<td>Score IO signatures with PredictioR (needs PredictioR + GSVA)</td>
+</tr>
+<tr>
+<td><code>xtmb_compare_studies()</code></td>
+<td>Across studies: rank xTMB among DNA TMB and signatures, head-to-head models, correlation</td>
+</tr>
+<tr>
+<td><code>xtmb_train()</code></td>
+<td>Retrain xTMB on a new cohort (planned)</td>
+</tr>
+</tbody>
+</table>
 <hr />
 <h1 id="part-2-io-analysis">Part 2. IO analysis</h1>
 <p>When the sample sheet has immunotherapy outcomes, <code>pixi run predict</code> also tests whether xTMB is associated with response and survival. Models, settings and output columns are the same as in <a href="https://github.com/bhklab/PredictioR">PredictioR</a>, so xTMB can be compared directly with DNA TMB and with published IO signatures.</p>
@@ -1202,5 +1237,5 @@ pixi run compare-io --features &quot;data/results/io_analysis/ICB_*/*/IO_feature
 
 <!--
 MkDocs version : 1.6.1
-Build Date UTC : 2026-12-04 16:24:23.600970+00:00
+Build Date UTC : 2026-12-04 16:27:24.036834+00:00
 -->
