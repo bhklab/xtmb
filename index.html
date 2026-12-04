@@ -96,12 +96,12 @@
 <td>Optional. Confirms xTMB gives the correct answers on your computer (PASS / FAIL).</td>
 </tr>
 <tr>
-<td><code>pixi run predict --input &lt;file or folder&gt;</code></td>
-<td>Scores your data. Add <code>--clin &lt;file&gt;</code> to compare with DNA TMB. A folder runs every cohort in it, then pools all studies.</td>
+<td><code>pixi run xtmb_analysis</code></td>
+<td><strong>The full analysis in one command:</strong> xTMB score + IO analysis on every ICB cohort in <code>data/rawdata/icb/</code>, then pooled (<a href="#10-run">Part 2</a>).</td>
 </tr>
 <tr>
-<td><code>pixi run xtmb_analysis</code></td>
-<td>xTMB score + IO analysis on every ICB cohort in <code>data/rawdata/icb/</code>, then pooled (<a href="#10-run">Part 2</a>).</td>
+<td><code>pixi run predict --input &lt;file or folder&gt;</code></td>
+<td>Scores your data. Add <code>--clin &lt;file&gt;</code> to compare with DNA TMB. A folder runs every cohort in it, then pools all studies.</td>
 </tr>
 <tr>
 <td><code>pixi run predict --help</code></td>
@@ -1237,5 +1237,5 @@ pixi run compare-io --features &quot;data/results/io_analysis/ICB_*/*/IO_feature
 
 <!--
 MkDocs version : 1.6.1
-Build Date UTC : 2026-12-04 16:27:24.036834+00:00
+Build Date UTC : 2026-12-04 16:28:55.727153+00:00
 -->
