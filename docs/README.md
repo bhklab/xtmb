@@ -12,13 +12,13 @@
 
 > **Status:** v0.1 in development.
 
-Tumour mutational burden (TMB) is one of the main biomarkers for immune checkpoint blockade, but it is usually measured by DNA sequencing, and many cohorts only have RNA-seq. xTMB predicts TMB from bulk tumour RNA-seq with a model trained on TCGA, so TMB can be studied in these cohorts too.
+Immune checkpoint inhibitors have changed cancer care, but only some patients benefit. Tumour mutational burden (TMB) is a clinically validated predictor of response and an FDA-recognized pan-cancer biomarker, yet it needs DNA sequencing. Gene expression reflects the downstream effects of somatic mutations, as well as tumour and immune biology.
 
-On immunotherapy cohorts, xTMB then asks whether the predicted TMB is associated with response and survival, and how it compares with DNA TMB and published IO signatures.
+xTMB predicts TMB from bulk tumour RNA-seq across cancer types. The predicted score can stand in for genomic TMB when only RNA-seq is available, and may capture information that established immune signatures miss. This package scores cohorts with the trained model, compares xTMB with DNA TMB, and tests it against immunotherapy response and survival next to published IO signatures.
 
 **Documentation: [bhklab.github.io/xtmb](https://bhklab.github.io/xtmb)**
 
-![xTMB pipeline: score every cohort, test outcomes per study, then pool](images/pipeline.svg)
+![xTMB pipeline: score each cohort from RNA-seq, compare with DNA TMB, test against immunotherapy response and survival, then pool all studies](images/pipeline.svg)
 
 ## Quick start
 
