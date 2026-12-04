@@ -157,7 +157,7 @@
 </tr>
 <tr>
 <td><code>pixi run example</code></td>
-<td>Runs xTMB on the bundled example data in all three formats.</td>
+<td>Runs xTMB on the bundled example data (CSV and MultiAssayExperiment).</td>
 </tr>
 <tr>
 <td><code>pixi run compare-io</code></td>
@@ -205,7 +205,7 @@ pixi install
 <p><strong>MultiAssayExperiment</strong>:</p>
 <pre><code class="language-bash">pixi run predict --input inst/extdata/xtmb_example_mae.rds
 </code></pre>
-<p>Results go to <code>data/results/xtmb_score/xtmb_example/&lt;date-time&gt;/</code>. <a href="#6-your-results">Section 6</a> explains each file. To run all three at once: <code>pixi run example</code>.</p>
+<p>Results go to <code>data/results/xtmb_score/xtmb_example/&lt;date-time&gt;/</code>. <a href="#6-your-results">Section 6</a> explains each file. To run the CSV and MAE examples at once: <code>pixi run example</code>.</p>
 <hr />
 <h2 id="4-prepare-your-files">4. Prepare your files</h2>
 <h3 id="file-1-expression-data-required">File 1: expression data (required)</h3>
@@ -510,7 +510,37 @@ pixi run predict --input myStudy_MAE.rds --experiment rnaseq --assay gene_expres
     └── pooled/2026-11-30_15-00-00/               # all studies together (pixi run compare-io)
 </code></pre>
 <p>Characters other than letters, digits and <code>. _ + -</code> in a study name become <code>-</code> in its folder name (for example <code>PD-1/PD-L1</code> → <code>PD-1-PD-L1</code>).</p>
-<p>No expression data is copied into the results folder, so it is safe to share. <code>run_info.json</code> records everything needed to repeat the run.</p>
+<p>No expression data is copied into the results folder, so it is safe to share. <code>run_info.json</code> records everything needed to repeat the run, including what was done to the input:</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>input_scale</code> → <code>scored_on</code></td>
+<td><code>log2(TPM + 0.001)</code> → <code>log2(TPM + 1)</code></td>
+</tr>
+<tr>
+<td><code>input_range</code>, <code>scored_range</code></td>
+<td>min, median and max of the values before and after conversion</td>
+</tr>
+<tr>
+<td><code>gene_ids_input</code> → <code>gene_ids_scored_on</code></td>
+<td><code>Ensembl IDs</code> → <code>gene symbols</code></td>
+</tr>
+<tr>
+<td><code>gene_id_examples</code></td>
+<td><code>ENSG00000000003.15 -&gt; TSPAN6</code></td>
+</tr>
+<tr>
+<td><code>n_model_genes_found</code></td>
+<td><code>4033</code> of <code>n_model_genes</code> <code>4051</code></td>
+</tr>
+</tbody>
+</table>
 <h3 id="reading-mystudy_xtmb_scorecsv">Reading <code>myStudy_xTMB_score.csv</code></h3>
 <table>
 <thead>
@@ -800,5 +830,5 @@ val$summary
 
 <!--
 MkDocs version : 1.6.1
-Build Date UTC : 2026-12-04 15:34:24.512737+00:00
+Build Date UTC : 2026-12-04 15:40:19.254152+00:00
 -->
