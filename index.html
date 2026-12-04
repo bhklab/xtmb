@@ -82,7 +82,7 @@
     </li>
     <li class="toctree-l3"><a class="reference internal" href="#reading-mystudy_missing_genescsv">Reading myStudy_missing_genes.csv</a>
     </li>
-    <li class="toctree-l3"><a class="reference internal" href="#reading-mystudy_validation_summarycsv-with-dna-tmb">Reading myStudy_validation_summary.csv (with DNA TMB)</a>
+    <li class="toctree-l3"><a class="reference internal" href="#reading-mystudy_vs_dna_tmbcsv-with-dna-tmb">Reading myStudy_vs_DNA_TMB.csv (with DNA TMB)</a>
     </li>
         </ul>
     </li>
@@ -96,7 +96,7 @@
                 </li>
               </ul>
               <ul>
-                <li class="toctree-l1"><a class="" href="io_analysis.md">IO analysis</a>
+                <li class="toctree-l1"><a class="reference internal" href="io_analysis/">IO analysis</a>
                 </li>
               </ul>
       </div>
@@ -161,7 +161,7 @@
 </tr>
 <tr>
 <td><code>pixi run compare-io</code></td>
-<td>Compares xTMB with DNA TMB and signatures across studies (<a href="io_analysis.md">IO analysis</a>).</td>
+<td>Compares xTMB with DNA TMB and signatures across studies (<a href="io_analysis/">IO analysis</a>).</td>
 </tr>
 </tbody>
 </table>
@@ -205,7 +205,7 @@ pixi install
 <p><strong>MultiAssayExperiment</strong>:</p>
 <pre><code class="language-bash">pixi run predict --input inst/extdata/xtmb_example_mae.rds
 </code></pre>
-<p>Results go to <code>data/results/xtmb_example/&lt;date-time&gt;/</code>. <a href="#6-your-results">Section 6</a> explains each file. To run all three at once: <code>pixi run example</code>.</p>
+<p>Results go to <code>data/results/xtmb_score/xtmb_example/&lt;date-time&gt;/</code>. <a href="#6-your-results">Section 6</a> explains each file. To run all three at once: <code>pixi run example</code>.</p>
 <hr />
 <h2 id="4-prepare-your-files">4. Prepare your files</h2>
 <h3 id="file-1-expression-data-required">File 1: expression data (required)</h3>
@@ -299,7 +299,7 @@ EGFR,5.2,0.9,44.0
 </tr>
 </tbody>
 </table>
-<p><strong>Genes.</strong> HGNC symbols (<code>TP53</code>) or Ensembl IDs (<code>ENSG00000141510</code>, with or without version). Provide <strong>all</strong> genes, not a filtered list. Duplicate genes are merged; genes the model does not use are ignored.</p>
+<p><strong>Genes.</strong> Use HGNC gene symbols (<code>TP53</code>): the model and the signatures are defined on symbols. Provide <strong>all</strong> genes, not a filtered list. Duplicate genes are merged; genes the model does not use are ignored.</p>
 <p><strong>Samples.</strong> Tumour tissue from solid tumours only (blood cancers and normal tissue are not supported).</p>
 <div class="admonition tip">
 <p class="admonition-title">Tip</p>
@@ -404,7 +404,7 @@ EGFR,5.2,0.9,44.0
 <li>matches gene IDs to the model genes</li>
 <li>scores every sample with the 50 models and reports coverage</li>
 <li>if <code>dna_tmb</code> is given, compares xTMB with DNA TMB</li>
-<li>if response / OS / PFS are given, tests xTMB against them, optionally next to IO signatures: see <a href="io_analysis.md">IO analysis</a></li>
+<li>if response / OS / PFS are given, tests xTMB against them, optionally next to IO signatures: see <a href="io_analysis/">IO analysis</a></li>
 </ol>
 <h3 id="a-csv-or-tsv-table">A. CSV or TSV table</h3>
 <pre><code class="language-bash"># scores only
@@ -431,7 +431,7 @@ pixi run predict --input myStudy_MAE.rds
 pixi run predict --input myStudy_MAE.rds --experiment rnaseq --assay gene_expression
 </code></pre>
 <h3 id="several-studies">Several studies</h3>
-<p>Run <code>pixi run predict</code> once per study; each run writes its own folder under <code>data/results/</code>.</p>
+<p>Run <code>pixi run predict</code> once per cohort; each run writes its own date-stamped folders under <code>data/results/</code>. Then <code>pixi run compare-io</code> pools the latest run of each study.</p>
 <h3 id="all-options">All options</h3>
 <table>
 <thead>
@@ -475,7 +475,7 @@ pixi run predict --input myStudy_MAE.rds --experiment rnaseq --assay gene_expres
 <tr>
 <td><code>--out</code></td>
 <td><code>data/results/</code></td>
-<td>where results are written (inside <code>&lt;study&gt;/&lt;date-time&gt;/</code>)</td>
+<td>where results are written (see <a href="#6-your-results">Your results</a>)</td>
 </tr>
 <tr>
 <td><code>--model</code></td>
@@ -491,19 +491,25 @@ pixi run predict --input myStudy_MAE.rds --experiment rnaseq --assay gene_expres
 </table>
 <hr />
 <h2 id="6-your-results">6. Your results</h2>
-<p>Every run gets its own folder, named by study and the date and time it started, so earlier results are never overwritten:</p>
-<pre><code>data/results/myStudy/2026-11-30_14-05-12/
-├── myStudy_xTMB_score.csv            # main result: one row per sample
-├── myStudy_missing_genes.csv         # important model genes your data lack
-├── myStudy_validation_summary.csv    # only if dna_tmb was given
-├── myStudy_xTMB_vs_DNA_TMB.pdf       # only if dna_tmb was given: xTMB vs DNA TMB rank, per cancer type
-├── myStudy_OS_association.csv        # only with IO outcomes: see IO analysis
-├── myStudy_PFS_association.csv
-├── myStudy_Response_association.csv
-├── myStudy_IO_features.csv           # only with IO outcomes: per-sample values for compare-io
-├── myStudy_SigScore.csv              # only with --sig_dir
-└── run_info.json                     # package + model version, input type, command, date
+<p>Results are split into the score (Step 1, per cohort) and the IO analysis (Steps 2–3, per study: cohort × cancer type × treatment). Every run gets new folders named by the date and time it started, so earlier results are never overwritten:</p>
+<pre><code>data/results/
+├── xtmb_score/myStudy/2026-11-30_14-05-12/       # Step 1, one folder per cohort
+│   ├── myStudy_xTMB_score.csv                    # xTMB score per sample, with uncertainty and gene coverage
+│   ├── myStudy_missing_genes.csv                 # model genes not found in the input, most important first
+│   ├── myStudy_vs_DNA_TMB.csv                    # agreement with DNA TMB per cancer type (when dna_tmb is given)
+│   ├── myStudy_vs_DNA_TMB.pdf                    # scatter plot of xTMB vs DNA TMB (when dna_tmb is given)
+│   └── run_info.json                             # input, options, model and package versions
+└── io_analysis/                                  # Steps 2-3 (when the sample sheet has outcomes)
+    ├── myStudy__Melanoma__PD-1/2026-11-30_14-05-12/   # one folder per study
+    │   ├── OS_association.csv                    # association with overall survival
+    │   ├── PFS_association.csv                   # association with progression-free survival
+    │   ├── Response_association.csv              # association with response (R vs NR)
+    │   ├── IO_features.csv                       # one row per patient: outcomes and every score
+    │   ├── signature_scores.csv                  # signature scores per sample (with --sig_dir)
+    │   └── run_info.json                         # input, options, model and package versions
+    └── pooled/2026-11-30_15-00-00/               # all studies together (pixi run compare-io)
 </code></pre>
+<p>Characters other than letters, digits and <code>. _ + -</code> in a study name become <code>-</code> in its folder name (for example <code>PD-1/PD-L1</code> → <code>PD-1-PD-L1</code>).</p>
 <p>No expression data is copied into the results folder, so it is safe to share. <code>run_info.json</code> records everything needed to repeat the run.</p>
 <h3 id="reading-mystudy_xtmb_scorecsv">Reading <code>myStudy_xTMB_score.csv</code></h3>
 <table>
@@ -543,8 +549,8 @@ pixi run predict --input myStudy_MAE.rds --experiment rnaseq --assay gene_expres
 <li><strong><code>coverage_flag</code></strong>: <code>OK</code> (≥ 90%), <code>WARN</code> (70–90%: use with care), <code>FAIL</code> (&lt; 70%: don't trust the score).</li>
 </ul>
 <h3 id="reading-mystudy_missing_genescsv">Reading <code>myStudy_missing_genes.csv</code></h3>
-<p>The important model genes your data lack, most important first. Use it to check whether your pipeline dropped genes.</p>
-<h3 id="reading-mystudy_validation_summarycsv-with-dna-tmb">Reading <code>myStudy_validation_summary.csv</code> (with DNA TMB)</h3>
+<p>Model genes that were not found in the input, most important first. A long list usually means a filtered gene list or a gene ID mismatch.</p>
+<h3 id="reading-mystudy_vs_dna_tmbcsv-with-dna-tmb">Reading <code>myStudy_vs_DNA_TMB.csv</code> (with DNA TMB)</h3>
 <p>Everything is computed separately for each TMB assay, because different DNA tests give different mut/Mb for the same tumour.</p>
 <p><strong>Rows</strong></p>
 <table>
@@ -666,7 +672,7 @@ library(xtmb)
 res &lt;- xtmb_predict(&quot;myStudy_expr.csv&quot;)       # a file path, or an SE / MAE / matrix already in R
 head(res)
 
-val &lt;- xtmb_compare_dna(res, clin = &quot;myStudy_clin.csv&quot;)
+val &lt;- xtmb_vs_dna_tmb(res, clin = &quot;myStudy_clin.csv&quot;)
 val$summary
 </code></pre>
 <hr />
@@ -698,7 +704,7 @@ val$summary
 </tr>
 <tr>
 <td><code>Fewer than half of the model genes were found</code></td>
-<td>Check that gene IDs are HGNC symbols or Ensembl IDs</td>
+<td>Check that gene IDs are HGNC symbols</td>
 </tr>
 <tr>
 <td><code>coverage_flag = FAIL</code></td>
@@ -745,6 +751,9 @@ val$summary
               
             </div>
           </div><footer>
+    <div class="rst-footer-buttons" role="navigation" aria-label="Footer Navigation">
+        <a href="io_analysis/" class="btn btn-neutral float-right" title="IO analysis">Next <span class="icon icon-circle-arrow-right"></span></a>
+    </div>
 
   <hr/>
 
@@ -771,6 +780,8 @@ val$summary
     
     
     
+      <span><a href="io_analysis/" style="color: #fcfcfc">Next &raquo;</a></span>
+    
   </span>
 </div>
     <script src="js/jquery-3.6.0.min.js"></script>
@@ -789,5 +800,5 @@ val$summary
 
 <!--
 MkDocs version : 1.6.1
-Build Date UTC : 2026-12-04 15:28:13.956476+00:00
+Build Date UTC : 2026-12-04 15:34:24.512737+00:00
 -->
