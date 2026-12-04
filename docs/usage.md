@@ -241,28 +241,21 @@ The folder can hold `.rds` / `.rda` files (SE or MAE) and CSV/TSV tables; a tabl
 
 ## 6. Your results
 
-Results are split into the score (Step 1, per cohort) and the IO analysis (Steps 2–3, per study: cohort × cancer type × treatment; see [Part 2](#11-outputs)). Every run gets new folders named by the date and time it started, so earlier results are never overwritten:
+Each run saves its results in a new folder, named by the date and time it started, so earlier results are never overwritten:
 
 ```
-data/results/
-├── xtmb_score/myStudy/2026-11-30_14-05-12/       # Step 1, one folder per cohort
-│   ├── myStudy_xTMB_score.csv                    # xTMB score per sample, with uncertainty and gene coverage
-│   ├── myStudy_missing_genes.csv                 # model genes not found in the input, most important first
-│   ├── myStudy_vs_DNA_TMB.csv                    # agreement with DNA TMB per cancer type (when dna_tmb is given)
-│   ├── myStudy_vs_DNA_TMB.pdf                    # scatter plot of xTMB vs DNA TMB (when dna_tmb is given)
-│   └── run_info.json                             # input, options, model and package versions
-└── io_analysis/                                  # Steps 2-3 (when the sample sheet has outcomes)
-    ├── myStudy__Melanoma__PD-1/2026-11-30_14-05-12/   # one folder per study
-    │   ├── OS_association.csv                    # association with overall survival
-    │   ├── PFS_association.csv                   # association with progression-free survival
-    │   ├── Response_association.csv              # association with response (R vs NR)
-    │   ├── IO_features.csv                       # one row per patient: outcomes and every score
-    │   ├── signature_scores.csv                  # signature scores per sample (with --sig_dir)
-    │   └── run_info.json                         # input, options, model and package versions
-    └── pooled/2026-11-30_15-00-00/               # all studies together (pixi run compare-io)
+data/results/xtmb_score/myStudy/2026-11-30_14-05-12/
 ```
 
-Characters other than letters, digits and `. _ + -` in a study name become `-` in its folder name (for example `PD-1/PD-L1` → `PD-1-PD-L1`).
+| File | What it holds |
+|---|---|
+| `myStudy_xTMB_score.csv` | the xTMB score of every sample (**start here**) |
+| `myStudy_missing_genes.csv` | model genes missing from your data |
+| `myStudy_vs_DNA_TMB.csv` | how well xTMB agrees with DNA TMB (only with `dna_tmb`) |
+| `myStudy_vs_DNA_TMB.pdf` | plot of xTMB vs DNA TMB (only with `dna_tmb`) |
+| `run_info.json` | input, options and versions, to repeat the run |
+
+If your sample sheet has response or survival, the IO results go to a second folder, `data/results/io_analysis/`: see [section 11](#11-outputs).
 
 No expression data is copied into the results folder, so it is safe to share. `run_info.json` records everything needed to repeat the run, including what was done to the input:
 
@@ -492,17 +485,24 @@ ICB_small_Liu (melanoma, PD-1/PD-L1, 74 patients with RNA) has response, OS, PFS
 
 ## 11. Outputs
 
-One folder per study (cohort × cancer type × treatment), next to the Step 1 score folder:
+One folder per study. A study is one cohort, cancer type and treatment, so one cohort can give several studies:
 
 ```
-data/results/io_analysis/<cohort>__<cancer_type>__<treatment>/<date-time>/
-├── OS_association.csv        # association with overall survival, one row per score
-├── PFS_association.csv       # association with progression-free survival
-├── Response_association.csv  # association with response (R vs NR)
-├── IO_features.csv           # one row per patient: outcomes and every score
-├── signature_scores.csv      # signature scores per sample (with --sig_dir)
-└── run_info.json             # input, options, model and package versions
+data/results/io_analysis/ICB_Riaz__Melanoma__PD-1-PD-L1/2026-11-30_14-05-12/
 ```
+
+| File | What it holds |
+|---|---|
+| `Response_association.csv` | xTMB (and DNA TMB, signatures) vs response, R vs NR |
+| `OS_association.csv` | the same vs overall survival |
+| `PFS_association.csv` | the same vs progression-free survival |
+| `IO_features.csv` | one row per patient: outcomes and every score |
+| `signature_scores.csv` | signature scores per sample (only with `--sig_dir`) |
+| `run_info.json` | input, options and versions, to repeat the run |
+
+Characters other than letters, digits and `. _ + -` in a study name become `-` in its folder name (for example `PD-1/PD-L1` → `PD-1-PD-L1`).
+
+Results for all studies together are in `data/results/io_analysis/pooled/` ([section 12](#12-compare-studies-xtmb-vs-dna-tmb-vs-signatures)).
 
 Each association table has the PredictioR columns:
 
