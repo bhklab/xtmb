@@ -26,13 +26,16 @@ pixi install                 # once: R + all packages
 pixi run check-install       # installation check -> PASS / FAIL
 ```
 
-## Commands
+## Run the full analysis
+
+One command runs everything: xTMB score, xTMB vs DNA TMB, response / OS / PFS, IO signatures, and all studies pooled. It reads the ICB cohorts in `data/rawdata/icb/` and the signatures in `data/rawdata/signatures/`.
 
 ```bash
-pixi run predict --input <file or folder>   # xTMB score (+ IO analysis if the sample sheet has outcomes)
-pixi run xtmb_analysis                      # xTMB score + IO analysis on every ICB cohort in data/rawdata/icb/
-pixi run compare-io                         # pool studies: xTMB vs DNA TMB vs IO signatures
+pixi run xtmb_analysis                                            # every cohort
+pixi run xtmb_analysis --cohorts ICB_Riaz,ICB_Gide,ICB_Damrauer   # quick run: 3 cohorts, about 30 s
 ```
+
+To score only your own file or folder: `pixi run predict --input <file or folder>`.
 
 Inputs, options and outputs: [Part 1. xTMB score](https://bhklab.github.io/xtmb/#part-1-xtmb-score) · [Part 2. IO analysis](https://bhklab.github.io/xtmb/#part-2-io-analysis)
 

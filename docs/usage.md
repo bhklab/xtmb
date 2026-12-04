@@ -11,8 +11,8 @@ xTMB estimates tumour mutational burden (TMB) from bulk tumour RNA-seq. For each
 |---|---|
 | `pixi install` | Sets up R and all packages xTMB needs. Run once. |
 | `pixi run check-install` | Optional. Confirms xTMB gives the correct answers on your computer (PASS / FAIL). |
+| `pixi run xtmb_analysis` | **The full analysis in one command:** xTMB score + IO analysis on every ICB cohort in `data/rawdata/icb/`, then pooled ([Part 2](#10-run)). |
 | `pixi run predict --input <file or folder>` | Scores your data. Add `--clin <file>` to compare with DNA TMB. A folder runs every cohort in it, then pools all studies. |
-| `pixi run xtmb_analysis` | xTMB score + IO analysis on every ICB cohort in `data/rawdata/icb/`, then pooled ([Part 2](#10-run)). |
 | `pixi run predict --help` | Lists every option. |
 | `pixi run compare-io` | Compares xTMB with DNA TMB and signatures across studies ([Part 2](#12-compare-studies-xtmb-vs-dna-tmb-vs-signatures)). |
 
