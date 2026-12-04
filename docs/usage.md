@@ -13,7 +13,7 @@ xTMB estimates tumour mutational burden (TMB) from bulk tumour RNA-seq. For each
 | `pixi run check-install` | Optional. Confirms xTMB gives the correct answers on your computer (PASS / FAIL). |
 | `pixi run predict --input <file>` | Scores your data. Add `--clin <file>` to compare with DNA TMB. |
 | `pixi run predict --help` | Lists every option. |
-| `pixi run example` | Runs xTMB on the bundled example data in all three formats. |
+| `pixi run example` | Runs xTMB on the bundled example data (CSV and MultiAssayExperiment). |
 | `pixi run compare-io` | Compares xTMB with DNA TMB and signatures across studies ([IO analysis](io_analysis.md)). |
 
 ---
@@ -80,7 +80,7 @@ pixi run predict --input inst/extdata/xtmb_example_se.rds
 pixi run predict --input inst/extdata/xtmb_example_mae.rds
 ```
 
-Results go to `data/results/xtmb_score/xtmb_example/<date-time>/`. [Section 6](#6-your-results) explains each file. To run all three at once: `pixi run example`.
+Results go to `data/results/xtmb_score/xtmb_example/<date-time>/`. [Section 6](#6-your-results) explains each file. To run the CSV and MAE examples at once: `pixi run example`.
 
 ---
 
@@ -249,7 +249,15 @@ data/results/
 
 Characters other than letters, digits and `. _ + -` in a study name become `-` in its folder name (for example `PD-1/PD-L1` → `PD-1-PD-L1`).
 
-No expression data is copied into the results folder, so it is safe to share. `run_info.json` records everything needed to repeat the run.
+No expression data is copied into the results folder, so it is safe to share. `run_info.json` records everything needed to repeat the run, including what was done to the input:
+
+| Field | Example |
+|---|---|
+| `input_scale` → `scored_on` | `log2(TPM + 0.001)` → `log2(TPM + 1)` |
+| `input_range`, `scored_range` | min, median and max of the values before and after conversion |
+| `gene_ids_input` → `gene_ids_scored_on` | `Ensembl IDs` → `gene symbols` |
+| `gene_id_examples` | `ENSG00000000003.15 -> TSPAN6` |
+| `n_model_genes_found` | `4033` of `n_model_genes` `4051` |
 
 ### Reading `myStudy_xTMB_score.csv`
 

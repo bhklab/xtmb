@@ -65,17 +65,16 @@ xtmb_predict <- function(input, clin = NULL, assay = NULL, experiment = NULL,
   # Detect expression scale
   detected <- detect_value_scale(expr)
 
+  labels <- c(
+    tpm = "TPM",
+    counts = "raw counts",
+    log2tpm = "log2(TPM + 1)",
+    log2tpm_pseudo0.001 = "log2(TPM + 0.001)",
+    ln_tpm = "ln(TPM + 1)"
+  )
+
   if (values == "auto") {
     values <- detected
-
-    labels <- c(
-      tpm = "TPM",
-      counts = "raw counts",
-      log2tpm = "log2(TPM + 1)",
-      log2tpm_pseudo0.001 = "log2(TPM + 0.001)",
-      ln_tpm = "ln(TPM + 1)"
-    )
-
     label <- labels[[values]]
 
     ui_ok("Values: {label} (detected) {cli::symbol$arrow_right} log2(TPM + 1)")
@@ -163,8 +162,15 @@ xtmb_predict <- function(input, clin = NULL, assay = NULL, experiment = NULL,
     experiment = x$source$experiment %||% NA,
     values = values,
     values_detected = detected,
+    input_scale = unname(labels[values]),
+    scored_on = "log2(TPM + 1)",
+    input_range = value_range(expr),
+    scored_range = value_range(log_expr[rownames(log_expr) %in% rownames(model$W), , drop = FALSE]),
     gene_id_type = mapped$id_type,
+    gene_ids_input = if (mapped$id_type == "ensembl") "Ensembl IDs" else "gene symbols",
+    gene_ids_scored_on = "gene symbols",
     gene_ids_converted = if (mapped$id_type == "ensembl") "Ensembl to gene symbol (GENCODE v26)" else "none",
+    gene_id_examples = gene_id_examples(rownames(expr), model, mapped$id_type),
     n_gene_ids_unmapped = mapped$n_unmapped,
     n_genes_input = nrow(expr),
     n_samples = ncol(expr),
@@ -175,4 +181,30 @@ xtmb_predict <- function(input, clin = NULL, assay = NULL, experiment = NULL,
   )
 
   res
+}
+
+
+# Minimum, median and maximum of the finite values, for run_info.json
+#' @noRd
+value_range <- function(mat) {
+  v <- as.numeric(as.matrix(mat))
+  v <- v[is.finite(v)]
+  if (!length(v)) return(list(min = NA, median = NA, max = NA))
+  q <- stats::quantile(v, c(0, 0.5, 1), names = FALSE)
+  list(min = signif(q[1], 4), median = signif(q[2], 4), max = signif(q[3], 4))
+}
+
+
+# A few input gene IDs and the gene symbol each was scored as, for run_info.json
+#' @noRd
+gene_id_examples <- function(ids, model, id_type, n = 3) {
+  if (id_type == "ensembl") {
+    ref <- sub("\\..*$", "", model$genes$gene_id)
+    sym <- model$genes$gene_name[match(sub("\\..*$", "", ids), ref)]
+  } else {
+    sym <- ids
+  }
+  ok <- which(!is.na(sym) & sym %in% rownames(model$W))
+  ok <- utils::head(ok, n)
+  paste(ids[ok], "->", sym[ok])
 }

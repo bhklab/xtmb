@@ -331,7 +331,6 @@ main <- function() {
     runs <- list(
       list(label = "CSV table + sample sheet", input = xtmb_example("expr"),
            clin = xtmb_example("clin"), study_id = "example_csv"),
-      list(label = "SummarizedExperiment", input = xtmb_example("se"), study_id = "example_se"),
       list(label = "MultiAssayExperiment", input = xtmb_example("mae"),
            study_id = "example_mae"))
     ui_banner()

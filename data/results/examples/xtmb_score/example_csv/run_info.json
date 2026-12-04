@@ -5,8 +5,23 @@
   "experiment": null,
   "values": "tpm",
   "values_detected": "tpm",
+  "input_scale": "TPM",
+  "scored_on": "log2(TPM + 1)",
+  "input_range": {
+    "min": 0,
+    "median": 2.411,
+    "max": 69860
+  },
+  "scored_range": {
+    "min": 0,
+    "median": 1.77,
+    "max": 16.09
+  },
   "gene_id_type": "symbol",
+  "gene_ids_input": "gene symbols",
+  "gene_ids_scored_on": "gene symbols",
   "gene_ids_converted": "none",
+  "gene_id_examples": ["A1BG -> A1BG", "A4GALT -> A4GALT", "AAMDC -> AAMDC"],
   "n_gene_ids_unmapped": 0,
   "n_genes_input": 4051,
   "n_samples": 20,
@@ -16,7 +31,7 @@
   "package_version": "0.1.0",
   "study_id": "example_csv",
   "clin_file": "/Users/campbellm5lapt1/Documents/bhk_campbell/TMB/xtmb/.pixi/envs/default/lib/R/library/xtmb/extdata/xtmb_example_clin.csv",
-  "date": "2026-12-04 10:24:05 EST",
+  "date": "2026-12-04 10:38:44 EST",
   "r_version": "R version 4.5.3 (2026-03-11)",
   "command": "example"
 }
