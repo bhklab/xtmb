@@ -42,14 +42,16 @@ Expression input is the same as for scoring; see the [usage guide](usage.md#4-pr
 | `recist` | `CR`, `PR`, `SD`, `PD`, `NE` | response, where `response` is missing |
 | `survival_time_os`, `event_occurred_os` | months; `1` = death, `0` = censored | OS |
 | `survival_time_pfs`, `event_occurred_pfs` | months; `1` = progression or death, `0` = censored | PFS |
-| `dna_tmb` | mut/Mb (`TMB_perMb` is also read) | DNA TMB comparison |
-| `patientid`, `sample_timing` | `P01`; `Pre`, `On`, `Post` | one sample per patient |
+| `dna_tmb` | mut/Mb (`TMB_perMb`, `tmb.ch1` and `TMB` are also read; empty columns are skipped) | DNA TMB comparison |
+| `patientid`, `sample_timing` | `P01`; `Pre`, `On`, `Post`, any capitalisation (`treatment_timepoint` is also read) | one sample per patient |
 
 Only the outcomes you have are tested.
 
 - **One cancer type and one treatment per study.** If a file holds several, each cancer type × treatment combination is analysed as its own study (`<study>__<cancer_type>__<treatment>`).
 - **Binary response.** A given `response` is used as it is. Where it is missing, it is derived from `recist`: CR/PR → R; PD → NR; SD → NR if progression within 6 months, R if progression-free for at least 6 months; otherwise NA.
-- **One sample per patient.** The pre-treatment sample (`sample_timing = Pre`) is kept if there is one, else the first.
+- **One sample per patient.** The pre-treatment sample (`sample_timing = Pre`) is kept if there is one, else the first. If `patientid` holds one ID per sample (as in some ICB cohorts), the patient column `Patient.no.`, `patient` or `subject_id` is used instead, and the terminal says so.
+- **Missing cancer type or treatment** gives `unknown` in the study name, e.g. `ICB_Riaz__Melanoma__unknown`.
+- **Coverage FAIL samples are left out** of the xTMB tests (their score is not reliable); they still count for DNA TMB and the signatures. Use `keep_fail = TRUE` in R to keep them.
 
 ### Signatures (step 3)
 
@@ -65,6 +67,38 @@ Signatures are scored on log2 TPM (TPM input is log2(TPM + 1)-transformed first;
 ---
 
 ## 2. Run
+
+### Everything in one command
+
+Put the cohorts and signatures in `data/rawdata/` once (links are fine; this folder is not in git):
+
+```bash
+ln -s "/path/to/ICB cohorts"                data/rawdata/icb                         # one .rds per cohort
+ln -s /path/to/SignatureSets/data           data/rawdata/signatures                  # one .rda per signature
+ln -s /path/to/signature_information.csv    data/rawdata/signature_information.csv
+```
+
+Then:
+
+```bash
+pixi run xtmb_analysis                                               # every cohort in data/rawdata/icb/
+pixi run xtmb_analysis --cohorts ICB_Riaz,ICB_Gide,ICB_Damrauer      # only these (example, about 30 s)
+```
+
+For each cohort the terminal shows the steps below, then the pooled ranking and one summary table:
+
+```
+══ Summary ═════════════════════════════════════════════════
+  Cohort         Samples   Coverage   DNA TMB rho   Studies   Status
+  ICB_Riaz       51        all OK     0.69 (n=21)   1         done
+  ICB_Gide       91        all OK     -             2         done
+  ICB_Damrauer   90        all OK     0.43 (n=89)   1         done
+✔ All 3 cohorts done in 34 s.
+```
+
+Without `data/rawdata/signatures`, step 3 is skipped. The same works on any folder: `pixi run predict --input <folder> --sig_dir ... --sig_info ...`.
+
+### One cohort
 
 ```bash
 # steps 1-2
@@ -129,7 +163,7 @@ Each association table has the PredictioR columns:
 | `Study` | study name |
 | `Coef` | log hazard ratio (OS, PFS) or log odds ratio of **non-response** (R vs NR), per 1 unit of the feature |
 | `SE`, `Pval` | standard error and p-value |
-| `N` | samples in the model |
+| `N` | patients in the model |
 | `Cancer_type`, `Treatment` | the study's group |
 | `FDR` | Benjamini–Hochberg, within the study and outcome |
 
@@ -137,7 +171,7 @@ Each association table has the PredictioR columns:
 
 **Reading `Coef`.** NR is coded 1 and R 0, so a biomarker of benefit has a **negative** `Coef` in all three tables: longer OS, longer PFS, more likely to respond.
 
-**Scale.** xTMB runs from about 0 to 1. DNA TMB is ranked 0–1 within the study (one cancer type, so this is the rank within cancer type that xTMB was trained to predict); `DNA_TMB` and `xTMB` coefficients are on the same scale. Signatures have their own scales: for a fair comparison across features use `compare-io`, which standardizes everything.
+**Scale.** xTMB and DNA TMB are both ranked 0–1 within the study (0 = lowest patient, 1 = highest). A study has one cancer type, so this is the rank within cancer type that xTMB was trained to predict, and the `xTMB` and `DNA_TMB` coefficients are on the same scale. Signatures have their own scales: for a fair comparison across features use `compare-io`, which standardizes everything.
 
 **Same samples.** If only some samples have DNA TMB, xTMB is tested twice: on all samples (`xTMB`) and on the samples with DNA TMB (`xTMB_DNA_samples`). Compare `xTMB_DNA_samples` with `DNA_TMB`.
 

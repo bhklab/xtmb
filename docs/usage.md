@@ -11,9 +11,9 @@ xTMB estimates tumour mutational burden (TMB) from bulk tumour RNA-seq. For each
 |---|---|
 | `pixi install` | Sets up R and all packages xTMB needs. Run once. |
 | `pixi run check-install` | Optional. Confirms xTMB gives the correct answers on your computer (PASS / FAIL). |
-| `pixi run predict --input <file>` | Scores your data. Add `--clin <file>` to compare with DNA TMB. |
+| `pixi run predict --input <file or folder>` | Scores your data. Add `--clin <file>` to compare with DNA TMB. A folder runs every cohort in it, then pools all studies. |
+| `pixi run xtmb_analysis` | xTMB score + IO analysis on every ICB cohort in `data/rawdata/icb/`, then pooled ([IO analysis](io_analysis.md#2-run)). |
 | `pixi run predict --help` | Lists every option. |
-| `pixi run example` | Runs xTMB on the bundled example data (CSV and MultiAssayExperiment). |
 | `pixi run compare-io` | Compares xTMB with DNA TMB and signatures across studies ([IO analysis](io_analysis.md)). |
 
 ---
@@ -80,7 +80,7 @@ pixi run predict --input inst/extdata/xtmb_example_se.rds
 pixi run predict --input inst/extdata/xtmb_example_mae.rds
 ```
 
-Results go to `data/results/xtmb_score/xtmb_example/<date-time>/`. [Section 6](#6-your-results) explains each file. To run the CSV and MAE examples at once: `pixi run example`.
+Results go to `data/results/xtmb_score/xtmb_example/<date-time>/`. [Section 6](#6-your-results) explains each file.
 
 ---
 
@@ -206,18 +206,26 @@ pixi run predict --input myStudy_MAE.rds --experiment rnaseq --assay gene_expres
 
 ### Several studies
 
-Run `pixi run predict` once per cohort; each run writes its own date-stamped folders under `data/results/`. Then `pixi run compare-io` pools the latest run of each study.
+Give a folder instead of a file. xTMB runs every cohort in it, pools all studies at the end and prints one summary table:
+
+```bash
+pixi run predict --input my_cohorts/
+pixi run predict --input my_cohorts/ --cohorts ICB_Riaz,ICB_Gide   # only some
+```
+
+The folder can hold `.rds` / `.rda` files (SE or MAE) and CSV/TSV tables; a table `<name>_expr.csv` uses `<name>_clin.csv` next to it as its sample sheet. If one cohort fails, the others still run and the summary says which one failed.
 
 ### All options
 
 | Option | Default | What it does |
 |---|---|---|
-| `--input` | (required) | expression file: `.csv` / `.tsv` / `.txt` (optionally `.gz`), or an SE/MAE saved as `.rds` / `.rda` |
+| `--input` | (required) | expression file: `.csv` / `.tsv` / `.txt` (optionally `.gz`), or an SE/MAE saved as `.rds` / `.rda`; or a folder of them |
 | `--clin` | none | sample sheet (CSV/TSV input; SE/MAE use `colData`) |
 | `--assay` | detected | which assay inside an SE/MAE |
 | `--experiment` | detected | which experiment inside an MAE |
 | `--values` | `auto` | value scale, see [Values](#file-1-expression-data-required) |
 | `--study_id` | file name | name used for the output folder and files |
+| `--cohorts` | all | with a folder as `--input`: which cohorts to run (comma-separated file names, no extension) |
 | `--out` | `data/results/` | where results are written (see [Your results](#6-your-results)) |
 | `--model` | `xtmb_v1.0` | model version |
 | `--quiet` | off | print nothing except errors |
@@ -353,7 +361,6 @@ xTMB stops with a message when the input can't be scored (file missing or unknow
 
 | | Status |
 |---|---|
-| Several studies in one command | Planned; run once per study for now |
 | Blood cancers, normal tissue | Not supported (excluded from training) |
 | Output in mutations per Mb | By design: the score is a rank within cancer type |
 | Retraining on a new cohort | Planned for a later version |

@@ -2,8 +2,9 @@
 # xTMB command-line runner (called by the pixi tasks).
 #
 #   pixi run predict --input <expression file> [--clin <sample sheet>] [options]
+#   pixi run predict --input <folder of cohorts> [options]   every cohort, then pooled
+#   pixi run xtmb_analysis                                   the same on data/rawdata/icb/
 #   pixi run check-install
-#   pixi run example
 #
 # predict: read + check input -> 1. score -> 2. (if the sample sheet has dna_tmb)
 # compare with DNA TMB -> 3. (if it has response / OS / PFS) association with
@@ -36,12 +37,16 @@ Examples:
   pixi run predict --input ICB_myStudy.rda --sig_dir signatures/ \
     --sig_info signature_information.csv
 
+  # a folder: every cohort in it, then all studies pooled
+  pixi run predict --input icb_cohorts/ --sig_dir signatures/ \
+    --sig_info signature_information.csv
+
 Results go to <out>/xtmb_score/<study_id>/<date-time>/ and, for IO, to
 <out>/io_analysis/<study_id>__<cancer>__<treatment>/<date-time>/ (default out: data/results).
 Docs: docs/usage.md"
 
 options_list <- list(
-  make_option("--input", type = "character", help = "Expression file: .csv/.tsv(.gz), or SE/MAE as .rds/.rda [required]"),
+  make_option("--input", type = "character", help = "Expression file: .csv/.tsv(.gz), or SE/MAE as .rds/.rda; or a folder of them [required]"),
   make_option("--clin", type = "character", help = "Sample sheet (.csv/.tsv) with sampleid [+ cancer_type, dna_tmb, tmb_assay]"),
   make_option("--assay", type = "character", help = "SE/MAE: which assay to use [detected]"),
   make_option("--experiment", type = "character", help = "MAE: which experiment holds the RNA-seq [detected]"),
@@ -53,6 +58,7 @@ options_list <- list(
   make_option("--sig_dir", type = "character", help = "IO: folder of signature .rda files (PredictioR format) to test next to xTMB [none]"),
   make_option("--sig_info", type = "character", help = "IO: table of signature scoring methods (columns signature, method) [required with --sig_dir]"),
   make_option("--sigs", type = "character", help = "IO: comma-separated signature names [all in --sig_dir]"),
+  make_option("--cohorts", type = "character", help = "Folder input: comma-separated cohort names to run [all in the folder]"),
   make_option("--quiet", action = "store_true", default = FALSE, help = "Print nothing except errors")
 )
 
@@ -64,7 +70,7 @@ study_name <- function(path) {
 }
 
 # One run
-run_predict <- function(o, show_banner = TRUE) {
+run_predict <- function(o, show_banner = TRUE, show_done = TRUE) {
   t0 <- Sys.time()
   if (is.null(o$input)) stop("--input is required (see --help)", call. = FALSE)
   study <- if (!is.null(o$study_id)) o$study_id else study_name(o$input)
@@ -178,8 +184,120 @@ run_predict <- function(o, show_banner = TRUE) {
     }
   }
 
-  ui_done(t0, paste0(o$out, "/"), sub(paste0("^", o$out, "/"), "", written))
-  invisible(list(scores = res, validation = val, io = io, score_dir = score_dir, io_dirs = io_dirs))
+  if (show_done) ui_done(t0, paste0(o$out, "/"), sub(paste0("^", o$out, "/"), "", written))
+  invisible(list(study = study, scores = res, validation = val, io = io,
+                 score_dir = score_dir, io_dirs = io_dirs))
+}
+
+# The cohort files in a folder: .rds / .rda (SE or MAE) and CSV/TSV expression
+# tables. A table <name>_expr.csv uses <name>_clin.csv as its sample sheet.
+cohort_files <- function(dir) {
+  f <- list.files(dir, pattern = "\\.(rds|rda|rdata|csv|tsv|txt)(\\.gz)?$",
+                  full.names = TRUE, ignore.case = TRUE)
+  f[!grepl("_clin\\.(csv|tsv|txt)(\\.gz)?$", f, ignore.case = TRUE)]
+}
+
+clin_for <- function(file) {
+  if (!grepl("\\.(csv|tsv|txt)(\\.gz)?$", file, ignore.case = TRUE)) return(NULL)
+  base <- sub("_(expr|expression|tpm|counts)?\\.(csv|tsv|txt)(\\.gz)?$", "", file, ignore.case = TRUE)
+  cand <- Sys.glob(paste0(base, "_clin.", c("csv", "tsv", "txt")))
+  if (length(cand)) cand[1] else NULL
+}
+
+# Every cohort in a folder, then all studies pooled, then one summary table
+run_all <- function(o) {
+  t0 <- Sys.time()
+  files <- cohort_files(o$input)
+  names(files) <- vapply(files, study_name, "")
+  if (!is.null(o$cohorts)) {
+    want <- trimws(strsplit(o$cohorts, ",")[[1]])
+    miss <- setdiff(want, names(files))
+    if (length(miss)) stop("Not in ", o$input, ": ", paste(miss, collapse = ", "), call. = FALSE)
+    files <- files[want]
+  }
+  if (!length(files)) stop("No cohort files (.rds, .rda, .csv, .tsv) in ", o$input, call. = FALSE)
+
+  if (!is.null(o$sig_dir) && !dir.exists(o$sig_dir)) {
+    o$sig_dir <- NULL
+  }
+
+  suppressPackageStartupMessages(requireNamespace("MultiAssayExperiment", quietly = TRUE))
+  ui_banner(o$model)
+  ui_step("", "Analysis plan")
+  ui_info("{length(files)} cohort{?s} in {.file {o$input}}: {paste(names(files), collapse = ', ')}")
+  if (is.null(o$sig_dir)) {
+    ui_info("No signature folder: Step 3 is skipped.")
+  } else {
+    ui_info("Signatures: {.file {o$sig_dir}}")
+  }
+
+  rows <- list()
+  for (i in seq_along(files)) {
+    nm <- names(files)[i]
+    ui_section(sprintf("Cohort %d of %d: %s", i, length(files), nm))
+    oi <- utils::modifyList(o, list(input = unname(files[i]), study_id = nm,
+                                    clin = clin_for(files[i])))
+    r <- tryCatch(run_predict(oi, show_banner = FALSE, show_done = FALSE),
+                  error = function(e) e)
+    rows[[nm]] <- cohort_summary(nm, r)
+    if (inherits(r, "error")) ui_warn("{nm} failed: {conditionMessage(r)}")
+  }
+
+  tab <- do.call(rbind, rows)
+  pooled <- NULL
+  if (any(tab$Studies > 0, na.rm = TRUE)) {
+    ui_section("All studies pooled")
+    pooled <- tryCatch(run_compare(list(results = o$out, reference = "xTMB"),
+                                   show_banner = FALSE, show_done = FALSE),
+                       error = function(e) { ui_warn("Pooling failed: {conditionMessage(e)}"); NULL })
+  }
+
+  ui_section("Summary")
+  ui_table <- getFromNamespace("ui_table", "xtmb")
+  ui_table(tab)
+  n_ok <- sum(tab$Status == "done")
+  if (n_ok == nrow(tab)) {
+    ui_ok("All {nrow(tab)} cohort{?s} done in {format_secs(t0)}.")
+  } else {
+    ui_warn("{n_ok} of {nrow(tab)} cohorts done; see the messages above for the others.")
+  }
+  ui_info("Scores per cohort:   {.file {file.path(o$out, 'xtmb_score')}/<cohort>/}")
+  ui_info("Outcomes per study:  {.file {file.path(o$out, 'io_analysis')}/<cohort>__<cancer>__<treatment>/}")
+  if (!is.null(pooled)) {
+    ui_info("All studies pooled:  {.file {file.path(o$out, 'io_analysis', 'pooled')}/} (ranking.csv, head_to_head.csv, correlation.csv)")
+  }
+  if (n_ok < nrow(tab)) quit(status = 1)
+}
+
+# A heading above the numbered steps: a double line, the same width as the steps
+ui_section <- function(title) {
+  if (isTRUE(getOption("xtmb.quiet"))) return(invisible())
+  cat("\n", format(cli::rule(left = cli::style_bold(title), line = 2,
+                              line_col = "cyan", width = 60)), "\n", sep = "")
+}
+
+format_secs <- function(t0) {
+  s <- as.numeric(difftime(Sys.time(), t0, units = "secs"))
+  if (s < 60) sprintf("%.0f s", s) else sprintf("%.1f min", s / 60)
+}
+
+# One summary row per cohort
+cohort_summary <- function(nm, r) {
+  if (inherits(r, "error")) {
+    return(data.frame(Cohort = nm, Samples = NA, Coverage = "-", `DNA TMB rho` = "-",
+                      Studies = NA, Status = "failed", check.names = FALSE))
+  }
+  fl <- table(factor(r$scores$coverage_flag, c("OK", "WARN", "FAIL")))
+  cov <- if (fl[["OK"]] == nrow(r$scores)) "all OK" else
+    paste(paste(fl[fl > 0], names(fl)[fl > 0]), collapse = ", ")
+  rho <- "-"
+  if (!is.null(r$validation)) {
+    pr <- r$validation$summary[r$validation$summary$cancer_type == "ALL (pooled)", ][1, ]
+    if (is.finite(pr$spearman_rho)) rho <- sprintf("%.2f (n=%d)", pr$spearman_rho, pr$n)
+  }
+  data.frame(Cohort = nm, Samples = nrow(r$scores), Coverage = cov,
+             `DNA TMB rho` = rho, Studies = length(r$io_dirs), Status = "done",
+             check.names = FALSE)
 }
 
 # Folder name for a study: keep letters, digits and . _ + -; anything else becomes -
@@ -198,14 +316,15 @@ report_rank <- function(io) {
       rs <- r[r$Study == s, , drop = FALSE]
       rk <- rank(rs$Pval, ties.method = "min")[rs$Gene == "xTMB"]
       lab <- c(os = "OS", pfs = "PFS", response = "Response")[[o]]
-      ui_ok("{lab}: xTMB ranks {rk} of {nrow(rs)} features by p-value (with DNA TMB and signatures)")
+      where <- if (length(unique(r$Study)) > 1) paste0(" (", s, ")") else ""
+      ui_ok("{lab}{where}: xTMB ranks {rk} of {nrow(rs)} features by p-value (with DNA TMB and signatures)")
     }
   }
 }
 
 # Combine the IO results of several studies: ranking, head-to-head, correlation.
 # By default it reads data/results/io_analysis/ and uses the latest run of each study.
-run_compare <- function(o) {
+run_compare <- function(o, show_banner = TRUE, show_done = TRUE) {
   t0 <- Sys.time()
   if (!is.null(o$features)) {
     files <- Sys.glob(strsplit(o$features, ",")[[1]])
@@ -221,8 +340,10 @@ run_compare <- function(o) {
     by_study <- split(files, dirname(dirname(files)))
     files <- unname(vapply(by_study, function(f) sort(f, decreasing = TRUE)[1], ""))
   }
-  ui_banner()
-  ui_step("", "Comparing features across studies")
+  if (show_banner) {
+    ui_banner()
+    ui_step("", "Comparing features across studies")
+  }
   ui_info("{length(files)} stud{?y/ies}: {.file {basename(dirname(dirname(files)))}}")
   cmp <- xtmb_compare_studies(files, reference = o$reference)
   ui_ok("{length(unique(cmp$per_study$Study))} stud{?y/ies}, {length(unique(cmp$per_study$Feature))} features")
@@ -254,7 +375,7 @@ run_compare <- function(o) {
   writeLines(files, file.path(out_dir, "studies_used.txt"))
   written <- c(written, "studies_used.txt")
 
-  ui_done(t0, paste0(out_dir, "/"), written)
+  if (show_done) ui_done(t0, paste0(out_dir, "/"), written)
   invisible(cmp)
 }
 
@@ -306,7 +427,7 @@ main <- function() {
                       option_list = options_list, epilogue = usage_examples)
     o <- parse_args(p, args = rest)
     options(xtmb.quiet = o$quiet)
-    run_predict(o)
+    if (!is.null(o$input) && dir.exists(o$input)) run_all(o) else run_predict(o)
   } else if (cmd == "compare-io") {
     p <- OptionParser(usage = "pixi run compare-io [options]", option_list = list(
       make_option("--results", type = "character", default = "data/results",
@@ -323,22 +444,12 @@ main <- function() {
     ui_step(1, "Installation check")
     v <- xtmb_check_install()
     if (!isTRUE(v$pass)) quit(status = 1)
-  } else if (cmd == "example") {
-    base <- list(clin = NULL, assay = NULL, experiment = NULL, values = "auto",
-                 sig_dir = NULL, sig_info = NULL, sigs = NULL,
-                 out = "data/results", model = "xtmb_v1.0",
-                 quiet = FALSE)
-    # One example run; run_info.json records the input format
-    o <- utils::modifyList(base, list(input = xtmb_example("expr"),
-                                      clin = xtmb_example("clin"),
-                                      study_id = "xtmb_example"))
-    run_predict(o)
   } else {
     cat("xTMB: predict tumour mutational burden from RNA-seq\n\n",
         "  pixi run predict --input <file> [--clin <file>]   score your data\n",
         "  pixi run predict --help                           all options + examples\n",
         "  pixi run check-install                            installation check\n",
-        "  pixi run example                                  run on the bundled example data\n",
+        "  pixi run xtmb_analysis                            score + IO analysis on every cohort in data/rawdata/icb/\n",
         "  pixi run compare-io                               compare xTMB with DNA TMB + signatures across studies\n", sep = "")
   }
 }
