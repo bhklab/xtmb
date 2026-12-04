@@ -62,7 +62,7 @@ damply = ">=0.10.0, <0.11"
 
 # For users
 predict          = { cmd = "Rscript workflow/scripts/run_xtmb.R predict", depends-on = ["install-pkg"], description = "Score your RNA-seq: pixi run predict --input <file> [--clin <file>] (see --help)" }
-example          = { cmd = "Rscript workflow/scripts/run_xtmb.R example", depends-on = ["install-pkg"], description = "Run xTMB on the bundled example data -> data/results/xtmb_score/xtmb_example/" }
+xtmb_analysis    = { cmd = "Rscript workflow/scripts/run_xtmb.R predict --input data/rawdata/icb --sig_dir data/rawdata/signatures --sig_info data/rawdata/signature_information.csv", depends-on = ["install-pkg"], description = "xTMB score + IO analysis on every ICB cohort in data/rawdata/icb/, then pooled" }
 check-install    = { cmd = "Rscript workflow/scripts/run_xtmb.R check-install", depends-on = ["install-pkg"], description = "Installation check: score the bundled example data, compare with reference scores, report PASS/FAIL" }
 compare-io       = { cmd = "Rscript workflow/scripts/run_xtmb.R compare-io", depends-on = ["install-pkg"], description = "Compare xTMB with DNA TMB and PredictIO signatures across studies (ranking, head-to-head, correlation)" }
 
