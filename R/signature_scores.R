@@ -29,7 +29,7 @@ xtmb_signature_scores <- function(expr, sig_dir, sig_info, sigs = NULL,
   if (!requireNamespace("PredictioR", quietly = TRUE)) {
     ui_abort(
       "Package {.pkg PredictioR} is required for signature scores.",
-      hint = "Run {.code pixi run install-io}, or see docs/io_analysis.md."
+      hint = "Run {.code pixi run install-io}, or see docs/usage.md (Part 2. IO analysis)."
     )
   }
 

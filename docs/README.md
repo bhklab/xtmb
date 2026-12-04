@@ -28,7 +28,7 @@ Try it on the example data (20 TCGA tumours with DNA TMB):
 pixi run predict --input inst/extdata/xtmb_example_expr.csv.gz --clin inst/extdata/xtmb_example_clin.csv
 ```
 
-Example with ICB data: put the ICB cohorts (one `.rds` per cohort) in `data/rawdata/icb/` and the signatures in `data/rawdata/signatures/` ([IO analysis](io_analysis.md#2-run)), then run the full analysis (score, xTMB vs DNA TMB, response / OS / PFS, signatures, pooled):
+Example with ICB data: put the ICB cohorts (one `.rds` per cohort) in `data/rawdata/icb/` and the signatures in `data/rawdata/signatures/` ([IO analysis](usage.md#10-run)), then run the full analysis (score, xTMB vs DNA TMB, response / OS / PFS, signatures, pooled):
 
 ```bash
 pixi run xtmb_analysis --cohorts ICB_Riaz,ICB_Gide,ICB_Damrauer   # 3 cohorts, about 30 s
@@ -97,5 +97,6 @@ pixi run compare-io                # IO: xTMB vs DNA TMB vs signatures across st
 
 ## Documentation
 
-- [How to use xTMB](https://bhklab.github.io/xtmb): install, input files, every way to run it, reading the output, common problems
-- [IO analysis](io_analysis.md): association with immunotherapy response, OS and PFS, next to DNA TMB and IO signatures
+- [xTMB documentation](https://bhklab.github.io/xtmb), one guide in two parts:
+  - [Part 1. xTMB score](https://bhklab.github.io/xtmb/#part-1-xtmb-score): install, input files, every way to run it, reading the output (common problems are at the end of the guide)
+  - [Part 2. IO analysis](https://bhklab.github.io/xtmb/#part-2-io-analysis): association with immunotherapy response, OS and PFS, next to DNA TMB and IO signatures
