@@ -3,7 +3,3 @@ rawdata/*
 
 procdata/*
 !procdata/README.md
-
-results/*
-!results/README.md
-!results/examples/
