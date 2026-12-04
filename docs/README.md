@@ -1,4 +1,4 @@
-# xTMB
+# xTMB: tumour mutational burden from RNA-seq
 
 **Authors:** [Nasim Bondar Sahebi](https://github.com/sogolsahebi)
 
@@ -12,7 +12,9 @@
 
 > **Status:** v0.1 in development.
 
-xTMB estimates tumour mutational burden (TMB) from bulk tumour RNA-seq, and tests it against immunotherapy response and survival next to DNA TMB and IO signatures.
+Tumour mutational burden (TMB) is one of the main biomarkers for immune checkpoint blockade, but it is usually measured by DNA sequencing, and many cohorts only have RNA-seq. xTMB predicts TMB from bulk tumour RNA-seq with a model trained on TCGA, so TMB can be studied in these cohorts too.
+
+On immunotherapy cohorts, xTMB then asks whether the predicted TMB is associated with response and survival, and how it compares with DNA TMB and published IO signatures.
 
 **Documentation: [bhklab.github.io/xtmb](https://bhklab.github.io/xtmb)**
 
