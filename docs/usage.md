@@ -14,6 +14,7 @@ xTMB estimates tumour mutational burden (TMB) from bulk tumour RNA-seq. For each
 | `pixi run predict --input <file>` | Scores your data. Add `--clin <file>` to compare with DNA TMB. |
 | `pixi run predict --help` | Lists every option. |
 | `pixi run example` | Runs xTMB on the bundled example data in all three formats. |
+| `pixi run compare-io` | Compares xTMB with DNA TMB and signatures across studies ([IO analysis](io_analysis.md)). |
 
 ---
 
@@ -168,6 +169,7 @@ One command does everything, in this order:
 3. matches gene IDs to the model genes
 4. scores every sample with the 50 models and reports coverage
 5. if `dna_tmb` is given, compares xTMB with DNA TMB
+6. if response / OS / PFS are given, tests xTMB against them, optionally next to IO signatures: see [IO analysis](io_analysis.md)
 
 ### A. CSV or TSV table
 
@@ -232,6 +234,11 @@ data/results/myStudy/2026-11-30_14-05-12/
 ├── myStudy_missing_genes.csv         # important model genes your data lack
 ├── myStudy_validation_summary.csv    # only if dna_tmb was given
 ├── myStudy_xTMB_vs_DNA_TMB.pdf       # only if dna_tmb was given: xTMB vs DNA TMB rank, per cancer type
+├── myStudy_OS_association.csv        # only with IO outcomes: see IO analysis
+├── myStudy_PFS_association.csv
+├── myStudy_Response_association.csv
+├── myStudy_IO_features.csv           # only with IO outcomes: per-sample values for compare-io
+├── myStudy_SigScore.csv              # only with --sig_dir
 └── run_info.json                     # package + model version, input type, command, date
 ```
 
