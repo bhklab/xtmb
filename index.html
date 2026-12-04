@@ -454,25 +454,40 @@ pixi run predict --input my_cohorts/ --cohorts ICB_Riaz,ICB_Gide   # only some
 </table>
 <hr />
 <h2 id="6-your-results">6. Your results</h2>
-<p>Results are split into the score (Step 1, per cohort) and the IO analysis (Steps 2–3, per study: cohort × cancer type × treatment; see <a href="#11-outputs">Part 2</a>). Every run gets new folders named by the date and time it started, so earlier results are never overwritten:</p>
-<pre><code>data/results/
-├── xtmb_score/myStudy/2026-11-30_14-05-12/       # Step 1, one folder per cohort
-│   ├── myStudy_xTMB_score.csv                    # xTMB score per sample, with uncertainty and gene coverage
-│   ├── myStudy_missing_genes.csv                 # model genes not found in the input, most important first
-│   ├── myStudy_vs_DNA_TMB.csv                    # agreement with DNA TMB per cancer type (when dna_tmb is given)
-│   ├── myStudy_vs_DNA_TMB.pdf                    # scatter plot of xTMB vs DNA TMB (when dna_tmb is given)
-│   └── run_info.json                             # input, options, model and package versions
-└── io_analysis/                                  # Steps 2-3 (when the sample sheet has outcomes)
-    ├── myStudy__Melanoma__PD-1/2026-11-30_14-05-12/   # one folder per study
-    │   ├── OS_association.csv                    # association with overall survival
-    │   ├── PFS_association.csv                   # association with progression-free survival
-    │   ├── Response_association.csv              # association with response (R vs NR)
-    │   ├── IO_features.csv                       # one row per patient: outcomes and every score
-    │   ├── signature_scores.csv                  # signature scores per sample (with --sig_dir)
-    │   └── run_info.json                         # input, options, model and package versions
-    └── pooled/2026-11-30_15-00-00/               # all studies together (pixi run compare-io)
+<p>Each run saves its results in a new folder, named by the date and time it started, so earlier results are never overwritten:</p>
+<pre><code>data/results/xtmb_score/myStudy/2026-11-30_14-05-12/
 </code></pre>
-<p>Characters other than letters, digits and <code>. _ + -</code> in a study name become <code>-</code> in its folder name (for example <code>PD-1/PD-L1</code> → <code>PD-1-PD-L1</code>).</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>What it holds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>myStudy_xTMB_score.csv</code></td>
+<td>the xTMB score of every sample (<strong>start here</strong>)</td>
+</tr>
+<tr>
+<td><code>myStudy_missing_genes.csv</code></td>
+<td>model genes missing from your data</td>
+</tr>
+<tr>
+<td><code>myStudy_vs_DNA_TMB.csv</code></td>
+<td>how well xTMB agrees with DNA TMB (only with <code>dna_tmb</code>)</td>
+</tr>
+<tr>
+<td><code>myStudy_vs_DNA_TMB.pdf</code></td>
+<td>plot of xTMB vs DNA TMB (only with <code>dna_tmb</code>)</td>
+</tr>
+<tr>
+<td><code>run_info.json</code></td>
+<td>input, options and versions, to repeat the run</td>
+</tr>
+</tbody>
+</table>
+<p>If your sample sheet has response or survival, the IO results go to a second folder, <code>data/results/io_analysis/</code>: see <a href="#11-outputs">section 11</a>.</p>
 <p>No expression data is copied into the results folder, so it is safe to share. <code>run_info.json</code> records everything needed to repeat the run, including what was done to the input:</p>
 <table>
 <thead>
@@ -854,15 +869,45 @@ pixi run predict --input ../PredictioR/data/ICB_small_Liu.rda
 </div>
 <hr />
 <h2 id="11-outputs">11. Outputs</h2>
-<p>One folder per study (cohort × cancer type × treatment), next to the Step 1 score folder:</p>
-<pre><code>data/results/io_analysis/&lt;cohort&gt;__&lt;cancer_type&gt;__&lt;treatment&gt;/&lt;date-time&gt;/
-├── OS_association.csv        # association with overall survival, one row per score
-├── PFS_association.csv       # association with progression-free survival
-├── Response_association.csv  # association with response (R vs NR)
-├── IO_features.csv           # one row per patient: outcomes and every score
-├── signature_scores.csv      # signature scores per sample (with --sig_dir)
-└── run_info.json             # input, options, model and package versions
+<p>One folder per study. A study is one cohort, cancer type and treatment, so one cohort can give several studies:</p>
+<pre><code>data/results/io_analysis/ICB_Riaz__Melanoma__PD-1-PD-L1/2026-11-30_14-05-12/
 </code></pre>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>What it holds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Response_association.csv</code></td>
+<td>xTMB (and DNA TMB, signatures) vs response, R vs NR</td>
+</tr>
+<tr>
+<td><code>OS_association.csv</code></td>
+<td>the same vs overall survival</td>
+</tr>
+<tr>
+<td><code>PFS_association.csv</code></td>
+<td>the same vs progression-free survival</td>
+</tr>
+<tr>
+<td><code>IO_features.csv</code></td>
+<td>one row per patient: outcomes and every score</td>
+</tr>
+<tr>
+<td><code>signature_scores.csv</code></td>
+<td>signature scores per sample (only with <code>--sig_dir</code>)</td>
+</tr>
+<tr>
+<td><code>run_info.json</code></td>
+<td>input, options and versions, to repeat the run</td>
+</tr>
+</tbody>
+</table>
+<p>Characters other than letters, digits and <code>. _ + -</code> in a study name become <code>-</code> in its folder name (for example <code>PD-1/PD-L1</code> → <code>PD-1-PD-L1</code>).</p>
+<p>Results for all studies together are in <code>data/results/io_analysis/pooled/</code> (<a href="#12-compare-studies-xtmb-vs-dna-tmb-vs-signatures">section 12</a>).</p>
 <p>Each association table has the PredictioR columns:</p>
 <table>
 <thead>
@@ -1157,5 +1202,5 @@ pixi run compare-io --features &quot;data/results/io_analysis/ICB_*/*/IO_feature
 
 <!--
 MkDocs version : 1.6.1
-Build Date UTC : 2026-12-04 16:21:47.097307+00:00
+Build Date UTC : 2026-12-04 16:24:23.600970+00:00
 -->
