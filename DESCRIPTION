@@ -14,8 +14,10 @@ URL: https://github.com/bhklab/xtmb
 BugReports: https://github.com/bhklab/xtmb/issues
 Encoding: UTF-8
 Depends: R (>= 4.1)
-Imports: cli (>= 3.6.0), rlang, Matrix, jsonlite, data.table, R.utils, methods, stats, utils, tools
+Imports: cli (>= 3.6.0), rlang, Matrix, jsonlite, data.table, R.utils, methods, stats, utils, tools,
+    survival
 Suggests: testthat (>= 3.0.0), glmnet, optparse, SummarizedExperiment,
-    MultiAssayExperiment
+    MultiAssayExperiment, PredictioR, GSVA
+Remotes: bhklab/PredictioR
 Config/testthat/edition: 3
 Config/roxygen2/version: 8.1.0
