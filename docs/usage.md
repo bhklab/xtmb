@@ -80,7 +80,7 @@ pixi run predict --input inst/extdata/xtmb_example_se.rds
 pixi run predict --input inst/extdata/xtmb_example_mae.rds
 ```
 
-Results go to `data/results/xtmb_example/<date-time>/`. [Section 6](#6-your-results) explains each file. To run all three at once: `pixi run example`.
+Results go to `data/results/xtmb_score/xtmb_example/<date-time>/`. [Section 6](#6-your-results) explains each file. To run all three at once: `pixi run example`.
 
 ---
 
@@ -125,7 +125,7 @@ EGFR,5.2,0.9,44.0
 | log2(TPM + 0.001) | `log2tpm_pseudo0.001` | some public immunotherapy datasets |
 | ln(TPM + 1) | `ln_tpm` | Hartwig, PCAWG |
 
-**Genes.** HGNC symbols (`TP53`) or Ensembl IDs (`ENSG00000141510`, with or without version). Provide **all** genes, not a filtered list. Duplicate genes are merged; genes the model does not use are ignored.
+**Genes.** Use HGNC gene symbols (`TP53`): the model and the signatures are defined on symbols. Provide **all** genes, not a filtered list. Duplicate genes are merged; genes the model does not use are ignored.
 
 **Samples.** Tumour tissue from solid tumours only (blood cancers and normal tissue are not supported).
 
@@ -206,7 +206,7 @@ pixi run predict --input myStudy_MAE.rds --experiment rnaseq --assay gene_expres
 
 ### Several studies
 
-Run `pixi run predict` once per study; each run writes its own folder under `data/results/`.
+Run `pixi run predict` once per cohort; each run writes its own date-stamped folders under `data/results/`. Then `pixi run compare-io` pools the latest run of each study.
 
 ### All options
 
@@ -218,7 +218,7 @@ Run `pixi run predict` once per study; each run writes its own folder under `dat
 | `--experiment` | detected | which experiment inside an MAE |
 | `--values` | `auto` | value scale, see [Values](#file-1-expression-data-required) |
 | `--study_id` | file name | name used for the output folder and files |
-| `--out` | `data/results/` | where results are written (inside `<study>/<date-time>/`) |
+| `--out` | `data/results/` | where results are written (see [Your results](#6-your-results)) |
 | `--model` | `xtmb_v1.0` | model version |
 | `--quiet` | off | print nothing except errors |
 
@@ -226,21 +226,28 @@ Run `pixi run predict` once per study; each run writes its own folder under `dat
 
 ## 6. Your results
 
-Every run gets its own folder, named by study and the date and time it started, so earlier results are never overwritten:
+Results are split into the score (Step 1, per cohort) and the IO analysis (Steps 2–3, per study: cohort × cancer type × treatment). Every run gets new folders named by the date and time it started, so earlier results are never overwritten:
 
 ```
-data/results/myStudy/2026-11-30_14-05-12/
-├── myStudy_xTMB_score.csv            # main result: one row per sample
-├── myStudy_missing_genes.csv         # important model genes your data lack
-├── myStudy_validation_summary.csv    # only if dna_tmb was given
-├── myStudy_xTMB_vs_DNA_TMB.pdf       # only if dna_tmb was given: xTMB vs DNA TMB rank, per cancer type
-├── myStudy_OS_association.csv        # only with IO outcomes: see IO analysis
-├── myStudy_PFS_association.csv
-├── myStudy_Response_association.csv
-├── myStudy_IO_features.csv           # only with IO outcomes: per-sample values for compare-io
-├── myStudy_SigScore.csv              # only with --sig_dir
-└── run_info.json                     # package + model version, input type, command, date
+data/results/
+├── xtmb_score/myStudy/2026-11-30_14-05-12/       # Step 1, one folder per cohort
+│   ├── myStudy_xTMB_score.csv                    # xTMB score per sample, with uncertainty and gene coverage
+│   ├── myStudy_missing_genes.csv                 # model genes not found in the input, most important first
+│   ├── myStudy_vs_DNA_TMB.csv                    # agreement with DNA TMB per cancer type (when dna_tmb is given)
+│   ├── myStudy_vs_DNA_TMB.pdf                    # scatter plot of xTMB vs DNA TMB (when dna_tmb is given)
+│   └── run_info.json                             # input, options, model and package versions
+└── io_analysis/                                  # Steps 2-3 (when the sample sheet has outcomes)
+    ├── myStudy__Melanoma__PD-1/2026-11-30_14-05-12/   # one folder per study
+    │   ├── OS_association.csv                    # association with overall survival
+    │   ├── PFS_association.csv                   # association with progression-free survival
+    │   ├── Response_association.csv              # association with response (R vs NR)
+    │   ├── IO_features.csv                       # one row per patient: outcomes and every score
+    │   ├── signature_scores.csv                  # signature scores per sample (with --sig_dir)
+    │   └── run_info.json                         # input, options, model and package versions
+    └── pooled/2026-11-30_15-00-00/               # all studies together (pixi run compare-io)
 ```
+
+Characters other than letters, digits and `. _ + -` in a study name become `-` in its folder name (for example `PD-1/PD-L1` → `PD-1-PD-L1`).
 
 No expression data is copied into the results folder, so it is safe to share. `run_info.json` records everything needed to repeat the run.
 
@@ -258,9 +265,9 @@ No expression data is copied into the results folder, so it is safe to share. `r
 
 ### Reading `myStudy_missing_genes.csv`
 
-The important model genes your data lack, most important first. Use it to check whether your pipeline dropped genes.
+Model genes that were not found in the input, most important first. A long list usually means a filtered gene list or a gene ID mismatch.
 
-### Reading `myStudy_validation_summary.csv` (with DNA TMB)
+### Reading `myStudy_vs_DNA_TMB.csv` (with DNA TMB)
 
 Everything is computed separately for each TMB assay, because different DNA tests give different mut/Mb for the same tumour.
 
@@ -313,7 +320,7 @@ library(xtmb)
 res <- xtmb_predict("myStudy_expr.csv")       # a file path, or an SE / MAE / matrix already in R
 head(res)
 
-val <- xtmb_compare_dna(res, clin = "myStudy_clin.csv")
+val <- xtmb_vs_dna_tmb(res, clin = "myStudy_clin.csv")
 val$summary
 ```
 
@@ -329,7 +336,7 @@ xTMB stops with a message when the input can't be scored (file missing or unknow
 | `The sample sheet has no sampleid column` | Rename your ID column to `sampleid`, as in the template |
 | `To compare with DNA TMB the sample sheet needs cancer_type` | Add the column, spelled exactly as in the template |
 | `Values appear log-transformed, but values is set to tpm` | Remove `--values`, or set it to the scale your data are in |
-| `Fewer than half of the model genes were found` | Check that gene IDs are HGNC symbols or Ensembl IDs |
+| `Fewer than half of the model genes were found` | Check that gene IDs are HGNC symbols |
 | `coverage_flag = FAIL` | Your gene list is incomplete. Check `myStudy_missing_genes.csv` and re-export with all genes |
 | `SummarizedExperiment is not installed` (Windows) | Run `BiocManager::install(c("SummarizedExperiment", "MultiAssayExperiment"))` |
 | Installation check says `FAIL` | Run `pixi install` again. If it still fails, send the output of `pixi run check-install` to the contact below |

@@ -54,7 +54,7 @@ Sample-sheet columns (all inputs):
 
 Full column list: [usage guide](usage.md#file-2-sample-sheet-optional-needed-to-compare-with-dna-tmb); template: `inst/extdata/clin_template.csv`.
 
-Results go to `data/results/<study>/<date-time>/`, a new folder for every run.
+Results go to `data/results/xtmb_score/<cohort>/<date-time>/` and, with outcomes, `data/results/io_analysis/<cohort>__<cancer>__<treatment>/<date-time>/`; a new folder for every run.
 
 ## All commands
 
@@ -62,6 +62,7 @@ Results go to `data/results/<study>/<date-time>/`, a new folder for every run.
 pixi run predict --input <file>    # score your data (see --help for all options)
 pixi run example                   # run on the bundled example data -> data/results/examples/
 pixi run check-install             # installation check -> PASS / FAIL
+pixi run compare-io                # IO: xTMB vs DNA TMB vs signatures across studies
 ```
 
 ## What's in the package
@@ -69,7 +70,10 @@ pixi run check-install             # installation check -> PASS / FAIL
 | Function | What it does |
 |---|---|
 | `xtmb_predict()` | Score RNA-seq with the frozen model; checks input format and gene coverage |
-| `xtmb_compare_dna()` | Compare predicted xTMB with DNA-based TMB (Spearman ρ, and AUC / AUPR for TMB-high, per cancer type and assay) |
+| `xtmb_vs_dna_tmb()` | Compare predicted xTMB with DNA-based TMB (Spearman ρ, and AUC / AUPR for TMB-high, per cancer type and assay) |
+| `xtmb_io_association()` | Associate xTMB (and DNA TMB, signatures) with immunotherapy response, OS and PFS, as in PredictioR |
+| `xtmb_signature_scores()` | Score IO signatures with PredictioR (needs PredictioR + GSVA) |
+| `xtmb_compare_studies()` | Across studies: rank xTMB among DNA TMB and signatures, head-to-head models, correlation |
 | `xtmb_train()` | Retrain xTMB on a new cohort (planned) |
 
 ## Model
@@ -79,3 +83,4 @@ pixi run check-install             # installation check -> PASS / FAIL
 ## Documentation
 
 - [How to use xTMB](https://bhklab.github.io/xtmb): install, input files, every way to run it, reading the output, common problems
+- [IO analysis](io_analysis.md): association with immunotherapy response, OS and PFS, next to DNA TMB and IO signatures
