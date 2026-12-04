@@ -58,6 +58,10 @@
     </li>
     <li class="toctree-l2"><a class="reference internal" href="#2-run">2. Run</a>
         <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#everything-in-one-command">Everything in one command</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#one-cohort">One cohort</a>
+    </li>
     <li class="toctree-l3"><a class="reference internal" href="#try-it-on-example-data">Try it on example data</a>
     </li>
         </ul>
@@ -195,12 +199,12 @@
 </tr>
 <tr>
 <td><code>dna_tmb</code></td>
-<td>mut/Mb (<code>TMB_perMb</code> is also read)</td>
+<td>mut/Mb (<code>TMB_perMb</code>, <code>tmb.ch1</code> and <code>TMB</code> are also read; empty columns are skipped)</td>
 <td>DNA TMB comparison</td>
 </tr>
 <tr>
 <td><code>patientid</code>, <code>sample_timing</code></td>
-<td><code>P01</code>; <code>Pre</code>, <code>On</code>, <code>Post</code></td>
+<td><code>P01</code>; <code>Pre</code>, <code>On</code>, <code>Post</code>, any capitalisation (<code>treatment_timepoint</code> is also read)</td>
 <td>one sample per patient</td>
 </tr>
 </tbody>
@@ -209,7 +213,9 @@
 <ul>
 <li><strong>One cancer type and one treatment per study.</strong> If a file holds several, each cancer type × treatment combination is analysed as its own study (<code>&lt;study&gt;__&lt;cancer_type&gt;__&lt;treatment&gt;</code>).</li>
 <li><strong>Binary response.</strong> A given <code>response</code> is used as it is. Where it is missing, it is derived from <code>recist</code>: CR/PR → R; PD → NR; SD → NR if progression within 6 months, R if progression-free for at least 6 months; otherwise NA.</li>
-<li><strong>One sample per patient.</strong> The pre-treatment sample (<code>sample_timing = Pre</code>) is kept if there is one, else the first.</li>
+<li><strong>One sample per patient.</strong> The pre-treatment sample (<code>sample_timing = Pre</code>) is kept if there is one, else the first. If <code>patientid</code> holds one ID per sample (as in some ICB cohorts), the patient column <code>Patient.no.</code>, <code>patient</code> or <code>subject_id</code> is used instead, and the terminal says so.</li>
+<li><strong>Missing cancer type or treatment</strong> gives <code>unknown</code> in the study name, e.g. <code>ICB_Riaz__Melanoma__unknown</code>.</li>
+<li><strong>Coverage FAIL samples are left out</strong> of the xTMB tests (their score is not reliable); they still count for DNA TMB and the signatures. Use <code>keep_fail = TRUE</code> in R to keep them.</li>
 </ul>
 <h3 id="signatures-step-3">Signatures (step 3)</h3>
 <p>Signatures are in <a href="https://github.com/bhklab/PredictioR">PredictioR</a> format; the curated set (50+ IO signatures) is linked from its README.</p>
@@ -234,6 +240,26 @@
 <p>Signatures are scored on log2 TPM (TPM input is log2(TPM + 1)-transformed first; raw counts are not supported for signatures).</p>
 <hr />
 <h2 id="2-run">2. Run</h2>
+<h3 id="everything-in-one-command">Everything in one command</h3>
+<p>Put the cohorts and signatures in <code>data/rawdata/</code> once (links are fine; this folder is not in git):</p>
+<pre><code class="language-bash">ln -s &quot;/path/to/ICB cohorts&quot;                data/rawdata/icb                         # one .rds per cohort
+ln -s /path/to/SignatureSets/data           data/rawdata/signatures                  # one .rda per signature
+ln -s /path/to/signature_information.csv    data/rawdata/signature_information.csv
+</code></pre>
+<p>Then:</p>
+<pre><code class="language-bash">pixi run xtmb_analysis                                               # every cohort in data/rawdata/icb/
+pixi run xtmb_analysis --cohorts ICB_Riaz,ICB_Gide,ICB_Damrauer      # only these (example, about 30 s)
+</code></pre>
+<p>For each cohort the terminal shows the steps below, then the pooled ranking and one summary table:</p>
+<pre><code>══ Summary ═════════════════════════════════════════════════
+  Cohort         Samples   Coverage   DNA TMB rho   Studies   Status
+  ICB_Riaz       51        all OK     0.69 (n=21)   1         done
+  ICB_Gide       91        all OK     -             2         done
+  ICB_Damrauer   90        all OK     0.43 (n=89)   1         done
+✔ All 3 cohorts done in 34 s.
+</code></pre>
+<p>Without <code>data/rawdata/signatures</code>, step 3 is skipped. The same works on any folder: <code>pixi run predict --input &lt;folder&gt; --sig_dir ... --sig_info ...</code>.</p>
+<h3 id="one-cohort">One cohort</h3>
 <pre><code class="language-bash"># steps 1-2
 pixi run predict --input ICB_myStudy.rda
 
@@ -305,7 +331,7 @@ pixi run predict --input ../PredictioR/data/ICB_small_Liu.rda
 </tr>
 <tr>
 <td><code>N</code></td>
-<td>samples in the model</td>
+<td>patients in the model</td>
 </tr>
 <tr>
 <td><code>Cancer_type</code>, <code>Treatment</code></td>
@@ -319,7 +345,7 @@ pixi run predict --input ../PredictioR/data/ICB_small_Liu.rda
 </table>
 <p><code>NA</code> means too few samples or events (see the thresholds below).</p>
 <p><strong>Reading <code>Coef</code>.</strong> NR is coded 1 and R 0, so a biomarker of benefit has a <strong>negative</strong> <code>Coef</code> in all three tables: longer OS, longer PFS, more likely to respond.</p>
-<p><strong>Scale.</strong> xTMB runs from about 0 to 1. DNA TMB is ranked 0–1 within the study (one cancer type, so this is the rank within cancer type that xTMB was trained to predict); <code>DNA_TMB</code> and <code>xTMB</code> coefficients are on the same scale. Signatures have their own scales: for a fair comparison across features use <code>compare-io</code>, which standardizes everything.</p>
+<p><strong>Scale.</strong> xTMB and DNA TMB are both ranked 0–1 within the study (0 = lowest patient, 1 = highest). A study has one cancer type, so this is the rank within cancer type that xTMB was trained to predict, and the <code>xTMB</code> and <code>DNA_TMB</code> coefficients are on the same scale. Signatures have their own scales: for a fair comparison across features use <code>compare-io</code>, which standardizes everything.</p>
 <p><strong>Same samples.</strong> If only some samples have DNA TMB, xTMB is tested twice: on all samples (<code>xTMB</code>) and on the samples with DNA TMB (<code>xTMB_DNA_samples</code>). Compare <code>xTMB_DNA_samples</code> with <code>DNA_TMB</code>.</p>
 <hr />
 <h2 id="4-compare-studies-xtmb-vs-dna-tmb-vs-signatures">4. Compare studies: xTMB vs DNA TMB vs signatures</h2>
