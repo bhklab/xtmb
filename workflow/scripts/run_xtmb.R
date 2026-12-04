@@ -68,8 +68,8 @@ run_predict <- function(o, show_banner = TRUE) {
   t0 <- Sys.time()
   if (is.null(o$input)) stop("--input is required (see --help)", call. = FALSE)
   study <- if (!is.null(o$study_id)) o$study_id else study_name(o$input)
-  # One folder per run (date-time), unless dated = FALSE (the reference examples)
-  stamp <- if (isFALSE(o$dated)) NULL else format(t0, "%Y-%m-%d_%H-%M-%S")
+  # One folder per run, named by date and time
+  stamp <- format(t0, "%Y-%m-%d_%H-%M-%S")
   run_dir <- function(...) do.call(file.path, as.list(c(o$out, ..., stamp)))
   model <- xtmb_load_model(o$model)
   if (show_banner) ui_banner(model$version)
@@ -326,19 +326,13 @@ main <- function() {
   } else if (cmd == "example") {
     base <- list(clin = NULL, assay = NULL, experiment = NULL, values = "auto",
                  sig_dir = NULL, sig_info = NULL, sigs = NULL,
-                 out = "data/results/examples", model = "xtmb_v1.0",
-                 quiet = FALSE, dated = FALSE)
-    runs <- list(
-      list(label = "CSV table + sample sheet", input = xtmb_example("expr"),
-           clin = xtmb_example("clin"), study_id = "example_csv"),
-      list(label = "MultiAssayExperiment", input = xtmb_example("mae"),
-           study_id = "example_mae"))
-    ui_banner()
-    for (r in runs) {
-      cli::cli_h1(paste("Example:", r$label))
-      o <- utils::modifyList(base, r[setdiff(names(r), "label")])
-      run_predict(o, show_banner = FALSE)
-    }
+                 out = "data/results", model = "xtmb_v1.0",
+                 quiet = FALSE)
+    # One example run; run_info.json records the input format
+    o <- utils::modifyList(base, list(input = xtmb_example("expr"),
+                                      clin = xtmb_example("clin"),
+                                      study_id = "xtmb_example"))
+    run_predict(o)
   } else {
     cat("xTMB: predict tumour mutational burden from RNA-seq\n\n",
         "  pixi run predict --input <file> [--clin <file>]   score your data\n",

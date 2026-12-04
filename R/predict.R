@@ -156,7 +156,7 @@ xtmb_predict <- function(input, clin = NULL, assay = NULL, experiment = NULL,
   attr(res, "missing_genes") <- xtmb_missing_genes(log_expr, model)
 
   attr(res, "input_info") <- list(
-    format = x$source$format,
+    format = switch(x$source$format, table = "CSV/TSV", x$source$format),
     file = x$source$file,
     assay = x$source$assay %||% NA,
     experiment = x$source$experiment %||% NA,
