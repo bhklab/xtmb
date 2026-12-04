@@ -159,6 +159,10 @@
 <td><code>pixi run example</code></td>
 <td>Runs xTMB on the bundled example data in all three formats.</td>
 </tr>
+<tr>
+<td><code>pixi run compare-io</code></td>
+<td>Compares xTMB with DNA TMB and signatures across studies (<a href="io_analysis.md">IO analysis</a>).</td>
+</tr>
 </tbody>
 </table>
 <hr />
@@ -400,6 +404,7 @@ EGFR,5.2,0.9,44.0
 <li>matches gene IDs to the model genes</li>
 <li>scores every sample with the 50 models and reports coverage</li>
 <li>if <code>dna_tmb</code> is given, compares xTMB with DNA TMB</li>
+<li>if response / OS / PFS are given, tests xTMB against them, optionally next to IO signatures: see <a href="io_analysis.md">IO analysis</a></li>
 </ol>
 <h3 id="a-csv-or-tsv-table">A. CSV or TSV table</h3>
 <pre><code class="language-bash"># scores only
@@ -492,6 +497,11 @@ pixi run predict --input myStudy_MAE.rds --experiment rnaseq --assay gene_expres
 ├── myStudy_missing_genes.csv         # important model genes your data lack
 ├── myStudy_validation_summary.csv    # only if dna_tmb was given
 ├── myStudy_xTMB_vs_DNA_TMB.pdf       # only if dna_tmb was given: xTMB vs DNA TMB rank, per cancer type
+├── myStudy_OS_association.csv        # only with IO outcomes: see IO analysis
+├── myStudy_PFS_association.csv
+├── myStudy_Response_association.csv
+├── myStudy_IO_features.csv           # only with IO outcomes: per-sample values for compare-io
+├── myStudy_SigScore.csv              # only with --sig_dir
 └── run_info.json                     # package + model version, input type, command, date
 </code></pre>
 <p>No expression data is copied into the results folder, so it is safe to share. <code>run_info.json</code> records everything needed to repeat the run.</p>
@@ -779,5 +789,5 @@ val$summary
 
 <!--
 MkDocs version : 1.6.1
-Build Date UTC : 2026-12-04 13:22:04.596321+00:00
+Build Date UTC : 2026-12-04 14:11:15.182378+00:00
 -->
