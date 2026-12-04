@@ -1,0 +1,13 @@
+Outcome,Gene,Study,Coef,SE,N,Pval,Cancer_type,Treatment,FDR
+R vs NR,xTMB,ICB_Gide__Melanoma__IO+combo,-0.829,1.319,32,0.529857182477112,Melanoma,IO+combo,0.706476243302816
+R vs NR,COX-IS_Bonavita,ICB_Gide__Melanoma__IO+combo,-1.296,0.542,32,0.016739813469576,Melanoma,IO+combo,0.0669592538783041
+R vs NR,EMT_Thompson,ICB_Gide__Melanoma__IO+combo,0.48,1.069,32,0.653384903998552,Melanoma,IO+combo,0.784061884798262
+R vs NR,IFN_Ayers,ICB_Gide__Melanoma__IO+combo,-1.999,0.809,32,0.0134624743102933,Melanoma,IO+combo,0.0669592538783041
+R vs NR,IMPRES_Auslander,ICB_Gide__Melanoma__IO+combo,4.339,2.053,32,0.0345714863192163,Melanoma,IO+combo,0.103714458957649
+R vs NR,IPS_Charoentong,ICB_Gide__Melanoma__IO+combo,0.078,0.386,32,0.840222295054575,Melanoma,IO+combo,0.888281121995774
+R vs NR,IRG_Ayers,ICB_Gide__Melanoma__IO+combo,-2.048,0.806,32,0.0110409937173023,Melanoma,IO+combo,0.0669592538783041
+R vs NR,IRG_Yang,ICB_Gide__Melanoma__IO+combo,1.902,1.329,32,0.152355644391347,Melanoma,IO+combo,0.304711288782694
+R vs NR,MPS_Guijarro,ICB_Gide__Melanoma__IO+combo,-1.135,1.736,32,0.513215311282957,Melanoma,IO+combo,0.706476243302816
+R vs NR,proliferation_Pabla,ICB_Gide__Melanoma__IO+combo,-0.059,0.42,32,0.888281121995774,Melanoma,IO+combo,0.888281121995774
+R vs NR,PTEN-MITF_Cabrita,ICB_Gide__Melanoma__IO+combo,-2.318,1.236,32,0.0608239448767785,Melanoma,IO+combo,0.145977467704268
+R vs NR,TGFB_Mariathasan,ICB_Gide__Melanoma__IO+combo,-0.475,0.685,32,0.487752385384816,Melanoma,IO+combo,0.706476243302816
