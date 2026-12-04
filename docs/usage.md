@@ -342,6 +342,17 @@ val$summary
 
 ---
 
+All exported functions:
+
+| Function | What it does |
+|---|---|
+| `xtmb_predict()` | Score RNA-seq with the frozen model; checks input format and gene coverage |
+| `xtmb_vs_dna_tmb()` | Compare predicted xTMB with DNA-based TMB (Spearman ρ, and AUC / AUPR for TMB-high, per cancer type and assay) |
+| `xtmb_io_association()` | Associate xTMB (and DNA TMB, signatures) with immunotherapy response, OS and PFS, as in PredictioR |
+| `xtmb_signature_scores()` | Score IO signatures with PredictioR (needs PredictioR + GSVA) |
+| `xtmb_compare_studies()` | Across studies: rank xTMB among DNA TMB and signatures, head-to-head models, correlation |
+| `xtmb_train()` | Retrain xTMB on a new cohort (planned) |
+
 ---
 
 # Part 2. IO analysis
