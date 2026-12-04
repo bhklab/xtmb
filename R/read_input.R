@@ -17,10 +17,10 @@
 #' @return An xtmb_input object containing expression data,
 #'   sample metadata, and input information.
 #' @examples
-#' x <- xtmb_read(xtmb_example("expr"), clin = xtmb_example("clin"))
+#' x <- xtmb_read_input(xtmb_example("expr"), clin = xtmb_example("clin"))
 #' x
 #' @export
-xtmb_read <- function(input, clin = NULL, assay = NULL, experiment = NULL) {
+xtmb_read_input <- function(input, clin = NULL, assay = NULL, experiment = NULL) {
 
   source <- list(
     file = if (is.character(input)) input else NA_character_,
@@ -94,7 +94,7 @@ print.xtmb_input <- function(x, ...) {
 }
 
 
-# ---- File readers ----
+# File readers
 
 # Read expression files
 #' @noRd
@@ -252,7 +252,7 @@ from_se <- function(se, assay = NULL) {
   clin <- NULL
 
   if (ncol(col_data)) {
-    col_data <- use_sampleid(col_data)
+    col_data <- standard_clin_names(col_data)
 
     if (!"sampleid" %in% names(col_data)) {
       col_data <- cbind(sampleid = colnames(mat), col_data)
@@ -282,7 +282,9 @@ from_mae <- function(mae, experiment = NULL, assay = NULL) {
   }
 
   # Match sample metadata using sampleMap
-  col_data <- as.data.frame(MultiAssayExperiment::colData(mae))
+  col_data <- standard_clin_names(
+    as.data.frame(MultiAssayExperiment::colData(mae))
+  )
 
   if (ncol(col_data)) {
     sample_map <- as.data.frame(MultiAssayExperiment::sampleMap(mae))
@@ -307,7 +309,7 @@ from_mae <- function(mae, experiment = NULL, assay = NULL) {
 }
 
 
-# ---- Input checks ----
+# Input checks
 
 # Convert expression data to a numeric matrix
 #' @noRd
@@ -400,7 +402,7 @@ read_clin <- function(clin) {
   }
 
   names(clin) <- trimws(names(clin))
-  clin <- use_sampleid(clin)
+  clin <- standard_clin_names(clin)
 
   # Check the sample ID column
   if (!"sampleid" %in% names(clin)) {
@@ -468,12 +470,19 @@ match_clin <- function(clin, samples) {
 }
 
 
-# Accept the older name sample_id as sampleid. Names follow
-# https://github.com/bhklab/mar40-data-harmonization
+# Rename other common column names to the standard ones. Names follow
+# https://github.com/bhklab/mar40-data-harmonization; TMB_perMb is the DNA TMB
+# column of PredictIO / ORCESTRA ICB data.
 #' @noRd
-use_sampleid <- function(clin) {
-  if ("sample_id" %in% names(clin) && !"sampleid" %in% names(clin)) {
-    names(clin)[names(clin) == "sample_id"] <- "sampleid"
+standard_clin_names <- function(clin) {
+  aliases <- c(sample_id = "sampleid", TMB_perMb = "dna_tmb")
+
+  for (old in names(aliases)) {
+    new <- aliases[[old]]
+
+    if (old %in% names(clin) && !new %in% names(clin)) {
+      names(clin)[names(clin) == old] <- new
+    }
   }
 
   clin

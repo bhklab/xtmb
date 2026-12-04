@@ -43,7 +43,7 @@ cd      <- do.call(rbind, lapply(ses, function(s)
 ids <- sprintf("S%02d", seq_len(ncol(log2tpm)))
 colnames(log2tpm) <- ids
 
-# ---- reference scores from the original glmnet ensemble ----------------------
+# Reference scores from the original glmnet ensemble
 obj  <- readRDS(fit_rds)
 reps <- Filter(function(m) !is.null(m$fit) && !is.null(m$selected_hvgs), obj$metadata)
 X_t  <- t(log2tpm)
@@ -57,7 +57,7 @@ reference <- data.frame(sampleid = ids, xtmb_score = rowMeans(per),
                         xtmb_sd = apply(per, 1, sd))
 cat(sprintf("reference: %d repeats, %d samples\n", ncol(per), nrow(per)))
 
-# ---- write every input format -------------------------------------------------
+# Write every input format
 tpm <- 2^log2tpm[intersect(model_genes, rownames(log2tpm)), ] - 1
 tpm[tpm < 0] <- 0
 # Names follow https://github.com/bhklab/mar40-data-harmonization

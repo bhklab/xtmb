@@ -11,10 +11,10 @@
 #' @return A list with summary statistics and sample-level data.
 #' @examples
 #' res <- xtmb_predict(xtmb_example("expr"), clin = xtmb_example("clin"))
-#' val <- xtmb_compare_dna(res)
+#' val <- xtmb_vs_dna_tmb(res)
 #' val$summary
 #' @export
-xtmb_compare_dna <- function(scores, clin = NULL, min_n = 10, quiet = FALSE) {
+xtmb_vs_dna_tmb <- function(scores, clin = NULL, min_n = 10, quiet = FALSE) {
   old <- options(xtmb.quiet = isTRUE(quiet) || ui_quiet())
   on.exit(options(old))
 

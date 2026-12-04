@@ -28,7 +28,7 @@ ipython = "*"
 ipykernel = "*"
 jupyterlab = "*"
 pip = "*"
-# ---- xTMB R package ---------------------------------------------------------
+# xTMB R package
 r-base = ">=4.3"
 r-matrix = "*"
 "r-data.table" = "*"
@@ -51,7 +51,7 @@ bioconductor-summarizedexperiment = "*"
 bioconductor-multiassayexperiment = "*"
 
 # GSVA (for PredictIO signature scores, step 3). Bioconda builds it for Linux only;
-# on macOS and Windows `pixi run install-io` installs it with BiocManager instead.
+# on macOS and Windows install-pkg tries BiocManager once (workflow/scripts/install_pkg.R).
 [target.linux-64.dependencies]
 bioconductor-gsva = "*"
 
@@ -60,16 +60,14 @@ damply = ">=0.10.0, <0.11"
 
 [tasks]
 
-# ---- for users -------------------------------------------------------------------------
-predict          = { cmd = "Rscript workflow/scripts/run_xtmb.R predict", depends-on = ["install-pkg", "install-predictior"], description = "Score your RNA-seq: pixi run predict --input <file> [--clin <file>] (see --help)" }
+# For users
+predict          = { cmd = "Rscript workflow/scripts/run_xtmb.R predict", depends-on = ["install-pkg"], description = "Score your RNA-seq: pixi run predict --input <file> [--clin <file>] (see --help)" }
 example          = { cmd = "Rscript workflow/scripts/run_xtmb.R example", depends-on = ["install-pkg"], description = "Run xTMB on the bundled example data (CSV, SE, MAE) -> data/results/examples/" }
 check-install    = { cmd = "Rscript workflow/scripts/run_xtmb.R check-install", depends-on = ["install-pkg"], description = "Installation check: score the bundled example data, compare with reference scores, report PASS/FAIL" }
-install-io       = { cmd = "Rscript workflow/scripts/install_io.R", description = "Install PredictioR + GSVA for PredictIO signature scores (GSVA comes from conda on Linux; docs/io_analysis.md)" }
 compare-io       = { cmd = "Rscript workflow/scripts/run_xtmb.R compare-io", depends-on = ["install-pkg"], description = "Compare xTMB with DNA TMB and PredictIO signatures across studies (ranking, head-to-head, correlation)" }
 
-# ---- for developers --------------------------------------------------------------------
-install-predictior = { cmd = "Rscript workflow/scripts/install_io.R predictior", description = "Install the PredictioR R package (pinned GitHub commit; skipped when already installed)" }
-install-pkg      = { cmd = "Rscript workflow/scripts/install_pkg.R", description = "Install the xtmb R package into the pixi environment (skipped when nothing changed)" }
+# For developers
+install-pkg      = { cmd = "Rscript workflow/scripts/install_pkg.R", description = "Install R packages not on conda (PredictioR, GSVA off Linux) and the xtmb package; skips what is installed" }
 document         = { cmd = "Rscript -e 'roxygen2::roxygenise()'", description = "Rebuild man/ help pages and NAMESPACE from the #' comments in R/" }
 test             = { cmd = "Rscript -e 'testthat::test_local()'", description = "Run the unit tests in tests/testthat/" }
 pkg-check        = { cmd = "R CMD build --no-build-vignettes . && R CMD check --no-manual xtmb_*.tar.gz", description = "Full R CMD check of the package (CRAN-style)" }

@@ -5,7 +5,7 @@
 #'
 #' Main functions:
 #' - [xtmb_predict()]: Predict xTMB scores.
-#' - [xtmb_compare_dna()]: Compare xTMB with DNA-based TMB.
+#' - [xtmb_vs_dna_tmb()]: Compare xTMB with DNA-based TMB.
 #' - [xtmb_check_install()]: Check package and model installation.
 #' - [xtmb_example()]: Access bundled example data.
 #'

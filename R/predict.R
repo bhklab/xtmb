@@ -10,9 +10,9 @@ VALUE_TYPES <- c(
 #' Predicts xTMB using a pretrained model. Gene mapping, normalization,
 #' and log transformation are handled automatically.
 #'
-#' @inheritParams xtmb_read
+#' @inheritParams xtmb_read_input
 #' @param input Expression data as a file path, matrix, SummarizedExperiment,
-#'   MultiAssayExperiment, or output from xtmb_read().
+#'   MultiAssayExperiment, or output from xtmb_read_input().
 #' @param values Expression scale:
 #'   - "auto": Automatically detect the expression scale (default).
 #'   - "tpm": TPM values.
@@ -57,7 +57,7 @@ xtmb_predict <- function(input, clin = NULL, assay = NULL, experiment = NULL,
       x$clin <- match_clin(read_clin(clin), colnames(x$expr))
     }
   } else {
-    x <- xtmb_read(input, clin = clin, assay = assay, experiment = experiment)
+    x <- xtmb_read_input(input, clin = clin, assay = assay, experiment = experiment)
   }
 
   expr <- x$expr
@@ -95,12 +95,17 @@ xtmb_predict <- function(input, clin = NULL, assay = NULL, experiment = NULL,
 
   n_model <- sum(rownames(model$W) %in% rownames(mapped$mat))
   n_total <- nrow(model$W)
-  id_type <- if (mapped$id_type == "ensembl") "Ensembl" else "gene symbols"
+  n_found <- format(n_model, big.mark = ",")
+  n_all <- format(n_total, big.mark = ",")
 
-  ui_ok("Gene IDs: {id_type}; {.strong {format(n_model, big.mark = ',')}}/{format(n_total, big.mark = ',')} model genes found")
-
-  if (mapped$n_unmapped > 0 && mapped$id_type == "ensembl") {
-    ui_info("{format(mapped$n_unmapped, big.mark = ',')} Ensembl IDs were not found in the model annotation and were ignored.")
+  # xTMB works on gene symbols; Ensembl IDs are converted and the run says so
+  if (mapped$id_type == "ensembl") {
+    ui_ok("Gene IDs: Ensembl, converted to gene symbols (GENCODE v26); {.strong {n_found}}/{n_all} model genes found")
+    if (mapped$n_unmapped > 0) {
+      ui_info("{format(mapped$n_unmapped, big.mark = ',')} Ensembl IDs have no gene symbol in GENCODE v26 and were ignored.")
+    }
+  } else {
+    ui_ok("Gene IDs: gene symbols; {.strong {n_found}}/{n_all} model genes found")
   }
 
   if (n_model < 0.5 * n_total) {
@@ -159,6 +164,8 @@ xtmb_predict <- function(input, clin = NULL, assay = NULL, experiment = NULL,
     values = values,
     values_detected = detected,
     gene_id_type = mapped$id_type,
+    gene_ids_converted = if (mapped$id_type == "ensembl") "Ensembl to gene symbol (GENCODE v26)" else "none",
+    n_gene_ids_unmapped = mapped$n_unmapped,
     n_genes_input = nrow(expr),
     n_samples = ncol(expr),
     n_model_genes_found = n_model,

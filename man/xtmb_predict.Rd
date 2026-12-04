@@ -16,7 +16,7 @@ xtmb_predict(
 }
 \arguments{
 \item{input}{Expression data as a file path, matrix, SummarizedExperiment,
-MultiAssayExperiment, or output from xtmb_read().}
+MultiAssayExperiment, or output from xtmb_read_input().}
 
 \item{clin}{Optional sample sheet with a sampleid column
 column.
