@@ -6,7 +6,7 @@
   </defs>
   <rect width="1000" height="420" fill="#ffffff"/>
 
-  <text x="30" y="38" font-size="19" font-weight="600" fill="#1f1f1f">Score every cohort, test outcomes per study, then pool</text>
+  <text x="30" y="38" font-size="19" font-weight="600" fill="#1f1f1f">xTMB pipeline: from tumour RNA-seq to an immunotherapy biomarker</text>
   <text x="30" y="60" font-size="13" fill="#6b6b6b">pixi run xtmb_analysis</text>
 
   <!-- main row -->
