@@ -13,6 +13,7 @@ xtmb_io_association(
   pfs_censor = 24,
   min_surv = 15,
   min_resp = 10,
+  keep_fail = FALSE,
   quiet = FALSE
 )
 }
@@ -40,6 +41,9 @@ as the output of [xtmb_signature_scores()].}
 
 \item{min_resp}{Minimum samples for response analysis (PredictIO: 10).}
 
+\item{keep_fail}{Keep coverage-FAIL samples in the xTMB tests
+(default `FALSE`).}
+
 \item{quiet}{Suppress progress messages.}
 }
 \value{
@@ -66,15 +70,17 @@ using the same models and settings as PredictIO.
   at least `min_resp` samples, including at least 3 R and 3 NR.
 
 `Coef` is the log hazard ratio (OS, PFS) or log odds ratio of
-non-response per 1 unit increase in the feature. xTMB scores range
-from about 0 to 1, so 1 unit represents the full nominal range.
-DNA TMB, if available, is ranked from 0 to 1 within each study
-to make its coefficient comparable with xTMB.
+non-response per 1 unit increase in the feature. xTMB and DNA TMB are
+both ranked from 0 (lowest patient) to 1 (highest) within each study,
+so their coefficients are on the same scale.
 
 Each combination of `cancer_type` and `treatment` is analysed as a
 separate study, as in PredictIO. If a patient has multiple samples,
 one is kept, prioritizing the pre-treatment sample
-(`sample_timing = "Pre"`) when available.
+(`sample_timing` = "Pre", any capitalisation) when available.
+Samples with `coverage_flag` = "FAIL" are left out of the xTMB tests,
+since their score is not a reliable estimate; they still count for
+DNA TMB and the signatures.
 }
 \examples{
 \dontrun{

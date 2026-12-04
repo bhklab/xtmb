@@ -471,16 +471,23 @@ match_clin <- function(clin, samples) {
 
 
 # Rename other common column names to the standard ones. Names follow
-# https://github.com/bhklab/mar40-data-harmonization; TMB_perMb is the DNA TMB
-# column of PredictIO / ORCESTRA ICB data.
+# https://github.com/bhklab/mar40-data-harmonization. The others are the
+# names used in PredictIO / ORCESTRA ICB data; the first match wins.
 #' @noRd
 standard_clin_names <- function(clin) {
-  aliases <- c(sample_id = "sampleid", TMB_perMb = "dna_tmb")
+  aliases <- c(
+    sample_id = "sampleid",
+    TMB_perMb = "dna_tmb", tmb.ch1 = "dna_tmb", TMB = "dna_tmb",
+    treatment_timepoint = "sample_timing"
+  )
+
+  has_values <- function(v) any(!is.na(v) & nzchar(trimws(as.character(v))))
 
   for (old in names(aliases)) {
     new <- aliases[[old]]
 
-    if (old %in% names(clin) && !new %in% names(clin)) {
+    # Skip a column with no values, so the next name can be used
+    if (old %in% names(clin) && !new %in% names(clin) && has_values(clin[[old]])) {
       names(clin)[names(clin) == old] <- new
     }
   }

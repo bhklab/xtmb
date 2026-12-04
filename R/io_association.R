@@ -24,15 +24,17 @@
 #'   at least `min_resp` samples, including at least 3 R and 3 NR.
 #'
 #' `Coef` is the log hazard ratio (OS, PFS) or log odds ratio of
-#' non-response per 1 unit increase in the feature. xTMB scores range
-#' from about 0 to 1, so 1 unit represents the full nominal range.
-#' DNA TMB, if available, is ranked from 0 to 1 within each study
-#' to make its coefficient comparable with xTMB.
+#' non-response per 1 unit increase in the feature. xTMB and DNA TMB are
+#' both ranked from 0 (lowest patient) to 1 (highest) within each study,
+#' so their coefficients are on the same scale.
 #'
 #' Each combination of `cancer_type` and `treatment` is analysed as a
 #' separate study, as in PredictIO. If a patient has multiple samples,
 #' one is kept, prioritizing the pre-treatment sample
-#' (`sample_timing = "Pre"`) when available.
+#' (`sample_timing` = "Pre", any capitalisation) when available.
+#' Samples with `coverage_flag` = "FAIL" are left out of the xTMB tests,
+#' since their score is not a reliable estimate; they still count for
+#' DNA TMB and the signatures.
 #'
 #' @param scores Output of [xtmb_predict()], with sample sheet columns
 #'   provided through `colData` or `clin`.
@@ -50,6 +52,8 @@
 #' @param min_surv Minimum samples with known OS / PFS event status
 #'   (PredictIO: 15).
 #' @param min_resp Minimum samples for response analysis (PredictIO: 10).
+#' @param keep_fail Keep coverage-FAIL samples in the xTMB tests
+#'   (default `FALSE`).
 #' @param quiet Suppress progress messages.
 #' @return A list containing:
 #'   - `os`, `pfs`, `response`: Results in PredictIO format, with one
@@ -69,7 +73,7 @@
 #' @export
 xtmb_io_association <- function(scores, clin = NULL, study = "study", sig_scores = NULL,
                     os_censor = 36, pfs_censor = 24, min_surv = 15,
-                    min_resp = 10, quiet = FALSE) {
+                    min_resp = 10, keep_fail = FALSE, quiet = FALSE) {
   old <- options(xtmb.quiet = isTRUE(quiet) || ui_quiet())
   on.exit(options(old))
 
@@ -115,8 +119,18 @@ xtmb_io_association <- function(scores, clin = NULL, study = "study", sig_scores
   # One sample per patient
   d <- one_sample_per_patient(d)
 
+  # Coverage-FAIL scores are not reliable: leave them out of the xTMB tests
+  x_score <- d$xtmb_score
+  if (!keep_fail && "coverage_flag" %in% names(d)) {
+    fail <- d$coverage_flag %in% "FAIL"
+    if (any(fail)) {
+      x_score[fail] <- NA
+      ui_info("{sum(fail)} sample{?s} with coverage FAIL left out of the xTMB tests (use {.arg keep_fail} to keep them).")
+    }
+  }
+
   # Features to test
-  features <- list(xTMB = stats::setNames(d$xtmb_score, d$sampleid))
+  features <- list(xTMB = stats::setNames(x_score, d$sampleid))
 
   if (!is.null(sig_scores)) {
     sig_scores <- as.matrix(sig_scores)
@@ -146,9 +160,14 @@ xtmb_io_association <- function(scores, clin = NULL, study = "study", sig_scores
     tr <- groups$treatment[i]
     g <- d[d$cancer_type %in% ct & d$treatment %in% tr, , drop = FALSE]
     # Study name as in PredictIO: <cohort>__<cancer type>__<treatment>
-    label <- paste(study, ct, tr, sep = "__")
+    name_or_unknown <- function(v) if (is.na(v) || !nzchar(v)) "unknown" else v
+    label <- paste(study, name_or_unknown(ct), name_or_unknown(tr), sep = "__")
 
     feats <- lapply(features, function(f) unname(f[g$sampleid]))
+
+    # xTMB ranked 0-1 within the study, the same scale as DNA TMB
+    x_raw <- feats$xTMB
+    feats$xTMB <- rank01(x_raw)
 
     # DNA TMB, ranked 0-1 within the study. A study holds one cancer type,
     # so this is the rank within cancer type that xTMB was trained to predict.
@@ -157,16 +176,14 @@ xtmb_io_association <- function(scores, clin = NULL, study = "study", sig_scores
       ok <- is.finite(tmb)
 
       if (sum(ok) >= 5) {
-        r <- rep(NA_real_, length(tmb))
-        r[ok] <- (rank(tmb[ok]) - 1) / (sum(ok) - 1)
-        extra <- list(DNA_TMB = r)
+        extra <- list(DNA_TMB = rank01(tmb))
 
         # If only some samples have DNA TMB, also test xTMB on those same
         # samples, for a fair xTMB vs DNA TMB comparison
         if (any(!ok & is.finite(feats$xTMB))) {
-          x_dna <- feats$xTMB
+          x_dna <- x_raw
           x_dna[!ok] <- NA
-          extra <- c(list(xTMB_DNA_samples = x_dna), extra)
+          extra <- c(list(xTMB_DNA_samples = rank01(x_dna)), extra)
         }
 
         feats <- c(feats[1], extra, feats[-1])
@@ -335,7 +352,7 @@ io_logreg <- function(d, x, min_n, study, feature, cancer_type, treatment,
     Study = study,
     Coef = round(cf["x", "Estimate"], 3),
     SE = round(cf["x", "Std. Error"], 3),
-    N = sum(!is.na(y)),
+    N = sum(!is.na(y) & is.finite(x)),
     Pval = cf["x", "Pr(>|z|)"],
     Cancer_type = cancer_type,
     Treatment = treatment
@@ -393,14 +410,15 @@ io_response <- function(d) {
 # Keep one sample per patient: the pre-treatment one if there is one
 #' @noRd
 one_sample_per_patient <- function(d) {
-  if (!"patientid" %in% names(d)) return(d)
+  pid_col <- patient_column(d)
+  if (is.null(pid_col)) return(d)
 
-  pid <- as.character(d$patientid)
+  pid <- as.character(d[[pid_col]])
   dup <- !is.na(pid) & (duplicated(pid) | duplicated(pid, fromLast = TRUE))
 
   if (!any(dup)) return(d)
 
-  pre <- if ("sample_timing" %in% names(d)) d$sample_timing %in% "Pre" else FALSE
+  pre <- if ("sample_timing" %in% names(d)) tolower(d$sample_timing) %in% "pre" else FALSE
   ord <- order(pid, !pre)
   keep <- ord[!duplicated(pid[ord]) | is.na(pid[ord])]
   keep <- sort(keep)
@@ -408,6 +426,39 @@ one_sample_per_patient <- function(d) {
   ui_info("{length(unique(pid[dup]))} patient{?s} with several samples: kept one each (pre-treatment if available); {nrow(d) - length(keep)} sample{?s} dropped.")
 
   d[keep, , drop = FALSE]
+}
+
+
+# The column that identifies patients. Some cohorts store the sample ID in
+# patientid; if another patient column groups samples, use that one instead.
+#' @noRd
+patient_column <- function(d) {
+  others <- intersect(c("Patient.no.", "patient", "Patient", "patient_id", "subject_id"), names(d))
+  groups <- function(col) {
+    v <- as.character(d[[col]])
+    any(duplicated(v[!is.na(v)]))
+  }
+
+  if ("patientid" %in% names(d) && groups("patientid")) return("patientid")
+
+  for (col in others) {
+    if (groups(col)) {
+      ui_info("Patients identified by column {.field {col}} ({.field patientid} holds one ID per sample).")
+      return(col)
+    }
+  }
+
+  if ("patientid" %in% names(d)) "patientid" else NULL
+}
+
+
+# Rank values from 0 (lowest) to 1 (highest); NA stays NA
+#' @noRd
+rank01 <- function(x) {
+  ok <- is.finite(x)
+  r <- rep(NA_real_, length(x))
+  if (sum(ok) >= 2) r[ok] <- (rank(x[ok]) - 1) / (sum(ok) - 1)
+  r
 }
 
 

@@ -28,7 +28,7 @@ test_that("OS / PFS match a Cox model with PredictIO censoring", {
     status <- d[[paste0("event_occurred_", o)]]
     status[time > cut] <- 0
     time[time > cut] <- cut
-    fit <- survival::coxph(survival::Surv(time, status) ~ d$xtmb_score)
+    fit <- survival::coxph(survival::Surv(time, status) ~ rank01(d$xtmb_score))
 
     r <- io[[o]][io[[o]]$Gene == "xTMB", ]
     expect_equal(r$Coef, round(unname(coef(fit)), 3))
@@ -41,7 +41,7 @@ test_that("response: NR = 1 in a logistic model; DNA TMB is ranked 0-1", {
   io <- xtmb_io_association(d, study = "toy")
 
   y <- as.numeric(d$response == "NR")
-  fit <- glm(y ~ d$xtmb_score, family = binomial)
+  fit <- glm(y ~ rank01(d$xtmb_score), family = binomial)
   r <- io$response[io$response$Gene == "xTMB", ]
   expect_equal(r$Coef, round(unname(coef(fit)[2]), 3))
   expect_equal(r$Outcome, "R vs NR")
@@ -80,7 +80,7 @@ test_that("one sample per patient, pre-treatment preferred", {
 
 test_that("signature scores are tested next to xTMB", {
   d <- make_io()
-  sig <- rbind(SigA = rnorm(40), SigB = d$xtmb_score)
+  sig <- rbind(SigA = rnorm(40), SigB = rank01(d$xtmb_score))
   colnames(sig) <- d$sampleid
   io <- xtmb_io_association(d, study = "toy", sig_scores = sig)
   expect_setequal(io$os$Gene, c("xTMB", "DNA_TMB", "SigA", "SigB"))
@@ -97,7 +97,7 @@ test_that("results match PredictioR", {
   suppressPackageStartupMessages(library(survival))
   d <- make_io()
   io <- xtmb_io_association(d, study = "toy")
-  x <- stats::setNames(d$xtmb_score, d$sampleid)
+  x <- stats::setNames(rank01(d$xtmb_score), d$sampleid)
 
   os <- PredictioR::geneSigSurvCont(
     dat.icb = data.frame(matrix(0, 1, 40)), clin = d, geneSig = x, time.censor = 36,
@@ -163,4 +163,35 @@ test_that("random-effects pooling: one study returns that study", {
   expect_equal(m$se, 0.2)
   m2 <- meta_dl(c(0.2, 0.4), c(0.1, 0.1))
   expect_equal(m2$coef, 0.3)
+})
+
+test_that("xTMB is ranked 0-1 within the study", {
+  io <- xtmb_io_association(make_io(), study = "toy")
+  expect_equal(range(io$features$xTMB), c(0, 1))
+})
+
+test_that("coverage-FAIL samples are left out of the xTMB tests unless kept", {
+  d <- make_io()
+  d$coverage_flag <- "OK"
+  d$coverage_flag[1:5] <- "FAIL"
+  io <- xtmb_io_association(d, study = "toy")
+  expect_equal(io$os$N[io$os$Gene == "xTMB"], 35)
+  expect_equal(io$os$N[io$os$Gene == "DNA_TMB"], 40)
+  kept <- xtmb_io_association(d, study = "toy", keep_fail = TRUE)
+  expect_equal(kept$os$N[kept$os$Gene == "xTMB"], 40)
+})
+
+test_that("patients are found when patientid holds one ID per sample", {
+  d <- data.frame(sampleid = c("a", "b", "c", "d"), patientid = c("a", "b", "c", "d"),
+                  Patient.no. = c("p1", "p1", "p2", "p3"),
+                  sample_timing = c("POST", "PRE", "PRE", "PRE"))
+  expect_equal(one_sample_per_patient(d)$sampleid, c("b", "c", "d"))
+})
+
+test_that("response N counts only patients with the feature", {
+  d <- make_io()
+  d$dna_tmb[1:10] <- NA
+  io <- xtmb_io_association(d, study = "toy")
+  r <- io$response
+  expect_equal(r$N[r$Gene == "DNA_TMB"], sum(!is.na(d$response[11:40])))
 })
