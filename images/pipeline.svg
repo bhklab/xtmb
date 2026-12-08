@@ -33,7 +33,7 @@
     <text x="865" y="112" font-size="15" font-weight="600" fill="#1f1f1f">Pooled</text>
     <text x="865" y="136">all studies</text>
     <text x="865" y="155">ranking, head-to-head</text>
-    <text x="865" y="174">correlation</text>
+    <text x="865" y="174">correlation, combination</text>
   </g>
 
   <g stroke="#9a9a9a" stroke-width="1.5" fill="none" marker-end="url(#arrow)">
