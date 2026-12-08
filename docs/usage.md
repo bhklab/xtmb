@@ -75,15 +75,10 @@ xTMB comes with example data: 20 TCGA tumours (10 melanoma, 10 bladder) with the
 pixi run predict --input inst/extdata/xtmb_example_expr.csv.gz --clin inst/extdata/xtmb_example_clin.csv
 ```
 
-**SummarizedExperiment** (sample sheet is read from `colData`):
+**SummarizedExperiment or MultiAssayExperiment** (sample sheet is read from `colData`):
 
 ```bash
 pixi run predict --input inst/extdata/xtmb_example_se.rds
-```
-
-**MultiAssayExperiment**:
-
-```bash
 pixi run predict --input inst/extdata/xtmb_example_mae.rds
 ```
 
@@ -99,9 +94,8 @@ Results go to `data/results/xtmb_score/xtmb_example/<date-time>/`. [Section 6](#
 
 | Format | Details |
 |---|---|
-| Table | `.csv`, `.tsv` or `.txt`, optionally gzipped (`.gz`). First column = gene IDs, then one column per sample |
-| SummarizedExperiment | saved as `.rds` / `.rda`. The assay is picked by name, see [Assay and experiment names](#assay-and-experiment-names) |
-| MultiAssayExperiment | saved as `.rds` / `.rda`. The RNA experiment and its assay are picked by name, see [Assay and experiment names](#assay-and-experiment-names) |
+| CSV table | `.csv`, `.tsv` or `.txt`, optionally gzipped (`.gz`). First column = gene IDs, then one column per sample |
+| [SummarizedExperiment](https://bioconductor.org/packages/SummarizedExperiment/) or [MultiAssayExperiment](https://bioconductor.org/packages/MultiAssayExperiment/) | saved as `.rds` / `.rda`. The assay (and, for MAE, the RNA experiment) is picked by name, see [Assay and experiment names](#assay-and-experiment-names) |
 
 #### Assay and experiment names
 
@@ -191,24 +185,18 @@ pixi run predict --input myStudy_expr.csv --clin myStudy_clin.csv
 pixi run predict --input myStudy_counts.tsv.gz --values counts
 ```
 
-### B. SummarizedExperiment (`.rds` or `.rda`)
+### B. SummarizedExperiment or MultiAssayExperiment (`.rds` or `.rda`)
+
+Clinical data are read from `colData`, so no `--clin` is needed.
 
 ```bash
-# assay "expr"; clinical data are read from colData(se)
+# SummarizedExperiment: assay "expr"
 pixi run predict --input myStudy_SE.rds
+pixi run predict --input myStudy_SE.rds --assay gene_expression    # assay with another name
 
-# assay with another name
-pixi run predict --input myStudy_SE.rds --assay gene_expression
-```
-
-### C. MultiAssayExperiment
-
-```bash
-# experiment "expr", assay "expr"; clinical data are read from colData(mae)
+# MultiAssayExperiment: experiment "expr", assay "expr"
 pixi run predict --input myStudy_MAE.rds
-
-# experiment / assay with other names
-pixi run predict --input myStudy_MAE.rds --experiment rnaseq --assay gene_expression
+pixi run predict --input myStudy_MAE.rds --experiment rnaseq --assay gene_expression    # other names
 ```
 
 ### Several studies
@@ -409,7 +397,13 @@ Only the outcomes you have are tested.
 
 ### Signatures (step 3)
 
-Signatures are in [PredictioR](https://github.com/bhklab/PredictioR) format; the curated set (50+ IO signatures) is linked from its README.
+Signatures are in [PredictioR](https://github.com/bhklab/PredictioR) format. The curated PredictIO set (55 IO signatures) is downloaded from [bhklab/SignatureSets](https://github.com/bhklab/SignatureSets), pinned to the version used for the validation:
+
+```bash
+pixi run get-signatures      # once: saves data/rawdata/signatures/ and data/rawdata/signature_information.csv
+```
+
+`pixi run xtmb_analysis` runs this automatically. Run it yourself before using `--sig_dir` with `pixi run predict` or `xtmb_signature_scores()`. Files already in place are kept.
 
 | Option | What |
 |---|---|
@@ -424,19 +418,12 @@ Signatures are scored on log2 TPM (TPM input is log2(TPM + 1)-transformed first;
 
 ### Everything in one command
 
-Put the cohorts and signatures in `data/rawdata/` once (links are fine; this folder is not in git):
-
-```bash
-ln -s "/path/to/ICB cohorts"                data/rawdata/icb                         # one .rds per cohort
-ln -s /path/to/SignatureSets/data           data/rawdata/signatures                  # one .rda per signature
-ln -s /path/to/signature_information.csv    data/rawdata/signature_information.csv
-```
-
-Then:
+Put the cohorts in `data/rawdata/icb/` (this folder is not in git), or give their folder with `--input`. The signatures are downloaded on the first run.
 
 ```bash
 pixi run xtmb_analysis                                               # every cohort in data/rawdata/icb/
 pixi run xtmb_analysis --cohorts ICB_Riaz,ICB_Gide,ICB_Damrauer      # only these (example, about 30 s)
+pixi run xtmb_analysis --input /path/to/your/cohorts                 # cohorts stored elsewhere
 ```
 
 For each cohort the terminal shows the steps below, then the pooled ranking and one summary table:
@@ -450,7 +437,7 @@ For each cohort the terminal shows the steps below, then the pooled ranking and 
 ✔ All 3 cohorts done in 34 s.
 ```
 
-Without `data/rawdata/signatures`, step 3 is skipped. The same works on any folder: `pixi run predict --input <folder> --sig_dir ... --sig_info ...`.
+If the signatures cannot be downloaded (no internet), step 3 is skipped and the rest still runs. The same works on any folder: `pixi run predict --input <folder> --sig_dir data/rawdata/signatures/ --sig_info data/rawdata/signature_information.csv`.
 
 ### One cohort
 
@@ -461,11 +448,11 @@ pixi run predict --input ICB_myStudy.rda
 # CSV input: outcomes in the sample sheet
 pixi run predict --input myStudy_expr.csv --clin myStudy_clin.csv
 
-# steps 1-3: also IO signatures
-pixi run predict --input ICB_myStudy.rda --sig_dir signatures/ --sig_info signature_information.csv
+# steps 1-3: also IO signatures (run `pixi run get-signatures` once first)
+pixi run predict --input ICB_myStudy.rda --sig_dir data/rawdata/signatures/ --sig_info data/rawdata/signature_information.csv
 
 # only some signatures
-pixi run predict --input ICB_myStudy.rda --sig_dir signatures/ --sig_info signature_information.csv \
+pixi run predict --input ICB_myStudy.rda --sig_dir data/rawdata/signatures/ --sig_info data/rawdata/signature_information.csv \
   --sigs CYT_Rooney,Teff_McDermott,IFN_Ayers
 ```
 
@@ -473,7 +460,7 @@ From R:
 
 ```r
 res <- xtmb_predict("ICB_myStudy.rda")
-sig <- xtmb_signature_scores(xtmb_read_input("ICB_myStudy.rda"), "signatures/", "signature_information.csv")  # optional
+sig <- xtmb_signature_scores(xtmb_read_input("ICB_myStudy.rda"), "data/rawdata/signatures/", "data/rawdata/signature_information.csv")  # optional
 io  <- xtmb_io_association(res, study = "ICB_myStudy", sig_scores = sig)
 io$os; io$pfs; io$response
 ```
