@@ -33,13 +33,14 @@ Examples:
   pixi run predict --input myStudy_MAE.rds --experiment expr
 
   # with response / OS / PFS in the sample sheet: also IO association,
-  # next to PredictioR signatures (github.com/bhklab/PredictioR)
-  pixi run predict --input ICB_myStudy.rda --sig_dir signatures/ \
-    --sig_info signature_information.csv
+  # next to the PredictIO signatures, scored with PredictioR
+  # (github.com/bhklab/PredictioR; download once: pixi run get-signatures)
+  pixi run predict --input ICB_myStudy.rda --sig_dir data/rawdata/signatures \
+    --sig_info data/rawdata/signature_information.csv
 
   # a folder: every cohort in it, then all studies pooled
-  pixi run predict --input icb_cohorts/ --sig_dir signatures/ \
-    --sig_info signature_information.csv
+  pixi run predict --input icb_cohorts/ --sig_dir data/rawdata/signatures \
+    --sig_info data/rawdata/signature_information.csv
 
 Results go to <out>/xtmb_score/<study_id>/<date-time>/ and, for IO, to
 <out>/io_analysis/<study_id>__<cancer>__<treatment>/<date-time>/ (default out: data/results).
