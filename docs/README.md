@@ -89,8 +89,8 @@ A cohort's name is its file name without the extension; for a CSV pair, it is th
 
 ```
 data/procdata/icb/
-├── ICB_Riaz.rds              cohort "ICB_Riaz"
-├── ICB_myStudy_expr.csv      cohort "ICB_myStudy"
+├── ICB_Riaz.rds              # cohort "ICB_Riaz"
+├── ICB_myStudy_expr.csv      # cohort "ICB_myStudy"
 └── ICB_myStudy_clin.csv
 ```
 
@@ -115,25 +115,12 @@ Results are saved in `data/results/`, with a new `<date-time>/` folder for each 
 
 ```
 data/results/
-├── xtmb_score/<cohort>/<date-time>/                   one folder per cohort
-│   ├── <cohort>_xTMB_score.csv                        xTMB score per sample
-│   ├── <cohort>_vs_DNA_TMB.csv/.pdf                   agreement with DNA TMB (table, plot)
-│   ├── <cohort>_missing_genes.csv                     model genes not in the data
-│   └── run_info.json                                  settings and versions used
+├── xtmb_score/<cohort>/<date-time>/                  # one folder per cohort
+│   ├── <cohort>_xTMB_score.csv                       # xTMB score per sample (start here)
+│   └── <cohort>_vs_DNA_TMB.csv/.pdf                  # agreement with DNA TMB
 └── io_analysis/
-    ├── <cohort>__<cancer>__<treatment>/<date-time>/   one folder per study
-    │   ├── Response_association.csv                   response vs xTMB, DNA TMB, signatures
-    │   ├── OS_association.csv                         overall survival, the same
-    │   ├── PFS_association.csv                        progression-free survival, the same
-    │   ├── IO_features.csv                            all scores and outcomes per patient
-    │   └── signature_scores.csv                       signature scores per sample
-    └── pooled/<date-time>/                            all studies together
-        ├── ranking.csv                                xTMB's rank among all features
-        ├── head_to_head.csv                           xTMB vs each signature
-        ├── combination.csv                            AUC gain from adding xTMB to a signature
-        ├── correlation.csv                            xTMB vs each signature, correlation
-        ├── all_associations.csv                       every study's results in one table
-        └── studies_used.txt                           the studies that were pooled
+    ├── <cohort>__<cancer>__<treatment>/<date-time>/  # one folder per study: response, OS, PFS
+    └── pooled/<date-time>/                           # all studies together: ranking, head-to-head, combination
 ```
 
 For example, the cohort file `ICB_Damrauer.rds` gives `xtmb_score/ICB_Damrauer/` and the study folder `io_analysis/ICB_Damrauer__Bladder__PD-1-PD-L1/`. A cohort with several cancer types or treatments gives one study folder for each.
