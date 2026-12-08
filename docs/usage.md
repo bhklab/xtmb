@@ -474,11 +474,20 @@ Two public ICB cohorts from [ORCESTRA clinical ICB](https://www.orcestra.ca/clin
 | ICB_Damrauer | MultiAssayExperiment (`.rds`) | Bladder | 90 | DNA TMB, response, OS, PFS |
 | ICB_Cloughesy | CSV pair (`_expr.csv.gz` + `_clin.csv`) | Brain | 28 | response, OS, PFS |
 
+Run one cohort:
+
+```bash
+pixi run xtmb_analysis --input inst/extdata/icb_example --cohorts ICB_Damrauer
+pixi run xtmb_analysis --input inst/extdata/icb_example --cohorts ICB_Cloughesy
+```
+
+Or run both and pool them:
+
 ```bash
 pixi run xtmb_analysis --input inst/extdata/icb_example
 ```
 
-This runs every step, including signatures, the combination analysis and pooling, in a few minutes. The files hold the original values, so the results are identical to those from the full ORCESTRA files. They are built by `workflow/scripts/make_example_icb.R`.
+The folder run does every step, including signatures, the combination analysis and pooling, in a few minutes. The files hold the original values, so the results are identical to those from the full ORCESTRA files. They are built by `workflow/scripts/make_example_icb.R`.
 
 ---
 
