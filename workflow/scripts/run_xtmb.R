@@ -248,7 +248,8 @@ run_all <- function(o) {
   pooled <- NULL
   if (any(tab$Studies > 0, na.rm = TRUE)) {
     ui_section("All studies pooled")
-    pooled <- tryCatch(run_compare(list(results = o$out, reference = "xTMB"),
+    pooled <- tryCatch(run_compare(list(results = o$out, reference = "xTMB",
+                                        sig_info = if (!is.null(o$sig_dir)) o$sig_info),
                                    show_banner = FALSE, show_done = FALSE),
                        error = function(e) { ui_warn("Pooling failed: {conditionMessage(e)}"); NULL })
   }
@@ -265,7 +266,7 @@ run_all <- function(o) {
   ui_info("Scores per cohort:   {.file {file.path(o$out, 'xtmb_score')}/<cohort>/}")
   ui_info("Outcomes per study:  {.file {file.path(o$out, 'io_analysis')}/<cohort>__<cancer>__<treatment>/}")
   if (!is.null(pooled)) {
-    ui_info("All studies pooled:  {.file {file.path(o$out, 'io_analysis', 'pooled')}/} (ranking.csv, head_to_head.csv, correlation.csv)")
+    ui_info("All studies pooled:  {.file {file.path(o$out, 'io_analysis', 'pooled')}/} (ranking.csv, head_to_head.csv, correlation.csv, combination.csv)")
   }
   if (n_ok < nrow(tab)) quit(status = 1)
 }
@@ -323,7 +324,8 @@ report_rank <- function(io) {
   }
 }
 
-# Combine the IO results of several studies: ranking, head-to-head, correlation.
+# Combine the IO results of several studies: ranking, head-to-head, correlation,
+# and signature + xTMB combination.
 # By default it reads data/results/io_analysis/ and uses the latest run of each study.
 run_compare <- function(o, show_banner = TRUE, show_done = TRUE) {
   t0 <- Sys.time()
@@ -346,7 +348,9 @@ run_compare <- function(o, show_banner = TRUE, show_done = TRUE) {
     ui_step("", "Comparing features across studies")
   }
   ui_info("{length(files)} stud{?y/ies}: {.file {basename(dirname(dirname(files)))}}")
-  cmp <- xtmb_compare_studies(files, reference = o$reference)
+  sig_info <- o$sig_info
+  if (!is.null(sig_info) && !file.exists(sig_info)) sig_info <- NULL
+  cmp <- xtmb_compare_studies(files, reference = o$reference, sig_info = sig_info)
   ui_ok("{length(unique(cmp$per_study$Study))} stud{?y/ies}, {length(unique(cmp$per_study$Feature))} features")
   for (oc in unique(cmp$ranking$Outcome)) {
     r <- cmp$ranking[cmp$ranking$Outcome == oc, ]
@@ -373,6 +377,21 @@ run_compare <- function(o, show_banner = TRUE, show_done = TRUE) {
   wr(cmp$head_to_head, "head_to_head.csv")
   wr(cmp$correlation, "correlation.csv")
   wr(cmp$per_study, "per_study_standardized.csv")
+
+  # Signature alone vs signature + xTMB (response), as in tmb-predictor
+  if (!is.null(cmp$combination)) {
+    cb <- cmp$combination
+    ui_ok(paste0(
+      "Combination: adding {o$reference} raised the AUC for {sum(cb$AUC_gain > 0, na.rm = TRUE)} of ",
+      "{nrow(cb)} signature-study pairs ({sum(cb$AUC_gain > 0 & cb$DeLong_Pval < 0.05, na.rm = TRUE)} ",
+      "significant, paired DeLong p < 0.05); median AUC gain {round(stats::median(cb$AUC_gain, na.rm = TRUE), 3)}"
+    ))
+    wr(cb, "combination.csv")
+    wr(cmp$combination_by_study, "combination_by_study.csv")
+    wr(cmp$combination_by_signature, "combination_by_signature.csv")
+  } else if (is.null(sig_info)) {
+    ui_info("No signature information: combination tables skipped (give --sig_info).")
+  }
   writeLines(files, file.path(out_dir, "studies_used.txt"))
   written <- c(written, "studies_used.txt")
 
@@ -437,6 +456,9 @@ main <- function() {
                   help = "Instead of --results: IO_features.csv files to use (glob, or comma-separated)"),
       make_option("--reference", type = "character", default = "xTMB",
                   help = "Feature compared with all others [default: %default]"),
+      make_option("--sig_info", type = "character",
+                  default = "data/rawdata/signature_information.csv",
+                  help = "Signature directions, for the xTMB + signature combination [default: %default]"),
       make_option("--out", type = "character",
                   help = "Output folder [<results>/io_analysis/pooled]")))
     run_compare(parse_args(p, args = rest))

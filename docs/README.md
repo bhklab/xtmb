@@ -70,11 +70,31 @@ Use `NA` for unknown values. A template is in `inst/extdata/clin_template.csv`. 
 
 ### Step 4. Run
 
-```bash
-pixi run xtmb_analysis
+A cohort's name is its file name without the extension; for a CSV pair, it is the shared prefix.
+
+```
+data/rawdata/icb/
+├── ICB_Riaz.rds              cohort "ICB_Riaz"
+├── ICB_myStudy_expr.csv      cohort "ICB_myStudy"
+└── ICB_myStudy_clin.csv
 ```
 
-To run only some cohorts, add `--cohorts ICB_Riaz,ICB_Gide`. If your cohorts are in another folder, add `--input /path/to/cohorts`.
+**First, test one cohort.** This takes a minute or two and shows any problem with the files or columns before the full run:
+
+```bash
+pixi run xtmb_analysis --cohorts ICB_Riaz          # a cohort saved as one .rds file
+pixi run xtmb_analysis --cohorts ICB_myStudy       # a cohort saved as two CSV files
+```
+
+Check that the summary table at the end shows `done` for the cohort.
+
+**Then run every cohort**, which also pools all studies:
+
+```bash
+pixi run xtmb_analysis                             # every cohort in data/rawdata/icb/
+pixi run xtmb_analysis --cohorts ICB_Riaz,ICB_myStudy   # or only the cohorts you list
+pixi run xtmb_analysis --input /path/to/cohorts    # cohorts stored in another folder
+```
 
 Results are saved in `data/results/`, with a new folder for each run. See [Outputs](https://bhklab.github.io/xtmb/#11-outputs) for what each file contains.
 

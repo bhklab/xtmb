@@ -195,3 +195,52 @@ test_that("response N counts only patients with the feature", {
   r <- io$response
   expect_equal(r$N[r$Gene == "DNA_TMB"], sum(!is.na(d$response[11:40])))
 })
+
+test_that("combination: signature + xTMB as the sum of z-scores, signatures oriented", {
+  a <- xtmb_io_association(make_io(seed = 1), study = "A")$features
+  b <- xtmb_io_association(make_io(seed = 2), study = "B")$features
+  set.seed(3)
+  for (nm in c("a", "b")) {
+    x <- get(nm)
+    x$SigUp <- rnorm(nrow(x)) + (x$response %in% "R")
+    x$SigDown <- rnorm(nrow(x)) - (x$response %in% "R")
+    assign(nm, x)
+  }
+  info <- data.frame(signature = c("SigUp", "SigDown"),
+                     association = c("sensitive", "resistance"))
+
+  # no sig_info: no combination tables
+  expect_null(xtmb_compare_studies(list(a, b))$combination)
+
+  cmp <- xtmb_compare_studies(list(a, b), sig_info = info)
+  cb <- cmp$combination
+  expect_setequal(cb$Signature, c("SigUp", "SigDown"))
+  expect_true(all(c("AUC_xTMB", "AUC_signature", "AUC_combined", "AUC_gain",
+                    "DeLong_Pval") %in% names(cb)))
+
+  # by hand, study A, resistance signature: negated, then summed with xTMB
+  ok <- a$response %in% c("R", "NR") & is.finite(a$xTMB) & is.finite(a$SigDown)
+  z_sig <- -as.numeric(scale(a$SigDown[ok]))
+  z_x <- as.numeric(scale(a$xTMB[ok]))
+  row <- cb[cb$Study == unique(a$Study) & cb$Signature == "SigDown", ]
+  expect_equal(row$AUC_signature, round(xtmb:::io_auc(a$response[ok], z_sig), 3))
+  expect_equal(row$AUC_combined, round(xtmb:::io_auc(a$response[ok], z_sig + z_x), 3))
+  expect_gt(row$AUC_signature, 0.5)  # oriented: higher = response
+
+  expect_setequal(cmp$combination_by_signature$Signature, c("SigUp", "SigDown"))
+  expect_true(all(cmp$combination_by_study$n_signatures == 2))
+  expect_true("Rank_xTMB" %in% names(cmp$combination_by_study))
+})
+
+test_that("paired DeLong test matches pROC", {
+  skip_if_not_installed("pROC")
+  set.seed(7)
+  y <- sample(c("R", "NR"), 60, TRUE)
+  s2 <- rnorm(60) + (y == "R")
+  s1 <- round(s2 + rnorm(60, sd = 0.7), 1)
+  f <- factor(y, c("NR", "R"))
+  ref <- pROC::roc.test(pROC::roc(f, s1, direction = "<", quiet = TRUE),
+                        pROC::roc(f, s2, direction = "<", quiet = TRUE),
+                        method = "delong", paired = TRUE)$p.value
+  expect_equal(xtmb:::io_delong(y, s1, s2), ref, tolerance = 1e-10)
+})

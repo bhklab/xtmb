@@ -10,7 +10,8 @@ xtmb_compare_studies(
   os_censor = 36,
   pfs_censor = 24,
   min_surv = 15,
-  min_resp = 10
+  min_resp = 10,
+  sig_info = NULL
 )
 }
 \arguments{
@@ -20,10 +21,16 @@ or paths to `IO_features.csv` files written by `pixi run predict`.}
 \item{reference}{Feature compared with all others (default `"xTMB"`).}
 
 \item{os_censor, pfs_censor, min_surv, min_resp}{As in [xtmb_io_association()].}
+
+\item{sig_info}{Optional: path to `signature_information.csv`, or a data
+frame with columns `signature` and `association` (`sensitive` or
+`resistance`). Needed for the combination tables.}
 }
 \value{
 A list of data frames: `ranking`, `head_to_head`, `correlation`,
-  and `per_study` (the standardized per-study results behind `ranking`).
+  `per_study` (the standardized per-study results behind `ranking`) and,
+  with `sig_info`, `combination` (per study and signature),
+  `combination_by_study` and `combination_by_signature`.
 }
 \description{
 Takes the per-sample features of one or more [xtmb_io_association()] runs and builds
@@ -36,6 +43,8 @@ three tables:
   and pooled. If xTMB stays significant, it adds information the other
   feature does not have.
 - `correlation`: Spearman correlation of xTMB with each feature, per study.
+- `combination` (needs `sig_info`): does adding xTMB to a signature improve
+  response prediction? See Combination below.
 
 Every feature is z-scored within each study first, so `Coef` is the log
 hazard ratio (OS, PFS) or log odds ratio of non-response (R vs NR) per
@@ -47,3 +56,16 @@ a higher value than a non-responder (0.5 = no information).
 Studies are pooled with a DerSimonian-Laird random-effects model. With
 one study, the pooled value is that study's value.
 }
+\section{Combination}{
+
+For each study and signature, three scores are compared for response
+(R vs NR) on the same patients: the signature alone, xTMB alone, and their
+combination, defined as the sum of the two within-study z-scores (equal
+weights). Signatures are oriented by their published direction
+(`association` in `sig_info`): resistance signatures are negated, so that
+for every score a higher value means response. Nothing is fitted, so the
+AUCs carry no in-sample optimism. A paired DeLong test compares the
+combination with the signature alone. This is the analysis of the xTMB
+development project (tmb-predictor).
+}
+
