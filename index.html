@@ -258,7 +258,7 @@ EGFR,5.2,0.9,44.0
 <tr>
 <td><code>cancer_type</code></td>
 <td>OncoTree level 1, e.g. <code>Melanoma</code></td>
-<td>DNA TMB comparison, grouping into studies</td>
+<td>DNA TMB comparison; IO analysis: defines the study (<code>&lt;cohort&gt;__&lt;cancer&gt;__&lt;treatment&gt;</code>)</td>
 <td><a href="https://github.com/bhklab/mar40-data-harmonization/blob/main/docs/data_dictionary.md#2-core-clinical-and-sample-variables">core variables</a></td>
 </tr>
 <tr>
@@ -282,7 +282,7 @@ EGFR,5.2,0.9,44.0
 <tr>
 <td><code>treatment</code></td>
 <td><code>PD-1/PD-L1</code>, <code>CTLA4</code>, <code>IO+combo</code>, <code>IO+chemo</code>, <code>IO+targeted</code></td>
-<td>grouping into studies</td>
+<td>IO analysis: defines the study (<code>&lt;cohort&gt;__&lt;cancer&gt;__&lt;treatment&gt;</code>)</td>
 <td><a href="https://github.com/bhklab/mar40-data-harmonization/blob/main/docs/data_dictionary.md#treatment-categories">treatment categories</a></td>
 </tr>
 <tr>
@@ -1191,5 +1191,5 @@ pixi run compare-io --features &quot;data/results/io_analysis/ICB_*/*/IO_feature
 
 <!--
 MkDocs version : 1.6.1
-Build Date UTC : 2026-12-08 21:35:53.143737+00:00
+Build Date UTC : 2026-12-08 21:38:19.976177+00:00
 -->
