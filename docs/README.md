@@ -61,7 +61,7 @@ Ready-to-use cohorts are available from [ORCESTRA](https://www.orcestra.ca/clini
 
 ### Step 3. Check the columns
 
-**Expression:** genes as rows (gene symbols such as `TP53` or Ensembl IDs, all genes), samples as columns. Values in log2(TPM + 1).
+**Expression:** genes as rows (gene symbols such as `TP53`, all genes), samples as columns, in log2(TPM + 1). Use this scale for every cohort so that scores are comparable across cohorts and with the published results.
 
 In a SummarizedExperiment or MultiAssayExperiment, name the RNA-seq assay (or experiment) `expr`. The clinical data goes in `colData`.
 

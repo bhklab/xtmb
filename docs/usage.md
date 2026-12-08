@@ -116,22 +116,14 @@ EGFR,5.2,0.9,44.0
 ...
 ```
 
-**Values.** TPM or log2(TPM + 1) is preferred; raw counts also work. The scale is detected automatically; set it with `--values` if you know it. Everything is converted to log2(TPM + 1), the scale the model was trained on.
-
-| Scale | `--values` | Typical source |
-|---|---|---|
-| TPM | `tpm` | most RNA-seq pipelines |
-| Raw counts | `counts` | converted to TPM with the training gene lengths |
-| log2(TPM + 1) | `log2tpm` | TCGA / recount3 |
-| log2(TPM + 0.001) | `log2tpm_pseudo0.001` | some public immunotherapy datasets |
-| ln(TPM + 1) | `ln_tpm` | Hartwig, PCAWG |
+**Values.** log2(TPM + 1), the scale the model was trained on.
 
 **Genes.** Use HGNC gene symbols (`TP53`): the model and the signatures are defined on symbols. Provide **all** genes, not a filtered list. Duplicate genes are merged; genes the model does not use are ignored.
 
 **Samples.** Tumour tissue from solid tumours only (blood cancers and normal tissue are not supported).
 
 !!! tip
-    Compute TPM over the *full* transcriptome before removing any genes. If TPM was computed on a filtered gene set, give raw counts instead and xTMB will compute TPM correctly.
+    Compute TPM over the *full* transcriptome before removing any genes.
 
 ### File 2: sample sheet (optional, needed to compare with DNA TMB)
 
@@ -166,11 +158,10 @@ For an SE or MAE, the sample sheet is its `colData`, so you don't need a separat
 One command does everything, in this order:
 
 1. reads and checks your files
-2. detects the value scale and converts to log2(TPM + 1)
-3. matches gene IDs to the model genes
-4. scores every sample with the 50 models and reports coverage
-5. if `dna_tmb` is given, compares xTMB with DNA TMB
-6. if response / OS / PFS are given, tests xTMB against them, optionally next to IO signatures: see [Part 2](#part-2-io-analysis)
+2. matches genes to the model genes
+3. scores every sample with the 50 models and reports coverage
+4. if `dna_tmb` is given, compares xTMB with DNA TMB
+5. if response / OS / PFS are given, tests xTMB against them, optionally next to IO signatures: see [Part 2](#part-2-io-analysis)
 
 ### A. CSV or TSV table
 
@@ -180,9 +171,6 @@ pixi run predict --input myStudy_expr.csv
 
 # scores + comparison with DNA TMB
 pixi run predict --input myStudy_expr.csv --clin myStudy_clin.csv
-
-# gzipped raw counts (detected automatically; --values forces it)
-pixi run predict --input myStudy_counts.tsv.gz --values counts
 ```
 
 ### B. SummarizedExperiment or MultiAssayExperiment (`.rds` or `.rda`)
@@ -218,7 +206,6 @@ The folder can hold `.rds` / `.rda` files (SE or MAE) and CSV/TSV tables; a tabl
 | `--clin` | none | sample sheet (CSV/TSV input; SE/MAE use `colData`) |
 | `--assay` | detected | which assay inside an SE/MAE |
 | `--experiment` | detected | which experiment inside an MAE |
-| `--values` | `auto` | value scale, see [Values](#file-1-expression-data-required) |
 | `--study_id` | file name | name used for the output folder and files |
 | `--cohorts` | all | with a folder as `--input`: which cohorts to run (comma-separated file names, no extension) |
 | `--out` | `data/results/` | where results are written (see [Your results](#6-your-results)) |
@@ -245,14 +232,11 @@ data/results/xtmb_score/myStudy/2026-11-30_14-05-12/
 
 If your sample sheet has response or survival, the IO results go to a second folder, `data/results/io_analysis/`: see [section 11](#11-outputs).
 
-No expression data is copied into the results folder, so it is safe to share. `run_info.json` records everything needed to repeat the run, including what was done to the input:
+No expression data is copied into the results folder, so it is safe to share. `run_info.json` records everything needed to repeat the run:
 
 | Field | Example |
 |---|---|
-| `input_scale` → `scored_on` | `log2(TPM + 0.001)` → `log2(TPM + 1)` |
-| `input_range`, `scored_range` | min, median and max of the values before and after conversion |
-| `gene_ids_input` → `gene_ids_scored_on` | `Ensembl IDs` → `gene symbols` |
-| `gene_id_examples` | `ENSG00000000003.15 -> TSPAN6` |
+| `input_range`, `scored_range` | min, median and max of the values |
 | `n_model_genes_found` | `4033` of `n_model_genes` `4051` |
 
 ### Reading `myStudy_xTMB_score.csv`
@@ -410,7 +394,7 @@ pixi run get-signatures      # once: saves data/procdata/signatures/ and data/pr
 | `--sig_dir` | folder with one `.rda` file per signature, holding a data frame `sig` (`signature_name`, `gene_name`, `weight`) |
 | `--sig_info` | CSV with columns `signature` and `method` (`GSVA`, `ssGSEA`, `Weighted Mean`, `Specific Algorithm`) |
 
-Signatures are scored on log2 TPM (TPM input is log2(TPM + 1)-transformed first; raw counts are not supported for signatures).
+Signatures are scored on log2(TPM + 1).
 
 ---
 
@@ -608,7 +592,6 @@ xTMB stops with a message when the input can't be scored (file missing or unknow
 | `Sample IDs don't match the sample sheet` | Make the expression column names and `sampleid` identical |
 | `The sample sheet has no sampleid column` | Rename your ID column to `sampleid`, as in the template |
 | `To compare with DNA TMB the sample sheet needs cancer_type` | Add the column, spelled exactly as in the template |
-| `Values appear log-transformed, but values is set to tpm` | Remove `--values`, or set it to the scale your data are in |
 | `Fewer than half of the model genes were found` | Check that gene IDs are HGNC symbols |
 | `coverage_flag = FAIL` | Your gene list is incomplete. Check `myStudy_missing_genes.csv` and re-export with all genes |
 | `SummarizedExperiment is not installed` (Windows) | Run `BiocManager::install(c("SummarizedExperiment", "MultiAssayExperiment"))` |
