@@ -40,11 +40,21 @@ pixi run check-install       # should print PASS
 
 ### Try it on the example data
 
-Two public ICB cohorts ship with xTMB, one in each input format: ICB_Damrauer (bladder, `.rds`) and ICB_Cloughesy (brain, two CSV files). They run the whole analysis in a few minutes, with the same results as the full ORCESTRA files:
+xTMB comes with two public ICB cohorts from [ORCESTRA](https://www.orcestra.ca/clinical_icb), one in each input format. Each runs the whole analysis in a few minutes, with the same results as the full ORCESTRA files.
+
+**ICB_Damrauer**: bladder, 90 patients (MultiAssayExperiment):
 
 ```bash
-pixi run xtmb_analysis --input inst/extdata/icb_example
+pixi run xtmb_analysis --input inst/extdata/icb_example --cohorts ICB_Damrauer
 ```
+
+**ICB_Cloughesy**: brain, 28 patients (two CSV files):
+
+```bash
+pixi run xtmb_analysis --input inst/extdata/icb_example --cohorts ICB_Cloughesy
+```
+
+To run both and pool them, give the folder: `pixi run xtmb_analysis --input inst/extdata/icb_example`.
 
 The files in `inst/extdata/icb_example/` also show what your own cohorts should look like.
 
@@ -106,7 +116,28 @@ pixi run xtmb_analysis --cohorts ICB_Riaz,ICB_myStudy   # or only the cohorts yo
 pixi run xtmb_analysis --input /path/to/cohorts    # cohorts stored in another folder
 ```
 
-Results are saved in `data/results/`, with a new folder for each run. See [Outputs](https://bhklab.github.io/xtmb/#11-outputs) for what each file contains.
+Results are saved in `data/results/`, with a new `<date-time>/` folder for each run. For example, for ICB_Damrauer:
+
+```
+data/results/
+├── xtmb_score/ICB_Damrauer/2026-12-08_12-58-13/
+│   ├── ICB_Damrauer_xTMB_score.csv        xTMB score per sample
+│   ├── ICB_Damrauer_vs_DNA_TMB.csv        xTMB vs DNA TMB: rho, AUC, AUPR
+│   ├── ICB_Damrauer_vs_DNA_TMB.pdf        plot of xTMB vs DNA TMB
+│   ├── ICB_Damrauer_missing_genes.csv     model genes not found in the data
+│   └── run_info.json                      input, options and versions
+└── io_analysis/
+    ├── ICB_Damrauer__Bladder__PD-1-PD-L1/2026-12-08_12-58-13/
+    │   ├── Response_association.csv       xTMB, DNA TMB and signatures vs response
+    │   ├── OS_association.csv             the same vs overall survival
+    │   ├── PFS_association.csv            the same vs progression-free survival
+    │   ├── IO_features.csv                one row per patient: outcomes and every score
+    │   ├── signature_scores.csv           signature scores per sample
+    │   └── run_info.json
+    └── pooled/<date-time>/                all studies together (ranking.csv, combination.csv, ...)
+```
+
+See [Outputs](https://bhklab.github.io/xtmb/#11-outputs) for every file and column.
 
 ## Scoring without outcome analysis
 
