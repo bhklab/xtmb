@@ -13,12 +13,13 @@
   <g font-size="13" fill="#3a3a3a" text-anchor="middle">
     <rect x="30" y="85" width="200" height="105" rx="10" fill="#fff" stroke="#cfcfcf" stroke-width="1.5"/>
     <text x="130" y="112" font-size="15" font-weight="600" fill="#1f1f1f">Input</text>
-    <text x="130" y="136">SE, MAE or CSV pair</text>
-    <text x="130" y="155">log2(TPM + 1)</text>
-    <text x="130" y="174">harmonized names</text>
+    <text x="130" y="131">SE, MAE or paired CSVs</text>
+    <text x="130" y="148">expression, log2(TPM + 1)</text>
+    <text x="130" y="165">clinical data</text>
+    <text x="130" y="182">harmonized names</text>
 
     <rect x="275" y="85" width="200" height="105" rx="10" fill="#fff" stroke="#cfcfcf" stroke-width="1.5"/>
-    <text x="375" y="112" font-size="15" font-weight="600" fill="#1f1f1f">Step 1 · score</text>
+    <text x="375" y="112" font-size="15" font-weight="600" fill="#1f1f1f">Step 1 · xTMB score</text>
     <text x="375" y="136">per cohort</text>
     <text x="375" y="155">1a xTMB + gene coverage</text>
     <text x="375" y="174">1b vs DNA TMB</text>
