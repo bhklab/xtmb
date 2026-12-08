@@ -67,19 +67,19 @@ In a SummarizedExperiment or MultiAssayExperiment, name the RNA-seq assay (or ex
 
 **Clinical data:** one row per sample, with column names from the [data harmonization standard](https://github.com/bhklab/mar40-data-harmonization/blob/main/docs/data_dictionary.md). Please include all the columns below, with `NA` for unknown values.
 
-| Column | Values | Used for |
-|---|---|---|
-| `sampleid` | sample ID; must match the expression column names exactly (**most important**) | matching samples |
-| `patientid` | patient ID, e.g. `P01` | keeping one sample per patient |
-| `sample_timing` | `Pre`, `On` or `Post` treatment | choosing that sample (pre-treatment first) |
-| `cancer_type` | OncoTree level 1, e.g. `Melanoma` | DNA TMB comparison, grouping into studies |
-| `treatment` | `PD-1/PD-L1`, `CTLA4`, `IO+combo`, `IO+chemo` or `IO+targeted` | grouping into studies |
-| `dna_tmb` | DNA TMB in mut/Mb (an xTMB addition, not in the standard) | DNA TMB comparison |
-| `response` | `R` or `NR`, by the [binary-response rule](https://github.com/bhklab/mar40-data-harmonization/blob/main/docs/data_dictionary.md#binary-response) (CR/PR → `R`; PD → `NR`; SD by 6-month progression-free survival) | response test |
-| `survival_time_os` | overall survival time, in months | OS test |
-| `event_occurred_os` | `1` = death, `0` = censored | OS test |
-| `survival_time_pfs` | progression-free survival time, in months | PFS test |
-| `event_occurred_pfs` | `1` = progression or death, `0` = censored | PFS test |
+| Column | Values | Used for | Standard |
+|---|---|---|---|
+| `sampleid` | sample ID; must match the expression column names exactly (**most important**) | matching samples | [core variables](https://github.com/bhklab/mar40-data-harmonization/blob/main/docs/data_dictionary.md#2-core-clinical-and-sample-variables) |
+| `patientid` | patient ID, e.g. `P01` | keeping one sample per patient | [core variables](https://github.com/bhklab/mar40-data-harmonization/blob/main/docs/data_dictionary.md#2-core-clinical-and-sample-variables) |
+| `sample_timing` | `Pre`, `On` or `Post` treatment | choosing that sample (pre-treatment first) | [core variables](https://github.com/bhklab/mar40-data-harmonization/blob/main/docs/data_dictionary.md#2-core-clinical-and-sample-variables) |
+| `cancer_type` | OncoTree level 1, e.g. `Melanoma` | DNA TMB comparison, grouping into studies | [core variables](https://github.com/bhklab/mar40-data-harmonization/blob/main/docs/data_dictionary.md#2-core-clinical-and-sample-variables) |
+| `treatment` | `PD-1/PD-L1`, `CTLA4`, `IO+combo`, `IO+chemo` or `IO+targeted` | grouping into studies | [treatment categories](https://github.com/bhklab/mar40-data-harmonization/blob/main/docs/data_dictionary.md#treatment-categories) |
+| `dna_tmb` | DNA TMB in mut/Mb | DNA TMB comparison | not in the standard (xTMB addition) |
+| `response` | `R` or `NR` (CR/PR → `R`; PD → `NR`; SD by 6-month progression-free survival) | response test | [binary response](https://github.com/bhklab/mar40-data-harmonization/blob/main/docs/data_dictionary.md#binary-response) |
+| `survival_time_os` | overall survival time, in months | OS test | [survival](https://github.com/bhklab/mar40-data-harmonization/blob/main/docs/data_dictionary.md#survival) |
+| `event_occurred_os` | `1` = death, `0` = censored | OS test | [survival](https://github.com/bhklab/mar40-data-harmonization/blob/main/docs/data_dictionary.md#survival) |
+| `survival_time_pfs` | progression-free survival time, in months | PFS test | [survival](https://github.com/bhklab/mar40-data-harmonization/blob/main/docs/data_dictionary.md#survival) |
+| `event_occurred_pfs` | `1` = progression or death, `0` = censored | PFS test | [survival](https://github.com/bhklab/mar40-data-harmonization/blob/main/docs/data_dictionary.md#survival) |
 
 A template is in `inst/extdata/clin_template.csv`. See [Prepare your files](https://bhklab.github.io/xtmb/#4-prepare-your-files) and [Prepare outcome data](https://bhklab.github.io/xtmb/#9-prepare-outcome-data) for all rules.
 
