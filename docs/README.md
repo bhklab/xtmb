@@ -61,26 +61,22 @@ Ready-to-use cohorts are available from [ORCESTRA](https://www.orcestra.ca/clini
 
 ### Step 3. Check the columns
 
-**Expression:** genes as rows (gene symbols such as `TP53`, all genes), samples as columns, in log2(TPM + 1). Use this scale for every cohort so that scores are comparable across cohorts and with the published results.
+**Expression:** genes as rows (gene symbols such as `TP53`, all genes), samples as columns, normalized as log2(TPM + 1). Please use this same normalization for every cohort, so that scores are comparable across cohorts and with ours.
 
 In a SummarizedExperiment or MultiAssayExperiment, name the RNA-seq assay (or experiment) `expr`. The clinical data goes in `colData`.
 
-**Clinical data:** one row per sample. Column names follow the [data harmonization standard](https://github.com/bhklab/mar40-data-harmonization). Only `sampleid` is required. Each other column turns on the step listed under "Needed for": leave out the ones you don't have, and those steps are skipped.
+**Clinical data:** one row per sample, with column names from the [data harmonization standard](https://github.com/bhklab/mar40-data-harmonization/blob/main/docs/data_dictionary.md). Please include all the columns below, with `NA` for unknown values.
 
-| Column | Needed for | Values |
-|---|---|---|
-| `sampleid` | matching samples | must match the expression column names exactly |
-| `cancer_type` | DNA TMB comparison, grouping into studies | OncoTree level 1, e.g. `Melanoma` |
-| `treatment` | grouping into studies | `PD-1/PD-L1`, `CTLA4`, `IO+combo`, ... |
-| `dna_tmb` | comparison with DNA TMB | mut/Mb |
-| `response` | response | binary `R` / `NR` (see below) |
-| `survival_time_os`, `event_occurred_os` | overall survival | months; `1` = death, `0` = censored |
-| `survival_time_pfs`, `event_occurred_pfs` | progression-free survival | months; `1` = progression or death, `0` = censored |
-| `patientid`, `sample_timing` | keeping one sample per patient | `P01`; `Pre`, `On`, `Post` |
+- **`sampleid`** (most important): must match the expression column names exactly. See [core variables](https://github.com/bhklab/mar40-data-harmonization/blob/main/docs/data_dictionary.md#2-core-clinical-and-sample-variables).
+- **`cancer_type`**: OncoTree level 1, e.g. `Melanoma`. Needed for the DNA TMB comparison and for grouping into studies. See [core variables](https://github.com/bhklab/mar40-data-harmonization/blob/main/docs/data_dictionary.md#2-core-clinical-and-sample-variables).
+- **`dna_tmb`**: DNA TMB in mut/Mb. Turns on the DNA TMB comparison. An xTMB addition; not in the standard.
+- **`treatment`**: one of `PD-1/PD-L1`, `CTLA4`, `IO+combo`, `IO+chemo`, `IO+targeted`. Used to group samples into studies. See [treatment categories](https://github.com/bhklab/mar40-data-harmonization/blob/main/docs/data_dictionary.md#treatment-categories).
+- **`response`**: `R` / `NR` (CR/PR → `R`; PD → `NR`; SD by 6-month progression-free survival). Turns on the response test. See [binary response](https://github.com/bhklab/mar40-data-harmonization/blob/main/docs/data_dictionary.md#binary-response).
+- **`survival_time_os`, `event_occurred_os`**: months; `1` = death, `0` = censored. Turns on the overall survival (OS) test. See [survival](https://github.com/bhklab/mar40-data-harmonization/blob/main/docs/data_dictionary.md#survival).
+- **`survival_time_pfs`, `event_occurred_pfs`**: months; `1` = progression or death, `0` = censored. Turns on the progression-free survival (PFS) test. See [survival](https://github.com/bhklab/mar40-data-harmonization/blob/main/docs/data_dictionary.md#survival).
+- **`patientid`, `sample_timing`**: e.g. `P01`; `Pre`, `On`, `Post`. Used to keep one sample per patient. See [core variables](https://github.com/bhklab/mar40-data-harmonization/blob/main/docs/data_dictionary.md#2-core-clinical-and-sample-variables).
 
-**Binary response** follows the [binary-response rule](https://github.com/bhklab/mar40-data-harmonization/blob/main/docs/data_dictionary.md#binary-response) of the harmonization standard: complete or partial response (CR, PR) → `R`; progressive disease (PD) → `NR`; stable disease (SD) → `R` if progression-free for at least 6 months, `NR` if progression within 6 months.
-
-Use `NA` for unknown values. A template is in `inst/extdata/clin_template.csv`. See [Prepare your files](https://bhklab.github.io/xtmb/#4-prepare-your-files) and [Prepare outcome data](https://bhklab.github.io/xtmb/#9-prepare-outcome-data) for all rules.
+A template is in `inst/extdata/clin_template.csv`. See [Prepare your files](https://bhklab.github.io/xtmb/#4-prepare-your-files) and [Prepare outcome data](https://bhklab.github.io/xtmb/#9-prepare-outcome-data) for all rules.
 
 ### Step 4. Run
 
