@@ -97,7 +97,7 @@
 </tr>
 <tr>
 <td><code>pixi run xtmb_analysis</code></td>
-<td><strong>The full analysis in one command:</strong> xTMB score + IO analysis on every ICB cohort in <code>data/rawdata/icb/</code>, then pooled (<a href="#10-run">Part 2</a>).</td>
+<td><strong>The full analysis in one command:</strong> xTMB score + IO analysis on every ICB cohort in <code>data/procdata/icb/</code>, then pooled (<a href="#10-run">Part 2</a>).</td>
 </tr>
 <tr>
 <td><code>pixi run predict --input &lt;file or folder&gt;</code></td>
@@ -822,7 +822,7 @@ val$summary
 </ul>
 <h3 id="signatures-step-3">Signatures (step 3)</h3>
 <p>Signatures are in <a href="https://github.com/bhklab/PredictioR">PredictioR</a> format. The curated PredictIO set (55 IO signatures) is downloaded from <a href="https://github.com/bhklab/SignatureSets">bhklab/SignatureSets</a>, pinned to the version used for the validation:</p>
-<pre><code class="language-bash">pixi run get-signatures      # once: saves data/rawdata/signatures/ and data/rawdata/signature_information.csv
+<pre><code class="language-bash">pixi run get-signatures      # once: saves data/procdata/signatures/ and data/procdata/signature_information.csv
 </code></pre>
 <p><code>pixi run xtmb_analysis</code> runs this automatically. Run it yourself before using <code>--sig_dir</code> with <code>pixi run predict</code> or <code>xtmb_signature_scores()</code>. Files already in place are kept.</p>
 <table>
@@ -847,8 +847,8 @@ val$summary
 <hr />
 <h2 id="10-run">10. Run</h2>
 <h3 id="everything-in-one-command">Everything in one command</h3>
-<p>Put the cohorts in <code>data/rawdata/icb/</code> (this folder is not in git), or give their folder with <code>--input</code>. The signatures are downloaded on the first run.</p>
-<pre><code class="language-bash">pixi run xtmb_analysis                                               # every cohort in data/rawdata/icb/
+<p>Put the cohorts in <code>data/procdata/icb/</code> (this folder is not in git), or give their folder with <code>--input</code>. The signatures are downloaded on the first run.</p>
+<pre><code class="language-bash">pixi run xtmb_analysis                                               # every cohort in data/procdata/icb/
 pixi run xtmb_analysis --cohorts ICB_Riaz,ICB_Gide,ICB_Damrauer      # only these (example, a few minutes)
 pixi run xtmb_analysis --input /path/to/your/cohorts                 # cohorts stored elsewhere
 </code></pre>
@@ -860,7 +860,7 @@ pixi run xtmb_analysis --input /path/to/your/cohorts                 # cohorts s
   ICB_Damrauer   90        all OK     0.43 (n=89)   1         done
 ✔ All 3 cohorts done in 34 s.
 </code></pre>
-<p>If the signatures cannot be downloaded (no internet), step 3 is skipped and the rest still runs. The same works on any folder: <code>pixi run predict --input &lt;folder&gt; --sig_dir data/rawdata/signatures/ --sig_info data/rawdata/signature_information.csv</code>.</p>
+<p>If the signatures cannot be downloaded (no internet), step 3 is skipped and the rest still runs. The same works on any folder: <code>pixi run predict --input &lt;folder&gt; --sig_dir data/procdata/signatures/ --sig_info data/procdata/signature_information.csv</code>.</p>
 <h3 id="one-cohort">One cohort</h3>
 <pre><code class="language-bash"># steps 1-2
 pixi run predict --input ICB_myStudy.rda
@@ -869,28 +869,50 @@ pixi run predict --input ICB_myStudy.rda
 pixi run predict --input myStudy_expr.csv --clin myStudy_clin.csv
 
 # steps 1-3: also IO signatures (run `pixi run get-signatures` once first)
-pixi run predict --input ICB_myStudy.rda --sig_dir data/rawdata/signatures/ --sig_info data/rawdata/signature_information.csv
+pixi run predict --input ICB_myStudy.rda --sig_dir data/procdata/signatures/ --sig_info data/procdata/signature_information.csv
 
 # only some signatures
-pixi run predict --input ICB_myStudy.rda --sig_dir data/rawdata/signatures/ --sig_info data/rawdata/signature_information.csv \
+pixi run predict --input ICB_myStudy.rda --sig_dir data/procdata/signatures/ --sig_info data/procdata/signature_information.csv \
   --sigs CYT_Rooney,Teff_McDermott,IFN_Ayers
 </code></pre>
 <p>From R:</p>
 <pre><code class="language-r">res &lt;- xtmb_predict(&quot;ICB_myStudy.rda&quot;)
-sig &lt;- xtmb_signature_scores(xtmb_read_input(&quot;ICB_myStudy.rda&quot;), &quot;data/rawdata/signatures/&quot;, &quot;data/rawdata/signature_information.csv&quot;)  # optional
+sig &lt;- xtmb_signature_scores(xtmb_read_input(&quot;ICB_myStudy.rda&quot;), &quot;data/procdata/signatures/&quot;, &quot;data/procdata/signature_information.csv&quot;)  # optional
 io  &lt;- xtmb_io_association(res, study = &quot;ICB_myStudy&quot;, sig_scores = sig)
 io$os; io$pfs; io$response
 </code></pre>
 <h3 id="try-it-on-example-data">Try it on example data</h3>
-<p>PredictioR ships small example cohorts in its <code>data/</code> folder:</p>
-<pre><code class="language-bash">git clone --depth 1 https://github.com/bhklab/PredictioR ../PredictioR
-pixi run predict --input ../PredictioR/data/ICB_small_Liu.rda
+<p>Two public ICB cohorts from <a href="https://www.orcestra.ca/clinical_icb">ORCESTRA clinical ICB</a> ship with xTMB in <code>inst/extdata/icb_example/</code>, one in each input format:</p>
+<table>
+<thead>
+<tr>
+<th>Cohort</th>
+<th>Format</th>
+<th>Cancer</th>
+<th>Patients</th>
+<th>Outcomes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ICB_Damrauer</td>
+<td>MultiAssayExperiment (<code>.rds</code>)</td>
+<td>Bladder</td>
+<td>90</td>
+<td>DNA TMB, response, OS, PFS</td>
+</tr>
+<tr>
+<td>ICB_Cloughesy</td>
+<td>CSV pair (<code>_expr.csv.gz</code> + <code>_clin.csv</code>)</td>
+<td>Brain</td>
+<td>28</td>
+<td>response, OS, PFS</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-bash">pixi run xtmb_analysis --input inst/extdata/icb_example
 </code></pre>
-<p>ICB_small_Liu (melanoma, PD-1/PD-L1, 74 patients with RNA) has response, OS, PFS and DNA TMB, so it runs steps 1 and 2.</p>
-<div class="admonition warning">
-<p class="admonition-title">The example cohorts test the pipeline, not xTMB</p>
-<p>The <code>ICB_small_*</code> cohorts hold only about 1,700 genes, so most xTMB model genes are missing and every sample gets <code>coverage_flag = FAIL</code>. Use them to check that the analysis runs. For real results use the full cohorts (<a href="https://www.orcestra.ca/clinical_icb">ORCESTRA clinical ICB</a>).</p>
-</div>
+<p>This runs every step, including signatures, the combination analysis and pooling, in a few minutes. The files hold the original values, so the results are identical to those from the full ORCESTRA files. They are built by <code>workflow/scripts/make_example_icb.R</code>.</p>
 <hr />
 <h2 id="11-outputs">11. Outputs</h2>
 <p>One folder per study. A study is one cohort, cancer type and treatment, so one cohort can give several studies:</p>
@@ -1045,7 +1067,7 @@ pixi run compare-io --features &quot;data/results/io_analysis/ICB_*/*/IO_feature
 <ul>
 <li><strong>AUC</strong> (response): probability that a responder has a higher value than a non-responder; 0.5 = no information, scale-free.</li>
 <li>If xTMB stays significant next to an immune signature in the head-to-head table and correlates only weakly with it, xTMB carries information the signature does not.</li>
-<li><strong>Combination</strong> (response only): the combined score is the sum of the within-study z-scores of xTMB and the signature, with equal weights. Signatures are first oriented by their published direction (<code>association</code> in <code>signature_information.csv</code>: resistance signatures are negated), so that a higher value always means response. Nothing is fitted, so the AUCs carry no in-sample optimism. The combination tables need the signature information (<code>--sig_info</code>, default <code>data/rawdata/signature_information.csv</code>).</li>
+<li><strong>Combination</strong> (response only): the combined score is the sum of the within-study z-scores of xTMB and the signature, with equal weights. Signatures are first oriented by their published direction (<code>association</code> in <code>signature_information.csv</code>: resistance signatures are negated), so that a higher value always means response. Nothing is fitted, so the AUCs carry no in-sample optimism. The combination tables need the signature information (<code>--sig_info</code>, default <code>data/procdata/signature_information.csv</code>).</li>
 </ul>
 <hr />
 <h2 id="13-analyses-performed">13. Analyses performed</h2>
@@ -1242,5 +1264,5 @@ pixi run compare-io --features &quot;data/results/io_analysis/ICB_*/*/IO_feature
 
 <!--
 MkDocs version : 1.6.1
-Build Date UTC : 2026-12-08 17:40:59.546058+00:00
+Build Date UTC : 2026-12-08 17:42:48.898350+00:00
 -->
