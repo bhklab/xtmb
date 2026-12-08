@@ -108,24 +108,26 @@ pixi run xtmb_analysis --cohorts ICB_Riaz,ICB_myStudy   # or only the cohorts yo
 pixi run xtmb_analysis --input /path/to/cohorts    # cohorts stored in another folder
 ```
 
-Results are saved in `data/results/`, with a new `<date-time>/` folder for each run. For example, for ICB_Damrauer:
+Results are saved in `data/results/`, with a new `<date-time>/` folder for each run:
 
 ```
 data/results/
-├── xtmb_score/ICB_Damrauer/<date-time>/
-│   ├── ICB_Damrauer_xTMB_score.csv        xTMB score per sample
-│   ├── ICB_Damrauer_vs_DNA_TMB.csv/.pdf   agreement with DNA TMB (table, plot)
-│   ├── ICB_Damrauer_missing_genes.csv     model genes not in the data
-│   └── run_info.json                      settings and versions used
+├── xtmb_score/<cohort>/<date-time>/                   one folder per cohort
+│   ├── <cohort>_xTMB_score.csv                        xTMB score per sample
+│   ├── <cohort>_vs_DNA_TMB.csv/.pdf                   agreement with DNA TMB (table, plot)
+│   ├── <cohort>_missing_genes.csv                     model genes not in the data
+│   └── run_info.json                                  settings and versions used
 └── io_analysis/
-    ├── ICB_Damrauer__Bladder__PD-1-PD-L1/<date-time>/
-    │   ├── Response_association.csv       response vs xTMB, DNA TMB, signatures
-    │   ├── OS_association.csv             overall survival, the same
-    │   ├── PFS_association.csv            progression-free survival, the same
-    │   ├── IO_features.csv                all scores and outcomes per patient
-    │   └── signature_scores.csv           signature scores per sample
-    └── pooled/<date-time>/                all studies together
+    ├── <cohort>__<cancer>__<treatment>/<date-time>/   one folder per study
+    │   ├── Response_association.csv                   response vs xTMB, DNA TMB, signatures
+    │   ├── OS_association.csv                         overall survival, the same
+    │   ├── PFS_association.csv                        progression-free survival, the same
+    │   ├── IO_features.csv                            all scores and outcomes per patient
+    │   └── signature_scores.csv                       signature scores per sample
+    └── pooled/<date-time>/                            all studies together
 ```
+
+For example, the cohort file `ICB_Damrauer.rds` gives `xtmb_score/ICB_Damrauer/` and the study folder `io_analysis/ICB_Damrauer__Bladder__PD-1-PD-L1/`. A cohort with several cancer types or treatments gives one study folder for each.
 
 See [Outputs](https://bhklab.github.io/xtmb/#11-outputs) for every file and column.
 
