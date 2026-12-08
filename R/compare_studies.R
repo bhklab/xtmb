@@ -12,6 +12,8 @@
 #'   and pooled. If xTMB stays significant, it adds information the other
 #'   feature does not have.
 #' - `correlation`: Spearman correlation of xTMB with each feature, per study.
+#' - `combination` (needs `sig_info`): does adding xTMB to a signature improve
+#'   response prediction? See Combination below.
 #'
 #' Every feature is z-scored within each study first, so `Coef` is the log
 #' hazard ratio (OS, PFS) or log odds ratio of non-response (R vs NR) per
@@ -23,16 +25,33 @@
 #' Studies are pooled with a DerSimonian-Laird random-effects model. With
 #' one study, the pooled value is that study's value.
 #'
+#' @section Combination:
+#' For each study and signature, three scores are compared for response
+#' (R vs NR) on the same patients: the signature alone, xTMB alone, and their
+#' combination, defined as the sum of the two within-study z-scores (equal
+#' weights). Signatures are oriented by their published direction
+#' (`association` in `sig_info`): resistance signatures are negated, so that
+#' for every score a higher value means response. Nothing is fitted, so the
+#' AUCs carry no in-sample optimism. A paired DeLong test compares the
+#' combination with the signature alone. This is the analysis of the xTMB
+#' development project (tmb-predictor).
+#'
 #' @param features The `features` table of [xtmb_io_association()], a list of them,
 #'   or paths to `IO_features.csv` files written by `pixi run predict`.
 #' @param reference Feature compared with all others (default `"xTMB"`).
 #' @param os_censor,pfs_censor,min_surv,min_resp As in [xtmb_io_association()].
+#' @param sig_info Optional: path to `signature_information.csv`, or a data
+#'   frame with columns `signature` and `association` (`sensitive` or
+#'   `resistance`). Needed for the combination tables.
 #' @return A list of data frames: `ranking`, `head_to_head`, `correlation`,
-#'   and `per_study` (the standardized per-study results behind `ranking`).
+#'   `per_study` (the standardized per-study results behind `ranking`) and,
+#'   with `sig_info`, `combination` (per study and signature),
+#'   `combination_by_study` and `combination_by_signature`.
 #' @export
 xtmb_compare_studies <- function(features, reference = "xTMB",
                                   os_censor = 36, pfs_censor = 24,
-                                  min_surv = 15, min_resp = 10) {
+                                  min_surv = 15, min_resp = 10,
+                                  sig_info = NULL) {
   d <- io_read_features(features)
 
   base_cols <- c("Study", "sampleid", "patientid", "cancer_type", "treatment",
@@ -159,8 +178,140 @@ xtmb_compare_studies <- function(features, reference = "xTMB",
   cors <- cors[order(cors$Feature, cors$Study == "Median of studies"), ]
   rownames(cors) <- NULL
 
-  list(ranking = ranking, head_to_head = h2h, correlation = cors,
-       per_study = per_study)
+  out <- list(ranking = ranking, head_to_head = h2h, correlation = cors,
+              per_study = per_study)
+  if (!is.null(sig_info) && "Response" %in% outcomes) {
+    out <- c(out, io_combination(d, reference, sig_info, min_resp))
+  }
+  out
+}
+
+
+# Combination: signature alone vs signature + xTMB, for response
+#' @noRd
+io_combination <- function(d, reference, sig_info, min_resp) {
+  if (is.character(sig_info)) {
+    if (!file.exists(sig_info)) {
+      ui_abort("Signature information not found: {.file {sig_info}}")
+    }
+    sig_info <- utils::read.csv(sig_info, check.names = FALSE)
+  }
+  if (!all(c("signature", "association") %in% names(sig_info))) {
+    ui_abort("{.arg sig_info} needs the columns {.field signature} and {.field association}.")
+  }
+  direction <- stats::setNames(
+    ifelse(tolower(sig_info$association) == "resistance", -1, 1),
+    sig_info$signature
+  )
+  sigs <- intersect(names(direction), names(d))
+
+  rows <- list()
+  for (s in unique(d$Study)) {
+    g <- d[d$Study == s, , drop = FALSE]
+    x <- as.numeric(g[[reference]])
+
+    for (sig in sigs) {
+      v <- as.numeric(g[[sig]])
+      ok <- g$response %in% c("R", "NR") & is.finite(x) & is.finite(v)
+      resp <- g$response[ok]
+      n_r <- sum(resp == "R")
+      n_nr <- sum(resp == "NR")
+      if (sum(ok) < min_resp || n_r < 3 || n_nr < 3 ||
+          stats::sd(v[ok]) == 0 || stats::sd(x[ok]) == 0) {
+        next
+      }
+
+      z_sig <- as.numeric(scale(v[ok])) * direction[[sig]]
+      z_x <- as.numeric(scale(x[ok]))
+      auc_sig <- io_auc(resp, z_sig)
+      auc_comb <- io_auc(resp, z_sig + z_x)
+
+      rows[[length(rows) + 1]] <- data.frame(
+        Study = s, Cancer_type = g$cancer_type[1], Treatment = g$treatment[1],
+        Signature = sig,
+        Direction = if (direction[[sig]] < 0) "resistance" else "sensitive",
+        N = sum(ok), N_R = n_r, N_NR = n_nr,
+        AUC_xTMB = io_auc(resp, z_x), AUC_signature = auc_sig,
+        AUC_combined = auc_comb, AUC_gain = auc_comb - auc_sig,
+        DeLong_Pval = io_delong(resp, z_sig + z_x, z_sig)
+      )
+    }
+  }
+
+  if (!length(rows)) {
+    return(list(combination = NULL, combination_by_study = NULL,
+                combination_by_signature = NULL))
+  }
+  comb <- do.call(rbind, rows)
+  names(comb) <- sub("xTMB", reference, names(comb), fixed = TRUE)
+  auc_ref <- paste0("AUC_", reference)
+
+  sig_up <- function(x) mean(x$DeLong_Pval < 0.05 & x$AUC_gain > 0, na.rm = TRUE)
+  sig_down <- function(x) mean(x$DeLong_Pval < 0.05 & x$AUC_gain < 0, na.rm = TRUE)
+
+  by_study <- do.call(rbind, lapply(split(comb, comb$Study), function(x) {
+    data.frame(
+      Study = x$Study[1], Cancer_type = x$Cancer_type[1],
+      Treatment = x$Treatment[1], N = x$N[1],
+      n_signatures = nrow(x),
+      AUC_ref = x[[auc_ref]][1],
+      Rank_ref = 1 + sum(x$AUC_signature > x[[auc_ref]][1], na.rm = TRUE),
+      Median_gain = stats::median(x$AUC_gain, na.rm = TRUE),
+      Frac_improved = mean(x$AUC_gain > 0, na.rm = TRUE),
+      Frac_sig_improved = sig_up(x), Frac_sig_worse = sig_down(x)
+    )
+  }))
+  names(by_study) <- sub("_ref$", paste0("_", reference), names(by_study))
+
+  by_sig <- do.call(rbind, lapply(split(comb, comb$Signature), function(x) {
+    q <- stats::quantile(x$AUC_gain, c(0.25, 0.75), na.rm = TRUE, names = FALSE)
+    data.frame(
+      Signature = x$Signature[1], Direction = x$Direction[1],
+      n_studies = nrow(x),
+      Median_gain = stats::median(x$AUC_gain, na.rm = TRUE),
+      Gain_Q1 = q[1], Gain_Q3 = q[2],
+      Frac_improved = mean(x$AUC_gain > 0, na.rm = TRUE),
+      Frac_sig_improved = sig_up(x), Frac_sig_worse = sig_down(x)
+    )
+  }))
+  by_sig <- by_sig[order(-by_sig$Median_gain), , drop = FALSE]
+
+  for (nm in c("comb", "by_study", "by_sig")) {
+    x <- get(nm)
+    num <- vapply(x, is.numeric, logical(1)) &
+      !grepl("^(N|N_R|N_NR|n_signatures|n_studies|Rank_.*)$", names(x)) &
+      !grepl("Pval$", names(x))
+    x[num] <- lapply(x[num], round, 3)
+    rownames(x) <- NULL
+    assign(nm, x)
+  }
+  list(combination = comb, combination_by_study = by_study,
+       combination_by_signature = by_sig)
+}
+
+
+# Paired DeLong test: are the AUCs of two scores on the same patients equal?
+# (DeLong et al. 1988, Biometrics 44:837-845). Returns the two-sided p-value.
+#' @noRd
+io_delong <- function(response, s1, s2) {
+  pos <- response %in% "R"
+  neg <- response %in% "NR"
+  if (sum(pos) < 2 || sum(neg) < 2) return(NA_real_)
+
+  components <- function(s) {
+    psi <- outer(s[pos], s[neg], function(a, b) (a > b) + 0.5 * (a == b))
+    list(v10 = rowMeans(psi), v01 = colMeans(psi), auc = mean(psi))
+  }
+  a <- components(s1)
+  b <- components(s2)
+
+  s10 <- stats::cov(cbind(a$v10, b$v10))
+  s01 <- stats::cov(cbind(a$v01, b$v01))
+  s <- s10 / sum(pos) + s01 / sum(neg)
+  v <- s[1, 1] + s[2, 2] - 2 * s[1, 2]
+  if (!is.finite(v) || v <= 0) return(NA_real_)
+
+  2 * stats::pnorm(-abs(a$auc - b$auc) / sqrt(v))
 }
 
 
