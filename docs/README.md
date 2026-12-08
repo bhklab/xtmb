@@ -52,18 +52,18 @@ Each takes a few minutes and gives the same results as the full ORCESTRA files. 
 
 ### Step 2. Add your ICB cohorts
 
-Put them in `data/procdata/icb/`, in either format:
+Put them in `data/procdata/icb/`. Each cohort needs only one of these two formats, and cohorts in different formats can sit in the same folder:
 
-- **One file per cohort:** a SummarizedExperiment or MultiAssayExperiment (`.rds` / `.rda`), or
+- **One file per cohort:** a SummarizedExperiment or a MultiAssayExperiment (`.rds` / `.rda`), or
 - **Two CSV files per cohort:** `<cohort>_expr.csv` and `<cohort>_clin.csv`
 
 Ready-to-use cohorts are available from [ORCESTRA](https://www.orcestra.ca/clinical_icb).
 
 ### Step 3. Check the columns
 
-**Expression:** genes as rows (gene symbols such as `TP53`, all genes), samples as columns. Values in log2(TPM + 1), TPM or raw counts.
+**Expression:** genes as rows (gene symbols such as `TP53` or Ensembl IDs, all genes), samples as columns. Values in log2(TPM + 1), TPM or raw counts.
 
-**Clinical data:** one row per sample. Column names follow the [data harmonization standard](https://github.com/bhklab/mar40-data-harmonization). The table below lists the columns needed.
+**Clinical data:** one row per sample. Column names follow the [data harmonization standard](https://github.com/bhklab/mar40-data-harmonization). Only `sampleid` is required. Each other column turns on the step listed under "Needed for": leave out the ones you don't have, and those steps are skipped.
 
 | Column | Needed for | Values |
 |---|---|---|
@@ -125,15 +125,17 @@ data/results/
     │   ├── IO_features.csv                            all scores and outcomes per patient
     │   └── signature_scores.csv                       signature scores per sample
     └── pooled/<date-time>/                            all studies together
+        ├── ranking.csv                                xTMB's rank among all features
+        ├── head_to_head.csv                           xTMB vs each signature
+        ├── combination.csv                            AUC gain from adding xTMB to a signature
+        ├── correlation.csv                            xTMB vs each signature, correlation
+        ├── all_associations.csv                       every study's results in one table
+        └── studies_used.txt                           the studies that were pooled
 ```
 
 For example, the cohort file `ICB_Damrauer.rds` gives `xtmb_score/ICB_Damrauer/` and the study folder `io_analysis/ICB_Damrauer__Bladder__PD-1-PD-L1/`. A cohort with several cancer types or treatments gives one study folder for each.
 
 See [Outputs](https://bhklab.github.io/xtmb/#11-outputs) for every file and column.
-
-## Scoring without outcome analysis
-
-To get xTMB scores only: `pixi run predict --input <file or folder>`. See [Part 1. xTMB score](https://bhklab.github.io/xtmb/#part-1-xtmb-score).
 
 ## Model
 
