@@ -20,7 +20,7 @@ xTMB predicts TMB from bulk tumour RNA-seq across cancer types. The predicted sc
 
 **Documentation:** [bhklab.github.io/xtmb](https://bhklab.github.io/xtmb) · **Paper:** coming soon
 
-![xTMB pipeline: score each cohort from RNA-seq, compare with DNA TMB, test against immunotherapy response and survival, then pool all studies](images/pipeline.svg)
+![xTMB validation pipeline: score each cohort from RNA-seq, compare with DNA TMB, test against immunotherapy response and survival, then pool all studies](images/pipeline.svg)
 
 ## Reproducing the analysis
 
@@ -113,8 +113,6 @@ pixi run xtmb_analysis --input /path/to/your/cohorts              # cohorts stor
 ```
 
 The first run downloads the PredictIO signature set from [bhklab/SignatureSets](https://github.com/bhklab/SignatureSets), pinned to the version used for the validation. Each cohort is then scored, compared with DNA TMB and tested against response and survival, and all studies are pooled. The terminal ends with a summary table (samples, gene coverage, DNA TMB correlation and status per cohort). If one cohort fails, the others still run, and the table shows which one failed.
-
-To use your own signature set instead, add `--sig_dir` and `--sig_info`.
 
 ### Results
 
