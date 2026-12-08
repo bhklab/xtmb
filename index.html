@@ -45,42 +45,48 @@
     <li class="toctree-l2"><a class="reference internal" href="#commands-at-a-glance">Commands at a glance</a>
     </li>
     <li class="toctree-l2"><a class="reference internal" href="#part-1-xtmb-score">Part 1. xTMB score</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#1-install-once">1. Install (once)</a>
     </li>
-    <li class="toctree-l2"><a class="reference internal" href="#1-install-once">1. Install (once)</a>
+    <li class="toctree-l3"><a class="reference internal" href="#2-check-the-installation-optional">2. Check the installation (optional)</a>
     </li>
-    <li class="toctree-l2"><a class="reference internal" href="#2-check-the-installation-optional">2. Check the installation (optional)</a>
+    <li class="toctree-l3"><a class="reference internal" href="#3-try-it-on-the-example-data">3. Try it on the example data</a>
     </li>
-    <li class="toctree-l2"><a class="reference internal" href="#3-try-it-on-the-example-data">3. Try it on the example data</a>
+    <li class="toctree-l3"><a class="reference internal" href="#4-prepare-your-files">4. Prepare your files</a>
     </li>
-    <li class="toctree-l2"><a class="reference internal" href="#4-prepare-your-files">4. Prepare your files</a>
+    <li class="toctree-l3"><a class="reference internal" href="#5-run-xtmb">5. Run xTMB</a>
     </li>
-    <li class="toctree-l2"><a class="reference internal" href="#5-run-xtmb">5. Run xTMB</a>
+    <li class="toctree-l3"><a class="reference internal" href="#6-your-results">6. Your results</a>
     </li>
-    <li class="toctree-l2"><a class="reference internal" href="#6-your-results">6. Your results</a>
+    <li class="toctree-l3"><a class="reference internal" href="#7-use-it-from-r-without-pixi">7. Use it from R (without pixi)</a>
     </li>
-    <li class="toctree-l2"><a class="reference internal" href="#7-use-it-from-r-without-pixi">7. Use it from R (without pixi)</a>
+        </ul>
     </li>
     <li class="toctree-l2"><a class="reference internal" href="#part-2-io-analysis">Part 2. IO analysis</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#8-overview">8. Overview</a>
     </li>
-    <li class="toctree-l2"><a class="reference internal" href="#8-overview">8. Overview</a>
+    <li class="toctree-l3"><a class="reference internal" href="#9-prepare-outcome-data">9. Prepare outcome data</a>
     </li>
-    <li class="toctree-l2"><a class="reference internal" href="#9-prepare-outcome-data">9. Prepare outcome data</a>
+    <li class="toctree-l3"><a class="reference internal" href="#10-run">10. Run</a>
     </li>
-    <li class="toctree-l2"><a class="reference internal" href="#10-run">10. Run</a>
+    <li class="toctree-l3"><a class="reference internal" href="#11-outputs">11. Outputs</a>
     </li>
-    <li class="toctree-l2"><a class="reference internal" href="#11-outputs">11. Outputs</a>
+    <li class="toctree-l3"><a class="reference internal" href="#12-compare-studies-xtmb-vs-dna-tmb-vs-signatures">12. Compare studies: xTMB vs DNA TMB vs signatures</a>
     </li>
-    <li class="toctree-l2"><a class="reference internal" href="#12-compare-studies-xtmb-vs-dna-tmb-vs-signatures">12. Compare studies: xTMB vs DNA TMB vs signatures</a>
+    <li class="toctree-l3"><a class="reference internal" href="#13-analyses-performed">13. Analyses performed</a>
     </li>
-    <li class="toctree-l2"><a class="reference internal" href="#13-analyses-performed">13. Analyses performed</a>
+    <li class="toctree-l3"><a class="reference internal" href="#14-install-for-signatures">14. Install for signatures</a>
     </li>
-    <li class="toctree-l2"><a class="reference internal" href="#14-install-for-signatures">14. Install for signatures</a>
+        </ul>
     </li>
     <li class="toctree-l2"><a class="reference internal" href="#help">Help</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#15-common-problems">15. Common problems</a>
     </li>
-    <li class="toctree-l2"><a class="reference internal" href="#15-common-problems">15. Common problems</a>
+    <li class="toctree-l3"><a class="reference internal" href="#16-not-supported-yet">16. Not supported yet</a>
     </li>
-    <li class="toctree-l2"><a class="reference internal" href="#16-not-supported-yet">16. Not supported yet</a>
+        </ul>
     </li>
     </ul>
                 </li>
@@ -158,7 +164,7 @@
 </ul>
 <hr />
 <h2 id="part-1-xtmb-score">Part 1. xTMB score</h2>
-<h2 id="1-install-once">1. Install (once)</h2>
+<h3 id="1-install-once">1. Install (once)</h3>
 <p>You need <a href="https://pixi.sh/latest/">pixi</a>. It installs R and every package xTMB needs, so you don't have to set up R yourself.</p>
 <pre><code class="language-bash"># 1. install pixi (macOS / Linux; see pixi.sh for Windows)
 curl -fsSL https://pixi.sh/install.sh | bash
@@ -176,7 +182,7 @@ pixi install
 <p>On Windows, pixi installs everything except the two Bioconductor packages, because conda has no Windows builds of them. CSV/TSV input works as normal. For SE/MAE input, run this once in R:
 <code>BiocManager::install(c("SummarizedExperiment", "MultiAssayExperiment"))</code></p>
 </div>
-<h2 id="2-check-the-installation-optional">2. Check the installation (optional)</h2>
+<h3 id="2-check-the-installation-optional">2. Check the installation (optional)</h3>
 <p>This makes sure xTMB gives the right answers on your computer, before you use it on your own data.</p>
 <pre><code class="language-bash">pixi run check-install
 </code></pre>
@@ -186,7 +192,7 @@ pixi install
 ✔ Example data gives the expected scores: 20/20 samples   PASS
 </code></pre>
 <p>This only tests your installation, not your data. Run it once after installing. If it says <strong>FAIL</strong>, see <a href="#15-common-problems">Common problems</a>.</p>
-<h2 id="3-try-it-on-the-example-data">3. Try it on the example data</h2>
+<h3 id="3-try-it-on-the-example-data">3. Try it on the example data</h3>
 <p>xTMB comes with example data: 20 TCGA tumours (10 melanoma, 10 bladder) with their DNA TMB. Run it in the format closest to your own data. These are the same commands you will use later, with your own file names.</p>
 <p><strong>CSV table + sample sheet</strong> (most common):</p>
 <pre><code class="language-bash">pixi run predict --input inst/extdata/xtmb_example_expr.csv.gz --clin inst/extdata/xtmb_example_clin.csv
@@ -197,8 +203,8 @@ pixi run predict --input inst/extdata/xtmb_example_mae.rds
 </code></pre>
 <p>Results go to <code>data/results/xtmb_score/xtmb_example/&lt;date-time&gt;/</code>. <a href="#6-your-results">Section 6</a> explains each file.</p>
 <hr />
-<h2 id="4-prepare-your-files">4. Prepare your files</h2>
-<h3 id="file-1-expression-data-required">File 1: expression data (required)</h3>
+<h3 id="4-prepare-your-files">4. Prepare your files</h3>
+<h4 id="file-1-expression-data-required">File 1: expression data (required)</h4>
 <p><strong>Formats</strong></p>
 <table>
 <thead>
@@ -231,7 +237,7 @@ EGFR,5.2,0.9,44.0
 <p class="admonition-title">Tip</p>
 <p>Compute TPM over the <em>full</em> transcriptome before removing any genes.</p>
 </div>
-<h3 id="file-2-clinical-data">File 2: clinical data</h3>
+<h4 id="file-2-clinical-data">File 2: clinical data</h4>
 <p>One row per sample, with column names from the <a href="https://github.com/bhklab/mar40-data-harmonization/blob/main/docs/data_dictionary.md">data harmonization standard</a>. Please include all the columns below, with <code>NA</code> for unknown values. <strong><code>sampleid</code> is the most important:</strong> it must match the expression column names exactly. A template is in <code>inst/extdata/clin_template.csv</code>.</p>
 <table>
 <thead>
@@ -336,7 +342,7 @@ EGFR,5.2,0.9,44.0
 </tbody>
 </table>
 <hr />
-<h2 id="5-run-xtmb">5. Run xTMB</h2>
+<h3 id="5-run-xtmb">5. Run xTMB</h3>
 <p>One command does everything, in this order:</p>
 <ol>
 <li>reads and checks your files</li>
@@ -345,14 +351,14 @@ EGFR,5.2,0.9,44.0
 <li>if <code>dna_tmb</code> is given, compares xTMB with DNA TMB</li>
 <li>if response / OS / PFS are given, tests xTMB against them, optionally next to IO signatures: see <a href="#part-2-io-analysis">Part 2</a></li>
 </ol>
-<h3 id="a-csv-or-tsv-table">A. CSV or TSV table</h3>
+<h4 id="a-csv-or-tsv-table">A. CSV or TSV table</h4>
 <pre><code class="language-bash"># scores only
 pixi run predict --input myStudy_expr.csv
 
 # scores + comparison with DNA TMB
 pixi run predict --input myStudy_expr.csv --clin myStudy_clin.csv
 </code></pre>
-<h3 id="b-summarizedexperiment-or-multiassayexperiment-rds-or-rda">B. SummarizedExperiment or MultiAssayExperiment (<code>.rds</code> or <code>.rda</code>)</h3>
+<h4 id="b-summarizedexperiment-or-multiassayexperiment-rds-or-rda">B. SummarizedExperiment or MultiAssayExperiment (<code>.rds</code> or <code>.rda</code>)</h4>
 <p>Clinical data are read from <code>colData</code>, so no <code>--clin</code> is needed.</p>
 <pre><code class="language-bash"># SummarizedExperiment: assay &quot;expr&quot;
 pixi run predict --input myStudy_SE.rds
@@ -362,13 +368,13 @@ pixi run predict --input myStudy_SE.rds --assay gene_expression    # assay with 
 pixi run predict --input myStudy_MAE.rds
 pixi run predict --input myStudy_MAE.rds --experiment rnaseq --assay gene_expression    # other names
 </code></pre>
-<h3 id="several-studies">Several studies</h3>
+<h4 id="several-studies">Several studies</h4>
 <p>Give a folder instead of a file. xTMB runs every cohort in it, pools all studies at the end and prints one summary table:</p>
 <pre><code class="language-bash">pixi run predict --input my_cohorts/
 pixi run predict --input my_cohorts/ --cohorts ICB_Riaz,ICB_Gide   # only some
 </code></pre>
 <p>The folder can hold <code>.rds</code> / <code>.rda</code> files (SE or MAE) and CSV/TSV tables; a table <code>&lt;name&gt;_expr.csv</code> uses <code>&lt;name&gt;_clin.csv</code> next to it as its sample sheet. If one cohort fails, the others still run and the summary says which one failed.</p>
-<h3 id="all-options">All options</h3>
+<h4 id="all-options">All options</h4>
 <table>
 <thead>
 <tr>
@@ -426,7 +432,7 @@ pixi run predict --input my_cohorts/ --cohorts ICB_Riaz,ICB_Gide   # only some
 </tbody>
 </table>
 <hr />
-<h2 id="6-your-results">6. Your results</h2>
+<h3 id="6-your-results">6. Your results</h3>
 <p>Each run writes a new <code>&lt;date-time&gt;/</code> folder, so earlier results are never overwritten. No expression data is copied into the results, so they are safe to share.</p>
 <pre><code>data/results/
 ├── xtmb_score/&lt;cohort&gt;/&lt;date-time&gt;/                  # one folder per cohort (Part 1)
@@ -451,7 +457,7 @@ pixi run predict --input my_cohorts/ --cohorts ICB_Riaz,ICB_Gide   # only some
         └── studies_used.txt                          # the studies that were pooled
 </code></pre>
 <p>The rest of this section explains the <code>xtmb_score/</code> files.</p>
-<h3 id="cohort_xtmb_scorecsv"><code>&lt;cohort&gt;_xTMB_score.csv</code></h3>
+<h4 id="cohort_xtmb_scorecsv"><code>&lt;cohort&gt;_xTMB_score.csv</code></h4>
 <table>
 <thead>
 <tr>
@@ -488,9 +494,9 @@ pixi run predict --input my_cohorts/ --cohorts ICB_Riaz,ICB_Gide   # only some
 <li><strong><code>weight_coverage_pct</code></strong>: how much of the model your data covers, weighted by gene importance. This matters more than the plain gene count.</li>
 <li><strong><code>coverage_flag</code></strong>: <code>OK</code> (≥ 90%), <code>WARN</code> (70–90%: use with care), <code>FAIL</code> (&lt; 70%: don't trust the score).</li>
 </ul>
-<h3 id="cohort_missing_genescsv"><code>&lt;cohort&gt;_missing_genes.csv</code></h3>
+<h4 id="cohort_missing_genescsv"><code>&lt;cohort&gt;_missing_genes.csv</code></h4>
 <p>Model genes that were not found in the input, most important first. A long list usually means a filtered gene list or a gene ID mismatch.</p>
-<h3 id="cohort_vs_dna_tmbcsv-with-dna-tmb"><code>&lt;cohort&gt;_vs_DNA_TMB.csv</code> (with DNA TMB)</h3>
+<h4 id="cohort_vs_dna_tmbcsv-with-dna-tmb"><code>&lt;cohort&gt;_vs_DNA_TMB.csv</code> (with DNA TMB)</h4>
 <p>Everything is computed separately for each TMB assay, because different DNA tests give different mut/Mb for the same tumour.</p>
 <p><strong>Rows</strong></p>
 <table>
@@ -603,7 +609,7 @@ pixi run predict --input my_cohorts/ --cohorts ICB_Riaz,ICB_Gide   # only some
 </tbody>
 </table>
 <p>This example is small (10 tumours per cancer type, 2 TMB-high per cancer type by the top-20% definition): it shows the output, not the accuracy of the model.</p>
-<h3 id="run_infojson"><code>run_info.json</code></h3>
+<h4 id="run_infojson"><code>run_info.json</code></h4>
 <p>Everything needed to repeat the run, for example:</p>
 <table>
 <thead>
@@ -624,7 +630,7 @@ pixi run predict --input my_cohorts/ --cohorts ICB_Riaz,ICB_Gide   # only some
 </tbody>
 </table>
 <hr />
-<h2 id="7-use-it-from-r-without-pixi">7. Use it from R (without pixi)</h2>
+<h3 id="7-use-it-from-r-without-pixi">7. Use it from R (without pixi)</h3>
 <p>If you already work in R, you can call the functions directly:</p>
 <pre><code class="language-r">remotes::install_github(&quot;bhklab/xtmb&quot;)
 library(xtmb)
@@ -674,7 +680,7 @@ val$summary
 <hr />
 <h2 id="part-2-io-analysis">Part 2. IO analysis</h2>
 <p>When the sample sheet has immunotherapy outcomes, <code>pixi run predict</code> also tests whether xTMB is associated with response and survival. Models, settings and output columns are the same as in <a href="https://github.com/bhklab/PredictioR">PredictioR</a>, so xTMB can be compared directly with DNA TMB and with published IO signatures.</p>
-<h2 id="8-overview">8. Overview</h2>
+<h3 id="8-overview">8. Overview</h3>
 <table>
 <thead>
 <tr>
@@ -720,9 +726,9 @@ val$summary
 ── Done ────────────────────────────────────────────────────
 </code></pre>
 <hr />
-<h2 id="9-prepare-outcome-data">9. Prepare outcome data</h2>
+<h3 id="9-prepare-outcome-data">9. Prepare outcome data</h3>
 <p>Expression input is the same as in Part 1; see <a href="#4-prepare-your-files">section 4</a>. Column names follow the <a href="https://github.com/bhklab/mar40-data-harmonization">data harmonization standard</a>, which uses the same outcome names as PredictioR.</p>
-<h3 id="outcome-columns">Outcome columns</h3>
+<h4 id="outcome-columns">Outcome columns</h4>
 <table>
 <thead>
 <tr>
@@ -782,7 +788,7 @@ val$summary
 <li><strong>Missing cancer type or treatment</strong> gives <code>unknown</code> in the study name, e.g. <code>ICB_Riaz__Melanoma__unknown</code>.</li>
 <li><strong>Coverage FAIL samples are left out</strong> of the xTMB tests (their score is not reliable); they still count for DNA TMB and the signatures. Use <code>keep_fail = TRUE</code> in R to keep them.</li>
 </ul>
-<h3 id="signatures-step-3">Signatures (step 3)</h3>
+<h4 id="signatures-step-3">Signatures (step 3)</h4>
 <p>Signatures are in <a href="https://github.com/bhklab/PredictioR">PredictioR</a> format. The curated PredictIO set (55 IO signatures) is downloaded from <a href="https://github.com/bhklab/SignatureSets">bhklab/SignatureSets</a>, pinned to the version used for the validation:</p>
 <pre><code class="language-bash">pixi run get-signatures      # once: saves data/procdata/signatures/ and data/procdata/signature_information.csv
 </code></pre>
@@ -807,8 +813,8 @@ val$summary
 </table>
 <p>Signatures are scored on log2(TPM + 1).</p>
 <hr />
-<h2 id="10-run">10. Run</h2>
-<h3 id="everything-in-one-command">Everything in one command</h3>
+<h3 id="10-run">10. Run</h3>
+<h4 id="everything-in-one-command">Everything in one command</h4>
 <p>Put the cohorts in <code>data/procdata/icb/</code> (this folder is not in git), or give their folder with <code>--input</code>. The signatures are downloaded on the first run.</p>
 <pre><code class="language-bash">pixi run xtmb_analysis                                               # every cohort in data/procdata/icb/
 pixi run xtmb_analysis --cohorts ICB_Riaz,ICB_Gide,ICB_Damrauer      # only these (example, a few minutes)
@@ -823,7 +829,7 @@ pixi run xtmb_analysis --input /path/to/your/cohorts                 # cohorts s
 ✔ All 3 cohorts done in 34 s.
 </code></pre>
 <p>If the signatures cannot be downloaded (no internet), step 3 is skipped and the rest still runs. The same works on any folder: <code>pixi run predict --input &lt;folder&gt; --sig_dir data/procdata/signatures/ --sig_info data/procdata/signature_information.csv</code>.</p>
-<h3 id="one-cohort">One cohort</h3>
+<h4 id="one-cohort">One cohort</h4>
 <pre><code class="language-bash"># steps 1-2
 pixi run predict --input ICB_myStudy.rda
 
@@ -843,7 +849,7 @@ sig &lt;- xtmb_signature_scores(xtmb_read_input(&quot;ICB_myStudy.rda&quot;), &q
 io  &lt;- xtmb_io_association(res, study = &quot;ICB_myStudy&quot;, sig_scores = sig)
 io$os; io$pfs; io$response
 </code></pre>
-<h3 id="try-it-on-example-data">Try it on example data</h3>
+<h4 id="try-it-on-example-data">Try it on example data</h4>
 <p>Two public ICB cohorts from <a href="https://www.orcestra.ca/clinical_icb">ORCESTRA clinical ICB</a> ship with xTMB in <code>inst/extdata/icb_example/</code>, one in each input format:</p>
 <table>
 <thead>
@@ -881,7 +887,7 @@ pixi run xtmb_analysis --input inst/extdata/icb_example --cohorts ICB_Cloughesy
 </code></pre>
 <p>The folder run does every step, including signatures, the combination analysis and pooling, in a few minutes. The files hold the original values, so the results are identical to those from the full ORCESTRA files. They are built by <code>workflow/scripts/make_example_icb.R</code>.</p>
 <hr />
-<h2 id="11-outputs">11. Outputs</h2>
+<h3 id="11-outputs">11. Outputs</h3>
 <p>One folder per study. A study is one cohort, cancer type and treatment, so one cohort can give several studies. The files in each folder are listed in the tree in <a href="#6-your-results">section 6</a>.</p>
 <p>Characters other than letters, digits and <code>. _ + -</code> in a study name become <code>-</code> in its folder name (for example <code>PD-1/PD-L1</code> → <code>PD-1-PD-L1</code>).</p>
 <p>Results for all studies together are in <code>data/results/io_analysis/pooled/</code> (<a href="#12-compare-studies-xtmb-vs-dna-tmb-vs-signatures">section 12</a>).</p>
@@ -933,7 +939,7 @@ pixi run xtmb_analysis --input inst/extdata/icb_example --cohorts ICB_Cloughesy
 <p><strong>Scale.</strong> xTMB and DNA TMB are both ranked 0–1 within the study (0 = lowest patient, 1 = highest). A study has one cancer type, so this is the rank within cancer type that xTMB was trained to predict, and the <code>xTMB</code> and <code>DNA_TMB</code> coefficients are on the same scale. Signatures have their own scales: for a fair comparison across features use <code>compare-io</code>, which standardizes everything.</p>
 <p><strong>Same samples.</strong> If only some samples have DNA TMB, xTMB is tested twice: on all samples (<code>xTMB</code>) and on the samples with DNA TMB (<code>xTMB_DNA_samples</code>). Compare <code>xTMB_DNA_samples</code> with <code>DNA_TMB</code>.</p>
 <hr />
-<h2 id="12-compare-studies-xtmb-vs-dna-tmb-vs-signatures">12. Compare studies: xTMB vs DNA TMB vs signatures</h2>
+<h3 id="12-compare-studies-xtmb-vs-dna-tmb-vs-signatures">12. Compare studies: xTMB vs DNA TMB vs signatures</h3>
 <p>After running several studies, combine them:</p>
 <pre><code class="language-bash">pixi run compare-io                                    # latest run of each study in data/results/io_analysis/
 pixi run compare-io --features &quot;data/results/io_analysis/ICB_*/*/IO_features.csv&quot;   # pick the files yourself
@@ -1001,7 +1007,7 @@ pixi run compare-io --features &quot;data/results/io_analysis/ICB_*/*/IO_feature
 <li><strong>Combination</strong> (response only): the combined score is the sum of the within-study z-scores of xTMB and the signature, with equal weights. Signatures are first oriented by their published direction (<code>association</code> in <code>signature_information.csv</code>: resistance signatures are negated), so that a higher value always means response. Nothing is fitted, so the AUCs carry no in-sample optimism. The combination tables need the signature information (<code>--sig_info</code>, default <code>data/procdata/signature_information.csv</code>).</li>
 </ul>
 <hr />
-<h2 id="13-analyses-performed">13. Analyses performed</h2>
+<h3 id="13-analyses-performed">13. Analyses performed</h3>
 <p>Per study, the models copy PredictioR (<code>geneSigSurvCont</code>, <code>geneSigLogReg</code>); the test suite checks that the numbers are identical.</p>
 <table>
 <thead>
@@ -1031,7 +1037,7 @@ pixi run compare-io --features &quot;data/results/io_analysis/ICB_*/*/IO_feature
 </table>
 <p>Signature scores (step 3) are computed by the PredictioR functions (<code>geneSigGSVA</code>, <code>geneSigssGSEA</code>, <code>geneSigMean</code>, and the signature-specific ones): genes missing in more than 50% of samples removed; at least 80% of a signature's genes present; at least 15 samples.</p>
 <hr />
-<h2 id="14-install-for-signatures">14. Install for signatures</h2>
+<h3 id="14-install-for-signatures">14. Install for signatures</h3>
 <p>Step 3 needs PredictioR and GSVA. pixi sets up both:</p>
 <table>
 <thead>
@@ -1078,7 +1084,7 @@ pixi run compare-io --features &quot;data/results/io_analysis/ICB_*/*/IO_feature
 </div>
 <hr />
 <h2 id="help">Help</h2>
-<h2 id="15-common-problems">15. Common problems</h2>
+<h3 id="15-common-problems">15. Common problems</h3>
 <p>xTMB stops with a message when the input can't be scored (file missing or unknown type, non-numeric values, missing or duplicate sample IDs, sample sheet not matching). It warns but continues when more than 10% of values are missing, fewer than 1,000 genes are given, or fewer than half of the model genes are found.</p>
 <table>
 <thead>
@@ -1118,7 +1124,7 @@ pixi run compare-io --features &quot;data/results/io_analysis/ICB_*/*/IO_feature
 </tr>
 </tbody>
 </table>
-<h2 id="16-not-supported-yet">16. Not supported yet</h2>
+<h3 id="16-not-supported-yet">16. Not supported yet</h3>
 <table>
 <thead>
 <tr>
@@ -1141,7 +1147,7 @@ pixi run compare-io --features &quot;data/results/io_analysis/ICB_*/*/IO_feature
 </tr>
 </tbody>
 </table>
-<h3 id="predictior-reference">PredictioR reference</h3>
+<h4 id="predictior-reference">PredictioR reference</h4>
 <p>PredictioR: <a href="https://github.com/bhklab/PredictioR">github.com/bhklab/PredictioR</a> · Leveraging big data of immune checkpoint blockade response identifies novel potential targets (<a href="https://pubmed.ncbi.nlm.nih.gov/36055464/">PMID 36055464</a>)</p>
 <p><strong>Contact:</strong> Nasim Bondar Sahebi, <a href="mailto:nasim.bondarsahebi@uhn.ca">nasim.bondarsahebi@uhn.ca</a></p>
               
@@ -1191,5 +1197,5 @@ pixi run compare-io --features &quot;data/results/io_analysis/ICB_*/*/IO_feature
 
 <!--
 MkDocs version : 1.6.1
-Build Date UTC : 2026-12-08 21:38:19.976177+00:00
+Build Date UTC : 2026-12-08 21:40:30.090573+00:00
 -->
