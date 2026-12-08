@@ -112,21 +112,19 @@ Results are saved in `data/results/`, with a new `<date-time>/` folder for each 
 
 ```
 data/results/
-├── xtmb_score/ICB_Damrauer/2026-12-08_12-58-13/
+├── xtmb_score/ICB_Damrauer/<date-time>/
 │   ├── ICB_Damrauer_xTMB_score.csv        xTMB score per sample
-│   ├── ICB_Damrauer_vs_DNA_TMB.csv        xTMB vs DNA TMB: rho, AUC, AUPR
-│   ├── ICB_Damrauer_vs_DNA_TMB.pdf        plot of xTMB vs DNA TMB
-│   ├── ICB_Damrauer_missing_genes.csv     model genes not found in the data
-│   └── run_info.json                      input, options and versions
+│   ├── ICB_Damrauer_vs_DNA_TMB.csv/.pdf   agreement with DNA TMB (table, plot)
+│   ├── ICB_Damrauer_missing_genes.csv     model genes not in the data
+│   └── run_info.json                      settings and versions used
 └── io_analysis/
-    ├── ICB_Damrauer__Bladder__PD-1-PD-L1/2026-12-08_12-58-13/
-    │   ├── Response_association.csv       xTMB, DNA TMB and signatures vs response
-    │   ├── OS_association.csv             the same vs overall survival
-    │   ├── PFS_association.csv            the same vs progression-free survival
-    │   ├── IO_features.csv                one row per patient: outcomes and every score
-    │   ├── signature_scores.csv           signature scores per sample
-    │   └── run_info.json
-    └── pooled/<date-time>/                all studies together (ranking.csv, combination.csv, ...)
+    ├── ICB_Damrauer__Bladder__PD-1-PD-L1/<date-time>/
+    │   ├── Response_association.csv       response vs xTMB, DNA TMB, signatures
+    │   ├── OS_association.csv             overall survival, the same
+    │   ├── PFS_association.csv            progression-free survival, the same
+    │   ├── IO_features.csv                all scores and outcomes per patient
+    │   └── signature_scores.csv           signature scores per sample
+    └── pooled/<date-time>/                all studies together
 ```
 
 See [Outputs](https://bhklab.github.io/xtmb/#11-outputs) for every file and column.
