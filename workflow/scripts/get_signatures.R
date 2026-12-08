@@ -1,19 +1,19 @@
 #!/usr/bin/env Rscript
 # Download the PredictIO signature set used by `pixi run xtmb_analysis` into
-# data/rawdata/. Runs before `xtmb_analysis` and skips what is already there, so
+# data/procdata/. Runs before `xtmb_analysis` and skips what is already there, so
 # users only have to provide the ICB cohorts.
 #
-#   data/rawdata/signatures/                one .rda per signature
-#   data/rawdata/signature_information.csv  signature name and scoring method
+#   data/procdata/signatures/                one .rda per signature
+#   data/procdata/signature_information.csv  signature name and scoring method
 #
 # Source: https://github.com/bhklab/SignatureSets, pinned to the commit the
 # validation was run with, so every user scores the same signatures.
 
 signaturesets_commit <- "58c2a1f6a7632f3387c4eab2cabd6556585dff05"
 
-raw <- file.path("data", "rawdata")
-sig_dir <- file.path(raw, "signatures")
-sig_info <- file.path(raw, "signature_information.csv")
+data_dir <- file.path("data", "procdata")
+sig_dir <- file.path(data_dir, "signatures")
+sig_info <- file.path(data_dir, "signature_information.csv")
 
 need_dir <- !dir.exists(sig_dir)
 need_info <- !file.exists(sig_info)
@@ -38,7 +38,7 @@ if (!ok) {
 }
 
 src <- file.path(tmp, paste0("SignatureSets-", signaturesets_commit))
-dir.create(raw, showWarnings = FALSE, recursive = TRUE)
+dir.create(data_dir, showWarnings = FALSE, recursive = TRUE)
 if (need_dir) {
   dir.create(sig_dir)
   invisible(file.copy(list.files(file.path(src, "data"), full.names = TRUE), sig_dir))
