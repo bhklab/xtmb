@@ -38,9 +38,19 @@ pixi install
 pixi run check-install       # should print PASS
 ```
 
+### Try it on the example data
+
+Two public ICB cohorts ship with xTMB, one in each input format: ICB_Damrauer (bladder, `.rds`) and ICB_Cloughesy (brain, two CSV files). They run the whole analysis in a few minutes, with the same results as the full ORCESTRA files:
+
+```bash
+pixi run xtmb_analysis --input inst/extdata/icb_example
+```
+
+The files in `inst/extdata/icb_example/` also show what your own cohorts should look like.
+
 ### Step 2. Add your ICB cohorts
 
-Put them in `data/rawdata/icb/`, in either format:
+Put them in `data/procdata/icb/`, in either format:
 
 - **One file per cohort:** a SummarizedExperiment or MultiAssayExperiment (`.rds` / `.rda`), or
 - **Two CSV files per cohort:** `<cohort>_expr.csv` and `<cohort>_clin.csv`
@@ -73,7 +83,7 @@ Use `NA` for unknown values. A template is in `inst/extdata/clin_template.csv`. 
 A cohort's name is its file name without the extension; for a CSV pair, it is the shared prefix.
 
 ```
-data/rawdata/icb/
+data/procdata/icb/
 ├── ICB_Riaz.rds              cohort "ICB_Riaz"
 ├── ICB_myStudy_expr.csv      cohort "ICB_myStudy"
 └── ICB_myStudy_clin.csv
@@ -91,7 +101,7 @@ Check that the summary table at the end shows `done` for the cohort.
 **Then run every cohort**, which also pools all studies:
 
 ```bash
-pixi run xtmb_analysis                             # every cohort in data/rawdata/icb/
+pixi run xtmb_analysis                             # every cohort in data/procdata/icb/
 pixi run xtmb_analysis --cohorts ICB_Riaz,ICB_myStudy   # or only the cohorts you list
 pixi run xtmb_analysis --input /path/to/cohorts    # cohorts stored in another folder
 ```
