@@ -33,7 +33,7 @@ nav:
 
 theme:
     name: readthedocs
-    navigation_depth: 2                 # sidebar lists the numbered sections, not their sub-headings
+    navigation_depth: 3                 # sidebar: parts, then their numbered sections
 
 markdown_extensions:
     - admonition                        # renders the !!! note / tip / warning boxes

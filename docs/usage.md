@@ -25,7 +25,7 @@ The guide has two parts:
 
 ## Part 1. xTMB score
 
-## 1. Install (once)
+### 1. Install (once)
 
 You need [pixi](https://pixi.sh/latest/). It installs R and every package xTMB needs, so you don't have to set up R yourself.
 
@@ -47,7 +47,7 @@ Works on Linux, macOS and Windows.
     On Windows, pixi installs everything except the two Bioconductor packages, because conda has no Windows builds of them. CSV/TSV input works as normal. For SE/MAE input, run this once in R:
     `BiocManager::install(c("SummarizedExperiment", "MultiAssayExperiment"))`
 
-## 2. Check the installation (optional)
+### 2. Check the installation (optional)
 
 This makes sure xTMB gives the right answers on your computer, before you use it on your own data.
 
@@ -65,7 +65,7 @@ xTMB comes with 20 example tumours whose correct scores are already known. This 
 
 This only tests your installation, not your data. Run it once after installing. If it says **FAIL**, see [Common problems](#15-common-problems).
 
-## 3. Try it on the example data
+### 3. Try it on the example data
 
 xTMB comes with example data: 20 TCGA tumours (10 melanoma, 10 bladder) with their DNA TMB. Run it in the format closest to your own data. These are the same commands you will use later, with your own file names.
 
@@ -86,9 +86,9 @@ Results go to `data/results/xtmb_score/xtmb_example/<date-time>/`. [Section 6](#
 
 ---
 
-## 4. Prepare your files
+### 4. Prepare your files
 
-### File 1: expression data (required)
+#### File 1: expression data (required)
 
 **Formats**
 
@@ -115,7 +115,7 @@ EGFR,5.2,0.9,44.0
 !!! tip
     Compute TPM over the *full* transcriptome before removing any genes.
 
-### File 2: clinical data
+#### File 2: clinical data
 
 One row per sample, with column names from the [data harmonization standard](https://github.com/bhklab/mar40-data-harmonization/blob/main/docs/data_dictionary.md). Please include all the columns below, with `NA` for unknown values. **`sampleid` is the most important:** it must match the expression column names exactly. A template is in `inst/extdata/clin_template.csv`.
 
@@ -139,7 +139,7 @@ One row per sample, with column names from the [data harmonization standard](htt
 
 ---
 
-## 5. Run xTMB
+### 5. Run xTMB
 
 One command does everything, in this order:
 
@@ -149,7 +149,7 @@ One command does everything, in this order:
 4. if `dna_tmb` is given, compares xTMB with DNA TMB
 5. if response / OS / PFS are given, tests xTMB against them, optionally next to IO signatures: see [Part 2](#part-2-io-analysis)
 
-### A. CSV or TSV table
+#### A. CSV or TSV table
 
 ```bash
 # scores only
@@ -159,7 +159,7 @@ pixi run predict --input myStudy_expr.csv
 pixi run predict --input myStudy_expr.csv --clin myStudy_clin.csv
 ```
 
-### B. SummarizedExperiment or MultiAssayExperiment (`.rds` or `.rda`)
+#### B. SummarizedExperiment or MultiAssayExperiment (`.rds` or `.rda`)
 
 Clinical data are read from `colData`, so no `--clin` is needed.
 
@@ -173,7 +173,7 @@ pixi run predict --input myStudy_MAE.rds
 pixi run predict --input myStudy_MAE.rds --experiment rnaseq --assay gene_expression    # other names
 ```
 
-### Several studies
+#### Several studies
 
 Give a folder instead of a file. xTMB runs every cohort in it, pools all studies at the end and prints one summary table:
 
@@ -184,7 +184,7 @@ pixi run predict --input my_cohorts/ --cohorts ICB_Riaz,ICB_Gide   # only some
 
 The folder can hold `.rds` / `.rda` files (SE or MAE) and CSV/TSV tables; a table `<name>_expr.csv` uses `<name>_clin.csv` next to it as its sample sheet. If one cohort fails, the others still run and the summary says which one failed.
 
-### All options
+#### All options
 
 | Option | Default | What it does |
 |---|---|---|
@@ -200,7 +200,7 @@ The folder can hold `.rds` / `.rda` files (SE or MAE) and CSV/TSV tables; a tabl
 
 ---
 
-## 6. Your results
+### 6. Your results
 
 Each run writes a new `<date-time>/` folder, so earlier results are never overwritten. No expression data is copied into the results, so they are safe to share.
 
@@ -230,7 +230,7 @@ data/results/
 
 The rest of this section explains the `xtmb_score/` files.
 
-### `<cohort>_xTMB_score.csv`
+#### `<cohort>_xTMB_score.csv`
 
 | sampleid | xtmb_score | xtmb_sd | gene_coverage_pct | weight_coverage_pct | coverage_flag |
 |---|---|---|---|---|---|
@@ -242,11 +242,11 @@ The rest of this section explains the `xtmb_score/` files.
 - **`weight_coverage_pct`**: how much of the model your data covers, weighted by gene importance. This matters more than the plain gene count.
 - **`coverage_flag`**: `OK` (≥ 90%), `WARN` (70–90%: use with care), `FAIL` (< 70%: don't trust the score).
 
-### `<cohort>_missing_genes.csv`
+#### `<cohort>_missing_genes.csv`
 
 Model genes that were not found in the input, most important first. A long list usually means a filtered gene list or a gene ID mismatch.
 
-### `<cohort>_vs_DNA_TMB.csv` (with DNA TMB)
+#### `<cohort>_vs_DNA_TMB.csv` (with DNA TMB)
 
 Everything is computed separately for each TMB assay, because different DNA tests give different mut/Mb for the same tumour.
 
@@ -286,7 +286,7 @@ Result on the bundled example data (20 TCGA tumours):
 
 This example is small (10 tumours per cancer type, 2 TMB-high per cancer type by the top-20% definition): it shows the output, not the accuracy of the model.
 
-### `run_info.json`
+#### `run_info.json`
 
 Everything needed to repeat the run, for example:
 
@@ -297,7 +297,7 @@ Everything needed to repeat the run, for example:
 
 ---
 
-## 7. Use it from R (without pixi)
+### 7. Use it from R (without pixi)
 
 If you already work in R, you can call the functions directly:
 
@@ -331,7 +331,7 @@ All exported functions:
 
 When the sample sheet has immunotherapy outcomes, `pixi run predict` also tests whether xTMB is associated with response and survival. Models, settings and output columns are the same as in [PredictioR](https://github.com/bhklab/PredictioR), so xTMB can be compared directly with DNA TMB and with published IO signatures.
 
-## 8. Overview
+### 8. Overview
 
 | Step | What it does | Needs |
 |---|---|---|
@@ -354,11 +354,11 @@ The terminal shows the same step names:
 
 ---
 
-## 9. Prepare outcome data
+### 9. Prepare outcome data
 
 Expression input is the same as in Part 1; see [section 4](#4-prepare-your-files). Column names follow the [data harmonization standard](https://github.com/bhklab/mar40-data-harmonization), which uses the same outcome names as PredictioR.
 
-### Outcome columns
+#### Outcome columns
 
 | Column | Values | Used for |
 |---|---|---|
@@ -379,7 +379,7 @@ Only the outcomes you have are tested.
 - **Missing cancer type or treatment** gives `unknown` in the study name, e.g. `ICB_Riaz__Melanoma__unknown`.
 - **Coverage FAIL samples are left out** of the xTMB tests (their score is not reliable); they still count for DNA TMB and the signatures. Use `keep_fail = TRUE` in R to keep them.
 
-### Signatures (step 3)
+#### Signatures (step 3)
 
 Signatures are in [PredictioR](https://github.com/bhklab/PredictioR) format. The curated PredictIO set (55 IO signatures) is downloaded from [bhklab/SignatureSets](https://github.com/bhklab/SignatureSets), pinned to the version used for the validation:
 
@@ -398,9 +398,9 @@ Signatures are scored on log2(TPM + 1).
 
 ---
 
-## 10. Run
+### 10. Run
 
-### Everything in one command
+#### Everything in one command
 
 Put the cohorts in `data/procdata/icb/` (this folder is not in git), or give their folder with `--input`. The signatures are downloaded on the first run.
 
@@ -423,7 +423,7 @@ For each cohort the terminal shows the steps below, then the pooled ranking and 
 
 If the signatures cannot be downloaded (no internet), step 3 is skipped and the rest still runs. The same works on any folder: `pixi run predict --input <folder> --sig_dir data/procdata/signatures/ --sig_info data/procdata/signature_information.csv`.
 
-### One cohort
+#### One cohort
 
 ```bash
 # steps 1-2
@@ -449,7 +449,7 @@ io  <- xtmb_io_association(res, study = "ICB_myStudy", sig_scores = sig)
 io$os; io$pfs; io$response
 ```
 
-### Try it on example data
+#### Try it on example data
 
 Two public ICB cohorts from [ORCESTRA clinical ICB](https://www.orcestra.ca/clinical_icb) ship with xTMB in `inst/extdata/icb_example/`, one in each input format:
 
@@ -475,7 +475,7 @@ The folder run does every step, including signatures, the combination analysis a
 
 ---
 
-## 11. Outputs
+### 11. Outputs
 
 One folder per study. A study is one cohort, cancer type and treatment, so one cohort can give several studies. The files in each folder are listed in the tree in [section 6](#6-your-results).
 
@@ -506,7 +506,7 @@ Each association table has the PredictioR columns:
 
 ---
 
-## 12. Compare studies: xTMB vs DNA TMB vs signatures
+### 12. Compare studies: xTMB vs DNA TMB vs signatures
 
 After running several studies, combine them:
 
@@ -535,7 +535,7 @@ Every feature is **z-scored within each study**, so `Coef` is per 1 standard dev
 
 ---
 
-## 13. Analyses performed
+### 13. Analyses performed
 
 Per study, the models copy PredictioR (`geneSigSurvCont`, `geneSigLogReg`); the test suite checks that the numbers are identical.
 
@@ -549,7 +549,7 @@ Signature scores (step 3) are computed by the PredictioR functions (`geneSigGSVA
 
 ---
 
-## 14. Install for signatures
+### 14. Install for signatures
 
 Step 3 needs PredictioR and GSVA. pixi sets up both:
 
@@ -570,7 +570,7 @@ Step 3 needs PredictioR and GSVA. pixi sets up both:
 
 ## Help
 
-## 15. Common problems
+### 15. Common problems
 
 xTMB stops with a message when the input can't be scored (file missing or unknown type, non-numeric values, missing or duplicate sample IDs, sample sheet not matching). It warns but continues when more than 10% of values are missing, fewer than 1,000 genes are given, or fewer than half of the model genes are found.
 
@@ -584,7 +584,7 @@ xTMB stops with a message when the input can't be scored (file missing or unknow
 | `SummarizedExperiment is not installed` (Windows) | Run `BiocManager::install(c("SummarizedExperiment", "MultiAssayExperiment"))` |
 | Installation check says `FAIL` | Run `pixi install` again. If it still fails, send the output of `pixi run check-install` to the contact below |
 
-## 16. Not supported yet
+### 16. Not supported yet
 
 | | Status |
 |---|---|
@@ -592,7 +592,7 @@ xTMB stops with a message when the input can't be scored (file missing or unknow
 | Output in mutations per Mb | By design: the score is a rank within cancer type |
 | Retraining on a new cohort | Planned for a later version |
 
-### PredictioR reference
+#### PredictioR reference
 
 PredictioR: [github.com/bhklab/PredictioR](https://github.com/bhklab/PredictioR) · Leveraging big data of immune checkpoint blockade response identifies novel potential targets ([PMID 36055464](https://pubmed.ncbi.nlm.nih.gov/36055464/))
 
