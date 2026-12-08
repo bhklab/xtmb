@@ -571,15 +571,15 @@ Step 3 needs PredictioR and GSVA. pixi sets up both:
 | Package | How pixi installs it |
 |---|---|
 | PredictioR | Not on conda, so it is installed from GitHub (a pinned, tested commit) the first time you run `pixi run predict`, `example` or `compare-io`. |
-| GSVA | Linux: installed with the environment (bioconda). macOS and Windows: installed with BiocManager on that same first run; tried once only. |
+| GSVA | Linux: installed with the environment (bioconda). Apple Silicon Macs: its dependencies come with the environment and GSVA itself is installed with BiocManager on that same first run. Windows and Intel Macs: installed with BiocManager on that first run; tried once only. |
 
 | Package | Needed for | Without it |
 |---|---|---|
 | PredictioR | all signatures | `--sig_dir` stops with a message; steps 1–2 still run |
 | GSVA | GSVA / ssGSEA signatures and IPRES_Hugo, IPSOV_Shen, PassON_Du, PredictIO_Bareche | those are skipped with a warning; the others are scored |
 
-!!! warning "GSVA on Apple Silicon Macs"
-    Bioconda builds GSVA for Linux only, so on a Mac it is compiled from source, which can fail in the pixi environment. If it does, xTMB says so once and does not retry (delete `.pixi/envs/default/lib/R/library/.xtmb_gsva_install_failed` to retry). Run step 3 on Linux (for example a cluster), where conda builds exist.
+!!! note "GSVA on Windows and Intel Macs"
+    Bioconda builds GSVA for Linux only. On Apple Silicon Macs, pixi installs the dependencies that do not compile there, so GSVA builds on the first run. On Windows and Intel Macs it is compiled from source, which can fail. If it does, xTMB says so once and does not retry (delete `.pixi/envs/default/lib/R/library/.xtmb_gsva_install_failed_v2` to retry). In that case, run step 3 on Linux or an Apple Silicon Mac to score every signature.
 
 ---
 
