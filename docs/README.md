@@ -52,7 +52,7 @@ Each takes a few minutes and gives the same results as the full ORCESTRA files. 
 
 ### Step 2. Add your ICB cohorts
 
-Each cohort needs two things: **gene expression** (log2(TPM + 1), TPM or raw counts) and **clinical data**. Put them in `data/procdata/icb/`, in one of these two formats. Cohorts in different formats can sit in the same folder.
+Each cohort needs two things: **gene expression** and **clinical data**. Put them in `data/procdata/icb/`, in one of these two formats. Cohorts in different formats can sit in the same folder.
 
 - **One file per cohort:** a SummarizedExperiment or a MultiAssayExperiment (`.rds` / `.rda`) that holds both. Example: `ICB_Damrauer.rds`
 - **Two CSV files per cohort:** `<cohort>_expr.csv` for the expression and `<cohort>_clin.csv` for the clinical data. The expression file may be gzipped (`.csv.gz`). Example: `ICB_Cloughesy_expr.csv.gz` and `ICB_Cloughesy_clin.csv`
@@ -61,7 +61,7 @@ Ready-to-use cohorts are available from [ORCESTRA](https://www.orcestra.ca/clini
 
 ### Step 3. Check the columns
 
-**Expression:** genes as rows (gene symbols such as `TP53` or Ensembl IDs, all genes), samples as columns. Values in log2(TPM + 1), TPM or raw counts.
+**Expression:** genes as rows (gene symbols such as `TP53` or Ensembl IDs, all genes), samples as columns. Values in log2(TPM + 1).
 
 In a SummarizedExperiment or MultiAssayExperiment, name the RNA-seq assay (or experiment) `expr`. The clinical data goes in `colData`.
 
