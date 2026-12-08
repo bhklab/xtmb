@@ -1078,7 +1078,7 @@ pixi run compare-io --features &quot;data/results/io_analysis/ICB_*/*/IO_feature
 </tr>
 <tr>
 <td>GSVA</td>
-<td>Linux: installed with the environment (bioconda). macOS and Windows: installed with BiocManager on that same first run; tried once only.</td>
+<td>Linux: installed with the environment (bioconda). Apple Silicon Macs: its dependencies come with the environment and GSVA itself is installed with BiocManager on that same first run. Windows and Intel Macs: installed with BiocManager on that first run; tried once only.</td>
 </tr>
 </tbody>
 </table>
@@ -1103,9 +1103,9 @@ pixi run compare-io --features &quot;data/results/io_analysis/ICB_*/*/IO_feature
 </tr>
 </tbody>
 </table>
-<div class="admonition warning">
-<p class="admonition-title">GSVA on Apple Silicon Macs</p>
-<p>Bioconda builds GSVA for Linux only, so on a Mac it is compiled from source, which can fail in the pixi environment. If it does, xTMB says so once and does not retry (delete <code>.pixi/envs/default/lib/R/library/.xtmb_gsva_install_failed</code> to retry). Run step 3 on Linux (for example a cluster), where conda builds exist.</p>
+<div class="admonition note">
+<p class="admonition-title">GSVA on Windows and Intel Macs</p>
+<p>Bioconda builds GSVA for Linux only. On Apple Silicon Macs, pixi installs the dependencies that do not compile there, so GSVA builds on the first run. On Windows and Intel Macs it is compiled from source, which can fail. If it does, xTMB says so once and does not retry (delete <code>.pixi/envs/default/lib/R/library/.xtmb_gsva_install_failed_v2</code> to retry). In that case, run step 3 on Linux or an Apple Silicon Mac to score every signature.</p>
 </div>
 <hr />
 <h1 id="help">Help</h1>
@@ -1226,5 +1226,5 @@ pixi run compare-io --features &quot;data/results/io_analysis/ICB_*/*/IO_feature
 
 <!--
 MkDocs version : 1.6.1
-Build Date UTC : 2026-12-08 16:36:41.514177+00:00
+Build Date UTC : 2026-12-08 16:41:10.109091+00:00
 -->
