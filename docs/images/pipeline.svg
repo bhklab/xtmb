@@ -6,14 +6,14 @@
   </defs>
   <rect width="1000" height="420" fill="#ffffff"/>
 
-  <text x="30" y="38" font-size="19" font-weight="600" fill="#1f1f1f">xTMB pipeline: from tumour RNA-seq to an immunotherapy biomarker</text>
+  <text x="30" y="38" font-size="19" font-weight="600" fill="#1f1f1f">xTMB validation pipeline: testing the pre-trained model in ICB cohorts</text>
   <text x="30" y="60" font-size="13" fill="#6b6b6b">pixi run xtmb_analysis</text>
 
   <!-- main row -->
   <g font-size="13" fill="#3a3a3a" text-anchor="middle">
     <rect x="30" y="85" width="200" height="105" rx="10" fill="#fff" stroke="#cfcfcf" stroke-width="1.5"/>
     <text x="130" y="112" font-size="15" font-weight="600" fill="#1f1f1f">Input</text>
-    <text x="130" y="136">MAE or CSV, one per cohort</text>
+    <text x="130" y="136">SE, MAE or CSV pair</text>
     <text x="130" y="155">log2(TPM + 1)</text>
     <text x="130" y="174">harmonized names</text>
 
