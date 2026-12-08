@@ -210,48 +210,12 @@ TP53,12.4,30.1,8.7
 EGFR,5.2,0.9,44.0
 ...
 </code></pre>
-<p><strong>Values.</strong> TPM or log2(TPM + 1) is preferred; raw counts also work. The scale is detected automatically; set it with <code>--values</code> if you know it. Everything is converted to log2(TPM + 1), the scale the model was trained on.</p>
-<table>
-<thead>
-<tr>
-<th>Scale</th>
-<th><code>--values</code></th>
-<th>Typical source</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>TPM</td>
-<td><code>tpm</code></td>
-<td>most RNA-seq pipelines</td>
-</tr>
-<tr>
-<td>Raw counts</td>
-<td><code>counts</code></td>
-<td>converted to TPM with the training gene lengths</td>
-</tr>
-<tr>
-<td>log2(TPM + 1)</td>
-<td><code>log2tpm</code></td>
-<td>TCGA / recount3</td>
-</tr>
-<tr>
-<td>log2(TPM + 0.001)</td>
-<td><code>log2tpm_pseudo0.001</code></td>
-<td>some public immunotherapy datasets</td>
-</tr>
-<tr>
-<td>ln(TPM + 1)</td>
-<td><code>ln_tpm</code></td>
-<td>Hartwig, PCAWG</td>
-</tr>
-</tbody>
-</table>
+<p><strong>Values.</strong> log2(TPM + 1), the scale the model was trained on.</p>
 <p><strong>Genes.</strong> Use HGNC gene symbols (<code>TP53</code>): the model and the signatures are defined on symbols. Provide <strong>all</strong> genes, not a filtered list. Duplicate genes are merged; genes the model does not use are ignored.</p>
 <p><strong>Samples.</strong> Tumour tissue from solid tumours only (blood cancers and normal tissue are not supported).</p>
 <div class="admonition tip">
 <p class="admonition-title">Tip</p>
-<p>Compute TPM over the <em>full</em> transcriptome before removing any genes. If TPM was computed on a filtered gene set, give raw counts instead and xTMB will compute TPM correctly.</p>
+<p>Compute TPM over the <em>full</em> transcriptome before removing any genes.</p>
 </div>
 <h3 id="file-2-sample-sheet-optional-needed-to-compare-with-dna-tmb">File 2: sample sheet (optional, needed to compare with DNA TMB)</h3>
 <p>One row per sample. Column names follow the same data harmonization standard as above; <code>dna_tmb</code>, <code>tmb_assay</code> and <code>msi_status</code> are xTMB additions (the standard has no TMB-value column). A template is in <code>inst/extdata/clin_template.csv</code>.</p>
@@ -348,8 +312,7 @@ EGFR,5.2,0.9,44.0
 <p>One command does everything, in this order:</p>
 <ol>
 <li>reads and checks your files</li>
-<li>detects the value scale and converts to log2(TPM + 1)</li>
-<li>matches gene IDs to the model genes</li>
+<li>matches genes to the model genes</li>
 <li>scores every sample with the 50 models and reports coverage</li>
 <li>if <code>dna_tmb</code> is given, compares xTMB with DNA TMB</li>
 <li>if response / OS / PFS are given, tests xTMB against them, optionally next to IO signatures: see <a href="#part-2-io-analysis">Part 2</a></li>
@@ -360,9 +323,6 @@ pixi run predict --input myStudy_expr.csv
 
 # scores + comparison with DNA TMB
 pixi run predict --input myStudy_expr.csv --clin myStudy_clin.csv
-
-# gzipped raw counts (detected automatically; --values forces it)
-pixi run predict --input myStudy_counts.tsv.gz --values counts
 </code></pre>
 <h3 id="b-summarizedexperiment-or-multiassayexperiment-rds-or-rda">B. SummarizedExperiment or MultiAssayExperiment (<code>.rds</code> or <code>.rda</code>)</h3>
 <p>Clinical data are read from <code>colData</code>, so no <code>--clin</code> is needed.</p>
@@ -409,11 +369,6 @@ pixi run predict --input my_cohorts/ --cohorts ICB_Riaz,ICB_Gide   # only some
 <td><code>--experiment</code></td>
 <td>detected</td>
 <td>which experiment inside an MAE</td>
-</tr>
-<tr>
-<td><code>--values</code></td>
-<td><code>auto</code></td>
-<td>value scale, see <a href="#file-1-expression-data-required">Values</a></td>
 </tr>
 <tr>
 <td><code>--study_id</code></td>
@@ -478,7 +433,7 @@ pixi run predict --input my_cohorts/ --cohorts ICB_Riaz,ICB_Gide   # only some
 </tbody>
 </table>
 <p>If your sample sheet has response or survival, the IO results go to a second folder, <code>data/results/io_analysis/</code>: see <a href="#11-outputs">section 11</a>.</p>
-<p>No expression data is copied into the results folder, so it is safe to share. <code>run_info.json</code> records everything needed to repeat the run, including what was done to the input:</p>
+<p>No expression data is copied into the results folder, so it is safe to share. <code>run_info.json</code> records everything needed to repeat the run:</p>
 <table>
 <thead>
 <tr>
@@ -488,20 +443,8 @@ pixi run predict --input my_cohorts/ --cohorts ICB_Riaz,ICB_Gide   # only some
 </thead>
 <tbody>
 <tr>
-<td><code>input_scale</code> → <code>scored_on</code></td>
-<td><code>log2(TPM + 0.001)</code> → <code>log2(TPM + 1)</code></td>
-</tr>
-<tr>
 <td><code>input_range</code>, <code>scored_range</code></td>
-<td>min, median and max of the values before and after conversion</td>
-</tr>
-<tr>
-<td><code>gene_ids_input</code> → <code>gene_ids_scored_on</code></td>
-<td><code>Ensembl IDs</code> → <code>gene symbols</code></td>
-</tr>
-<tr>
-<td><code>gene_id_examples</code></td>
-<td><code>ENSG00000000003.15 -&gt; TSPAN6</code></td>
+<td>min, median and max of the values</td>
 </tr>
 <tr>
 <td><code>n_model_genes_found</code></td>
@@ -843,7 +786,7 @@ val$summary
 </tr>
 </tbody>
 </table>
-<p>Signatures are scored on log2 TPM (TPM input is log2(TPM + 1)-transformed first; raw counts are not supported for signatures).</p>
+<p>Signatures are scored on log2(TPM + 1).</p>
 <hr />
 <h2 id="10-run">10. Run</h2>
 <h3 id="everything-in-one-command">Everything in one command</h3>
@@ -1175,10 +1118,6 @@ pixi run compare-io --features &quot;data/results/io_analysis/ICB_*/*/IO_feature
 <td>Add the column, spelled exactly as in the template</td>
 </tr>
 <tr>
-<td><code>Values appear log-transformed, but values is set to tpm</code></td>
-<td>Remove <code>--values</code>, or set it to the scale your data are in</td>
-</tr>
-<tr>
 <td><code>Fewer than half of the model genes were found</code></td>
 <td>Check that gene IDs are HGNC symbols</td>
 </tr>
@@ -1269,5 +1208,5 @@ pixi run compare-io --features &quot;data/results/io_analysis/ICB_*/*/IO_feature
 
 <!--
 MkDocs version : 1.6.1
-Build Date UTC : 2026-12-08 20:12:06.378977+00:00
+Build Date UTC : 2026-12-08 20:14:53.007617+00:00
 -->
