@@ -51,18 +51,20 @@ Ready-to-use cohorts are available from [ORCESTRA](https://www.orcestra.ca/clini
 
 **Expression:** genes as rows (gene symbols such as `TP53`, all genes), samples as columns. Values in log2(TPM + 1), TPM or raw counts.
 
-**Clinical data:** one row per sample. Only `sampleid` is required; add the others you have.
+**Clinical data:** one row per sample. Column names follow the [data harmonization standard](https://github.com/bhklab/mar40-data-harmonization). The table below lists the columns needed.
 
 | Column | Needed for | Values |
 |---|---|---|
-| `sampleid` | **required** | must match the expression column names exactly |
+| `sampleid` | matching samples | must match the expression column names exactly |
 | `cancer_type` | DNA TMB comparison, grouping into studies | OncoTree level 1, e.g. `Melanoma` |
 | `treatment` | grouping into studies | `PD-1/PD-L1`, `CTLA4`, `IO+combo`, ... |
 | `dna_tmb` | comparison with DNA TMB | mut/Mb |
-| `response` (or `recist`) | response | `R` / `NR` (or `CR`, `PR`, `SD`, `PD`) |
+| `response` | response | binary `R` / `NR` (see below) |
 | `survival_time_os`, `event_occurred_os` | overall survival | months; `1` = death, `0` = censored |
 | `survival_time_pfs`, `event_occurred_pfs` | progression-free survival | months; `1` = progression or death, `0` = censored |
 | `patientid`, `sample_timing` | keeping one sample per patient | `P01`; `Pre`, `On`, `Post` |
+
+**Binary response** follows the [binary-response rule](https://github.com/bhklab/mar40-data-harmonization/blob/main/docs/data_dictionary.md#binary-response) of the harmonization standard: complete or partial response (CR, PR) → `R`; progressive disease (PD) → `NR`; stable disease (SD) → `R` if progression-free for at least 6 months, `NR` if progression within 6 months.
 
 Use `NA` for unknown values. A template is in `inst/extdata/clin_template.csv`. See [Prepare your files](https://bhklab.github.io/xtmb/#4-prepare-your-files) and [Prepare outcome data](https://bhklab.github.io/xtmb/#9-prepare-outcome-data) for all rules.
 
