@@ -3,7 +3,7 @@
 #
 #   pixi run predict --input <expression file> [--clin <sample sheet>] [options]
 #   pixi run predict --input <folder of cohorts> [options]   every cohort, then pooled
-#   pixi run xtmb_analysis                                   the same on data/rawdata/icb/
+#   pixi run xtmb_analysis                                   the same on data/procdata/icb/
 #   pixi run check-install
 #
 # predict: read + check input -> 1. score -> 2. (if the sample sheet has dna_tmb)
@@ -35,12 +35,12 @@ Examples:
   # with response / OS / PFS in the sample sheet: also IO association,
   # next to the PredictIO signatures, scored with PredictioR
   # (github.com/bhklab/PredictioR; download once: pixi run get-signatures)
-  pixi run predict --input ICB_myStudy.rda --sig_dir data/rawdata/signatures \
-    --sig_info data/rawdata/signature_information.csv
+  pixi run predict --input ICB_myStudy.rda --sig_dir data/procdata/signatures \
+    --sig_info data/procdata/signature_information.csv
 
   # a folder: every cohort in it, then all studies pooled
-  pixi run predict --input icb_cohorts/ --sig_dir data/rawdata/signatures \
-    --sig_info data/rawdata/signature_information.csv
+  pixi run predict --input icb_cohorts/ --sig_dir data/procdata/signatures \
+    --sig_info data/procdata/signature_information.csv
 
 Results go to <out>/xtmb_score/<study_id>/<date-time>/ and, for IO, to
 <out>/io_analysis/<study_id>__<cancer>__<treatment>/<date-time>/ (default out: data/results).
@@ -457,7 +457,7 @@ main <- function() {
       make_option("--reference", type = "character", default = "xTMB",
                   help = "Feature compared with all others [default: %default]"),
       make_option("--sig_info", type = "character",
-                  default = "data/rawdata/signature_information.csv",
+                  default = "data/procdata/signature_information.csv",
                   help = "Signature directions, for the xTMB + signature combination [default: %default]"),
       make_option("--out", type = "character",
                   help = "Output folder [<results>/io_analysis/pooled]")))
@@ -472,7 +472,7 @@ main <- function() {
         "  pixi run predict --input <file> [--clin <file>]   score your data\n",
         "  pixi run predict --help                           all options + examples\n",
         "  pixi run check-install                            installation check\n",
-        "  pixi run xtmb_analysis                            score + IO analysis on every cohort in data/rawdata/icb/\n",
+        "  pixi run xtmb_analysis                            score + IO analysis on every cohort in data/procdata/icb/\n",
         "  pixi run compare-io                               compare xTMB with DNA TMB + signatures across studies\n", sep = "")
   }
 }
