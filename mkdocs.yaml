@@ -31,7 +31,9 @@ dev_addr: 127.0.0.1:8003
 nav:
   - How to use xTMB (score + IO analysis): index.md
 
-theme: readthedocs
+theme:
+    name: readthedocs
+    navigation_depth: 2                 # sidebar lists the numbered sections, not their sub-headings
 
 markdown_extensions:
     - admonition                        # renders the !!! note / tip / warning boxes

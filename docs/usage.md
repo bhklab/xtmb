@@ -23,7 +23,7 @@ The guide has two parts:
 
 ---
 
-# Part 1. xTMB score
+## Part 1. xTMB score
 
 ## 1. Install (once)
 
@@ -94,18 +94,8 @@ Results go to `data/results/xtmb_score/xtmb_example/<date-time>/`. [Section 6](#
 
 | Format | Details |
 |---|---|
-| CSV table | `.csv`, `.tsv` or `.txt`, optionally gzipped (`.gz`). First column = gene IDs, then one column per sample |
-| [SummarizedExperiment](https://bioconductor.org/packages/SummarizedExperiment/) or [MultiAssayExperiment](https://bioconductor.org/packages/MultiAssayExperiment/) | saved as `.rds` / `.rda`. The assay (and, for MAE, the RNA experiment) is picked by name, see [Assay and experiment names](#assay-and-experiment-names) |
-
-#### Assay and experiment names
-
-Follow the [data harmonization standard](https://github.com/bhklab/mar40-data-harmonization):
-
-| | Name / scale |
-|---|---|
-| Experiment (MAE) | `expr` |
-| Assay (SE / MAE) | `expr` |
-| Values | log2(TPM + 1) |
+| CSV table | `.csv`, `.tsv` or `.txt`, optionally gzipped (`.gz`). First column = gene symbols, then one column per sample |
+| [SummarizedExperiment](https://bioconductor.org/packages/SummarizedExperiment/) or [MultiAssayExperiment](https://bioconductor.org/packages/MultiAssayExperiment/) | saved as `.rds` / `.rda`. Name the RNA-seq assay (and, for MAE, the experiment) `expr`. The clinical data goes in `colData` |
 
 A CSV looks like this:
 
@@ -116,7 +106,7 @@ EGFR,5.2,0.9,44.0
 ...
 ```
 
-**Values.** log2(TPM + 1), the scale the model was trained on.
+**Values.** log2(TPM + 1), the scale the model was trained on. Please use this same normalization for every cohort, so that scores are comparable across cohorts and with ours.
 
 **Genes.** Use HGNC gene symbols (`TP53`): the model and the signatures are defined on symbols. Provide **all** genes, not a filtered list. Duplicate genes are merged; genes the model does not use are ignored.
 
@@ -125,31 +115,27 @@ EGFR,5.2,0.9,44.0
 !!! tip
     Compute TPM over the *full* transcriptome before removing any genes.
 
-### File 2: sample sheet (optional, needed to compare with DNA TMB)
+### File 2: clinical data
 
-One row per sample. Column names follow the same data harmonization standard as above; `dna_tmb`, `tmb_assay` and `msi_status` are xTMB additions (the standard has no TMB-value column). A template is in `inst/extdata/clin_template.csv`.
+One row per sample, with column names from the [data harmonization standard](https://github.com/bhklab/mar40-data-harmonization/blob/main/docs/data_dictionary.md). Please include all the columns below, with `NA` for unknown values. **`sampleid` is the most important:** it must match the expression column names exactly. A template is in `inst/extdata/clin_template.csv`.
 
-| Column | Needed? | Values / example |
-|---|---|---|
-| `sampleid` | **required** | `S01`, must match the expression column names exactly |
-| `cohort`, `patientid` | recommended | `myStudy`, `P01` |
-| `cancer_type` | to compare with DNA TMB | OncoTree level 1, e.g. `Melanoma` |
-| `dna_tmb` | to compare with DNA TMB | `12.3` (mut/Mb) |
-| `tmb_assay` | recommended | `FoundationOne CDx`, `WES` |
-| `msi_status` | where available | `MSS`, `MSI-H` |
-| `treatment` | where available | `PD-1/PD-L1`, `CTLA4`, `IO+combo`, `IO+chemo`, `IO+targeted` |
-| `regimen` | where available | `pembrolizumab` |
-| `sample_timing` | recommended | `Pre`, `On`, `Post` |
-| `sample_type`, `sample_source` | recommended | `tumour tissue, FFPE`; `Primary`, `Metastatic` |
-| `recist` | where available | `CR`, `PR`, `SD`, `PD`, `NE` |
-| `response` | where available | `R`, `NR` (binary-response rule of the harmonization standard) |
-| `survival_time_os`, `event_occurred_os` | where available | months; `1` = death, `0` = censored |
-| `survival_time_pfs`, `event_occurred_pfs` | where available | months; `1` = progression/death, `0` = censored |
-| `age`, `sex`, `stage` | where available | `64`, `F`, `IV` |
-
-Use `NA` for unknown values.
-
-For an SE or MAE, the sample sheet is its `colData`, so you don't need a separate file.
+| Column | Values / example | Used for | Standard |
+|---|---|---|---|
+| `sampleid` | `S01`, must match the expression column names exactly | matching samples | [core variables](https://github.com/bhklab/mar40-data-harmonization/blob/main/docs/data_dictionary.md#2-core-clinical-and-sample-variables) |
+| `cohort`, `patientid` | `myStudy`, `P01` | keeping one sample per patient | [core variables](https://github.com/bhklab/mar40-data-harmonization/blob/main/docs/data_dictionary.md#2-core-clinical-and-sample-variables) |
+| `cancer_type` | OncoTree level 1, e.g. `Melanoma` | DNA TMB comparison, grouping into studies | [core variables](https://github.com/bhklab/mar40-data-harmonization/blob/main/docs/data_dictionary.md#2-core-clinical-and-sample-variables) |
+| `dna_tmb` | `12.3` (mut/Mb) | DNA TMB comparison | not in the standard (xTMB addition) |
+| `tmb_assay` | `FoundationOne CDx`, `WES` | DNA TMB comparison, per assay | not in the standard (xTMB addition) |
+| `msi_status` | `MSS`, `MSI-H` | — | not in the standard (xTMB addition) |
+| `treatment` | `PD-1/PD-L1`, `CTLA4`, `IO+combo`, `IO+chemo`, `IO+targeted` | grouping into studies | [treatment categories](https://github.com/bhklab/mar40-data-harmonization/blob/main/docs/data_dictionary.md#treatment-categories) |
+| `regimen` | `pembrolizumab` | — | [core variables](https://github.com/bhklab/mar40-data-harmonization/blob/main/docs/data_dictionary.md#2-core-clinical-and-sample-variables) |
+| `sample_timing` | `Pre`, `On`, `Post` | choosing that sample (pre-treatment first) | [core variables](https://github.com/bhklab/mar40-data-harmonization/blob/main/docs/data_dictionary.md#2-core-clinical-and-sample-variables) |
+| `sample_type`, `sample_source` | `tumour tissue, FFPE`; `Primary`, `Metastatic` | — | [core variables](https://github.com/bhklab/mar40-data-harmonization/blob/main/docs/data_dictionary.md#2-core-clinical-and-sample-variables) |
+| `recist` | `CR`, `PR`, `SD`, `PD`, `NE` | response, when `response` is missing | [core variables](https://github.com/bhklab/mar40-data-harmonization/blob/main/docs/data_dictionary.md#2-core-clinical-and-sample-variables) |
+| `response` | `R`, `NR` | response test | [binary response](https://github.com/bhklab/mar40-data-harmonization/blob/main/docs/data_dictionary.md#binary-response) |
+| `survival_time_os`, `event_occurred_os` | months; `1` = death, `0` = censored | OS test | [survival](https://github.com/bhklab/mar40-data-harmonization/blob/main/docs/data_dictionary.md#survival) |
+| `survival_time_pfs`, `event_occurred_pfs` | months; `1` = progression/death, `0` = censored | PFS test | [survival](https://github.com/bhklab/mar40-data-harmonization/blob/main/docs/data_dictionary.md#survival) |
+| `age`, `sex`, `stage` | `64`, `F`, `IV` | — | [core variables](https://github.com/bhklab/mar40-data-harmonization/blob/main/docs/data_dictionary.md#2-core-clinical-and-sample-variables) |
 
 ---
 
@@ -216,30 +202,35 @@ The folder can hold `.rds` / `.rda` files (SE or MAE) and CSV/TSV tables; a tabl
 
 ## 6. Your results
 
-Each run saves its results in a new folder, named by the date and time it started, so earlier results are never overwritten:
+Each run writes a new `<date-time>/` folder, so earlier results are never overwritten. No expression data is copied into the results, so they are safe to share.
 
 ```
-data/results/xtmb_score/myStudy/2026-11-30_14-05-12/
+data/results/
+├── xtmb_score/<cohort>/<date-time>/                  # one folder per cohort (Part 1)
+│   ├── <cohort>_xTMB_score.csv                       # xTMB score per sample (start here)
+│   ├── <cohort>_missing_genes.csv                    # model genes not in the data
+│   ├── <cohort>_vs_DNA_TMB.csv/.pdf                  # agreement with DNA TMB (only with dna_tmb)
+│   └── run_info.json                                 # input, options and versions, to repeat the run
+└── io_analysis/                                      # only with response or survival (Part 2)
+    ├── <cohort>__<cancer>__<treatment>/<date-time>/  # one folder per study, see section 11
+    │   ├── Response_association.csv                  # response vs xTMB, DNA TMB, signatures
+    │   ├── OS_association.csv                        # overall survival, the same
+    │   ├── PFS_association.csv                       # progression-free survival, the same
+    │   ├── IO_features.csv                           # all scores and outcomes per patient
+    │   ├── signature_scores.csv                      # signature scores per sample
+    │   └── run_info.json
+    └── pooled/<date-time>/                           # all studies together, see section 12
+        ├── ranking.csv                               # xTMB's rank among all features
+        ├── head_to_head.csv                          # xTMB vs each signature
+        ├── correlation.csv                           # xTMB vs each signature, correlation
+        ├── combination.csv                           # AUC gain from adding xTMB to a signature
+        ├── all_associations.csv                      # every study's results in one table
+        └── studies_used.txt                          # the studies that were pooled
 ```
 
-| File | What it holds |
-|---|---|
-| `myStudy_xTMB_score.csv` | the xTMB score of every sample (**start here**) |
-| `myStudy_missing_genes.csv` | model genes missing from your data |
-| `myStudy_vs_DNA_TMB.csv` | how well xTMB agrees with DNA TMB (only with `dna_tmb`) |
-| `myStudy_vs_DNA_TMB.pdf` | plot of xTMB vs DNA TMB (only with `dna_tmb`) |
-| `run_info.json` | input, options and versions, to repeat the run |
+The rest of this section explains the `xtmb_score/` files.
 
-If your sample sheet has response or survival, the IO results go to a second folder, `data/results/io_analysis/`: see [section 11](#11-outputs).
-
-No expression data is copied into the results folder, so it is safe to share. `run_info.json` records everything needed to repeat the run:
-
-| Field | Example |
-|---|---|
-| `input_range`, `scored_range` | min, median and max of the values |
-| `n_model_genes_found` | `4033` of `n_model_genes` `4051` |
-
-### Reading `myStudy_xTMB_score.csv`
+### `<cohort>_xTMB_score.csv`
 
 | sampleid | xtmb_score | xtmb_sd | gene_coverage_pct | weight_coverage_pct | coverage_flag |
 |---|---|---|---|---|---|
@@ -251,11 +242,11 @@ No expression data is copied into the results folder, so it is safe to share. `r
 - **`weight_coverage_pct`**: how much of the model your data covers, weighted by gene importance. This matters more than the plain gene count.
 - **`coverage_flag`**: `OK` (≥ 90%), `WARN` (70–90%: use with care), `FAIL` (< 70%: don't trust the score).
 
-### Reading `myStudy_missing_genes.csv`
+### `<cohort>_missing_genes.csv`
 
 Model genes that were not found in the input, most important first. A long list usually means a filtered gene list or a gene ID mismatch.
 
-### Reading `myStudy_vs_DNA_TMB.csv` (with DNA TMB)
+### `<cohort>_vs_DNA_TMB.csv` (with DNA TMB)
 
 Everything is computed separately for each TMB assay, because different DNA tests give different mut/Mb for the same tumour.
 
@@ -295,6 +286,15 @@ Result on the bundled example data (20 TCGA tumours):
 
 This example is small (10 tumours per cancer type, 2 TMB-high per cancer type by the top-20% definition): it shows the output, not the accuracy of the model.
 
+### `run_info.json`
+
+Everything needed to repeat the run, for example:
+
+| Field | Example |
+|---|---|
+| `input_range`, `scored_range` | min, median and max of the values |
+| `n_model_genes_found` | `4033` of `n_model_genes` `4051` |
+
 ---
 
 ## 7. Use it from R (without pixi)
@@ -327,7 +327,7 @@ All exported functions:
 
 ---
 
-# Part 2. IO analysis
+## Part 2. IO analysis
 
 When the sample sheet has immunotherapy outcomes, `pixi run predict` also tests whether xTMB is associated with response and survival. Models, settings and output columns are the same as in [PredictioR](https://github.com/bhklab/PredictioR), so xTMB can be compared directly with DNA TMB and with published IO signatures.
 
@@ -477,20 +477,7 @@ The folder run does every step, including signatures, the combination analysis a
 
 ## 11. Outputs
 
-One folder per study. A study is one cohort, cancer type and treatment, so one cohort can give several studies:
-
-```
-data/results/io_analysis/ICB_Riaz__Melanoma__PD-1-PD-L1/2026-11-30_14-05-12/
-```
-
-| File | What it holds |
-|---|---|
-| `Response_association.csv` | xTMB (and DNA TMB, signatures) vs response, R vs NR |
-| `OS_association.csv` | the same vs overall survival |
-| `PFS_association.csv` | the same vs progression-free survival |
-| `IO_features.csv` | one row per patient: outcomes and every score |
-| `signature_scores.csv` | signature scores per sample (only with `--sig_dir`) |
-| `run_info.json` | input, options and versions, to repeat the run |
+One folder per study. A study is one cohort, cancer type and treatment, so one cohort can give several studies. The files in each folder are listed in the tree in [section 6](#6-your-results).
 
 Characters other than letters, digits and `. _ + -` in a study name become `-` in its folder name (for example `PD-1/PD-L1` → `PD-1-PD-L1`).
 
@@ -581,7 +568,7 @@ Step 3 needs PredictioR and GSVA. pixi sets up both:
 
 ---
 
-# Help
+## Help
 
 ## 15. Common problems
 
