@@ -849,7 +849,7 @@ val$summary
 <h3 id="everything-in-one-command">Everything in one command</h3>
 <p>Put the cohorts in <code>data/rawdata/icb/</code> (this folder is not in git), or give their folder with <code>--input</code>. The signatures are downloaded on the first run.</p>
 <pre><code class="language-bash">pixi run xtmb_analysis                                               # every cohort in data/rawdata/icb/
-pixi run xtmb_analysis --cohorts ICB_Riaz,ICB_Gide,ICB_Damrauer      # only these (example, about 30 s)
+pixi run xtmb_analysis --cohorts ICB_Riaz,ICB_Gide,ICB_Damrauer      # only these (example, a few minutes)
 pixi run xtmb_analysis --input /path/to/your/cohorts                 # cohorts stored elsewhere
 </code></pre>
 <p>For each cohort the terminal shows the steps below, then the pooled ranking and one summary table:</p>
@@ -1021,6 +1021,21 @@ pixi run compare-io --features &quot;data/results/io_analysis/ICB_*/*/IO_feature
 <td>every per-study association row in one table (input for forest plots)</td>
 </tr>
 <tr>
+<td><code>combination.csv</code></td>
+<td>Does adding xTMB improve a signature?</td>
+<td>per study and signature (response): AUC of xTMB alone, the signature alone and the two combined; <code>AUC_gain</code> and paired DeLong p-value (combined vs signature alone)</td>
+</tr>
+<tr>
+<td><code>combination_by_study.csv</code></td>
+<td>–</td>
+<td>per study: number of signatures, xTMB's AUC and rank among them, median gain, share of signatures improved (any rise, and significant rise or fall)</td>
+</tr>
+<tr>
+<td><code>combination_by_signature.csv</code></td>
+<td>–</td>
+<td>per signature across studies: median gain with interquartile range, share of studies improved</td>
+</tr>
+<tr>
 <td><code>studies_used.txt</code></td>
 <td>–</td>
 <td>which run of each study was pooled</td>
@@ -1030,6 +1045,7 @@ pixi run compare-io --features &quot;data/results/io_analysis/ICB_*/*/IO_feature
 <ul>
 <li><strong>AUC</strong> (response): probability that a responder has a higher value than a non-responder; 0.5 = no information, scale-free.</li>
 <li>If xTMB stays significant next to an immune signature in the head-to-head table and correlates only weakly with it, xTMB carries information the signature does not.</li>
+<li><strong>Combination</strong> (response only): the combined score is the sum of the within-study z-scores of xTMB and the signature, with equal weights. Signatures are first oriented by their published direction (<code>association</code> in <code>signature_information.csv</code>: resistance signatures are negated), so that a higher value always means response. Nothing is fitted, so the AUCs carry no in-sample optimism. The combination tables need the signature information (<code>--sig_info</code>, default <code>data/rawdata/signature_information.csv</code>).</li>
 </ul>
 <hr />
 <h2 id="13-analyses-performed">13. Analyses performed</h2>
@@ -1226,5 +1242,5 @@ pixi run compare-io --features &quot;data/results/io_analysis/ICB_*/*/IO_feature
 
 <!--
 MkDocs version : 1.6.1
-Build Date UTC : 2026-12-08 16:53:54.160047+00:00
+Build Date UTC : 2026-12-08 16:55:06.798287+00:00
 -->
