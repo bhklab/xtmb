@@ -910,9 +910,14 @@ io$os; io$pfs; io$response
 </tr>
 </tbody>
 </table>
+<p>Run one cohort:</p>
+<pre><code class="language-bash">pixi run xtmb_analysis --input inst/extdata/icb_example --cohorts ICB_Damrauer
+pixi run xtmb_analysis --input inst/extdata/icb_example --cohorts ICB_Cloughesy
+</code></pre>
+<p>Or run both and pool them:</p>
 <pre><code class="language-bash">pixi run xtmb_analysis --input inst/extdata/icb_example
 </code></pre>
-<p>This runs every step, including signatures, the combination analysis and pooling, in a few minutes. The files hold the original values, so the results are identical to those from the full ORCESTRA files. They are built by <code>workflow/scripts/make_example_icb.R</code>.</p>
+<p>The folder run does every step, including signatures, the combination analysis and pooling, in a few minutes. The files hold the original values, so the results are identical to those from the full ORCESTRA files. They are built by <code>workflow/scripts/make_example_icb.R</code>.</p>
 <hr />
 <h2 id="11-outputs">11. Outputs</h2>
 <p>One folder per study. A study is one cohort, cancer type and treatment, so one cohort can give several studies:</p>
@@ -1264,5 +1269,5 @@ pixi run compare-io --features &quot;data/results/io_analysis/ICB_*/*/IO_feature
 
 <!--
 MkDocs version : 1.6.1
-Build Date UTC : 2026-12-08 17:45:15.275146+00:00
+Build Date UTC : 2026-12-08 17:55:49.817268+00:00
 -->
