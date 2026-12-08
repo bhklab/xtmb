@@ -422,7 +422,7 @@ Put the cohorts in `data/rawdata/icb/` (this folder is not in git), or give thei
 
 ```bash
 pixi run xtmb_analysis                                               # every cohort in data/rawdata/icb/
-pixi run xtmb_analysis --cohorts ICB_Riaz,ICB_Gide,ICB_Damrauer      # only these (example, about 30 s)
+pixi run xtmb_analysis --cohorts ICB_Riaz,ICB_Gide,ICB_Damrauer      # only these (example, a few minutes)
 pixi run xtmb_analysis --input /path/to/your/cohorts                 # cohorts stored elsewhere
 ```
 
@@ -543,10 +543,14 @@ Every feature is **z-scored within each study**, so `Coef` is per 1 standard dev
 | `correlation.csv` | Is xTMB a different signal? | Spearman ρ between xTMB and each feature, per study and median |
 | `per_study_standardized.csv` | – | standardized per-study results behind the ranking |
 | `all_associations.csv` | – | every per-study association row in one table (input for forest plots) |
+| `combination.csv` | Does adding xTMB improve a signature? | per study and signature (response): AUC of xTMB alone, the signature alone and the two combined; `AUC_gain` and paired DeLong p-value (combined vs signature alone) |
+| `combination_by_study.csv` | – | per study: number of signatures, xTMB's AUC and rank among them, median gain, share of signatures improved (any rise, and significant rise or fall) |
+| `combination_by_signature.csv` | – | per signature across studies: median gain with interquartile range, share of studies improved |
 | `studies_used.txt` | – | which run of each study was pooled |
 
 - **AUC** (response): probability that a responder has a higher value than a non-responder; 0.5 = no information, scale-free.
 - If xTMB stays significant next to an immune signature in the head-to-head table and correlates only weakly with it, xTMB carries information the signature does not.
+- **Combination** (response only): the combined score is the sum of the within-study z-scores of xTMB and the signature, with equal weights. Signatures are first oriented by their published direction (`association` in `signature_information.csv`: resistance signatures are negated), so that a higher value always means response. Nothing is fitted, so the AUCs carry no in-sample optimism. The combination tables need the signature information (`--sig_info`, default `data/rawdata/signature_information.csv`).
 
 ---
 
