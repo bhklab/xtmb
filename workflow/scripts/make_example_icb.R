@@ -16,7 +16,7 @@
 #
 #   pixi run Rscript workflow/scripts/make_example_icb.R [<cohort folder>]
 #
-# The full cohorts (ORCESTRA clinical ICB) are read from data/procdata/icb/ by
+# The full cohorts are read from data/procdata/icb/ by
 # default.
 
 suppressPackageStartupMessages(library(MultiAssayExperiment))

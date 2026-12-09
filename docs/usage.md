@@ -451,7 +451,7 @@ io$os; io$pfs; io$response
 
 #### Try it on example data
 
-Two public ICB cohorts from [ORCESTRA clinical ICB](https://www.orcestra.ca/clinical_icb) ship with xTMB in `inst/extdata/icb_example/`, one in each input format:
+Two public ICB cohorts ship with xTMB in `inst/extdata/icb_example/`, one in each input format:
 
 | Cohort | Format | Cancer | Patients | Outcomes |
 |---|---|---|---|---|
@@ -471,7 +471,7 @@ Or run both and pool them:
 pixi run xtmb_analysis --input inst/extdata/icb_example
 ```
 
-The folder run does every step, including signatures, the combination analysis and pooling, in a few minutes. The files hold the original values, so the results are identical to those from the full ORCESTRA files. They are built by `workflow/scripts/make_example_icb.R`.
+The folder run does every step, including signatures, the combination analysis and pooling, in a few minutes. The files hold the original values, so the results are identical to those from the full cohort files. They are built by `workflow/scripts/make_example_icb.R`.
 
 ---
 

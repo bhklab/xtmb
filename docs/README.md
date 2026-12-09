@@ -40,15 +40,13 @@ pixi run check-install       # should print PASS
 
 ### Try it on the example data
 
-Two public ICB cohorts from [ORCESTRA](https://www.orcestra.ca/clinical_icb) come with xTMB, one in each input format:
+Two public ICB cohorts from [ORCESTRA](https://www.orcestra.ca/clinical_icb) come with xTMB, one in each input format: **ICB_Damrauer** (bladder, 90 patients, one `.rds` file) and **ICB_Cloughesy** (brain, 28 patients, two CSV files). This runs both, then pools them (about 2 minutes):
 
 ```bash
-pixi run xtmb_analysis --input inst/extdata/icb_example --cohorts ICB_Damrauer    # bladder, 90 patients, one .rds file
-pixi run xtmb_analysis --input inst/extdata/icb_example --cohorts ICB_Cloughesy   # brain, 28 patients, two CSV files
-pixi run xtmb_analysis --input inst/extdata/icb_example                          # both, then pooled
+pixi run xtmb_analysis --input inst/extdata/icb_example --cohorts ICB_Damrauer,ICB_Cloughesy
 ```
 
-Each takes a few minutes and gives the same results as the full ORCESTRA files. The files in `inst/extdata/icb_example/` also show what your own cohorts should look like.
+The output is saved in `data/results/`. To compare, our output from this command is in `inst/extdata/icb_example_results/`. The files in `inst/extdata/icb_example/` also show what your own cohorts should look like.
 
 ### Step 2. Add your ICB cohorts
 
