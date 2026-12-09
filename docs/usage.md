@@ -240,7 +240,7 @@ The rest of this section explains the `xtmb_score/` files.
 - **`xtmb_score`** (about 0–1): the predicted TMB *rank* of the tumour within its cancer type. 0.8 means "higher TMB than about 80% of tumours of this type". It is **not** mutations per Mb.
 - **`xtmb_sd`**: how much the 50 models disagree. Smaller means more certain.
 - **`weight_coverage_pct`**: how much of the model your data covers, weighted by gene importance. This matters more than the plain gene count.
-- **`coverage_flag`**: `OK` (≥ 90%), `WARN` (70–90%: use with care), `FAIL` (< 70%: don't trust the score).
+- **`coverage_flag`**: how much of the model your data covers. `OK` (≥ 90%), `WARN` (40–90%), `FAIL` (< 40%, left out of the xTMB tests).
 
 #### `<cohort>_missing_genes.csv`
 
