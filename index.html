@@ -492,7 +492,7 @@ pixi run predict --input my_cohorts/ --cohorts ICB_Riaz,ICB_Gide   # only some
 <li><strong><code>xtmb_score</code></strong> (about 0–1): the predicted TMB <em>rank</em> of the tumour within its cancer type. 0.8 means "higher TMB than about 80% of tumours of this type". It is <strong>not</strong> mutations per Mb.</li>
 <li><strong><code>xtmb_sd</code></strong>: how much the 50 models disagree. Smaller means more certain.</li>
 <li><strong><code>weight_coverage_pct</code></strong>: how much of the model your data covers, weighted by gene importance. This matters more than the plain gene count.</li>
-<li><strong><code>coverage_flag</code></strong>: <code>OK</code> (≥ 90%), <code>WARN</code> (70–90%: use with care), <code>FAIL</code> (&lt; 70%: don't trust the score).</li>
+<li><strong><code>coverage_flag</code></strong>: how much of the model your data covers. <code>OK</code> (≥ 90%), <code>WARN</code> (40–90%), <code>FAIL</code> (&lt; 40%, left out of the xTMB tests).</li>
 </ul>
 <h4 id="cohort_missing_genescsv"><code>&lt;cohort&gt;_missing_genes.csv</code></h4>
 <p>Model genes that were not found in the input, most important first. A long list usually means a filtered gene list or a gene ID mismatch.</p>
@@ -1197,5 +1197,5 @@ pixi run compare-io --features &quot;data/results/io_analysis/ICB_*/*/IO_feature
 
 <!--
 MkDocs version : 1.6.1
-Build Date UTC : 2026-12-09 18:15:28.878725+00:00
+Build Date UTC : 2026-12-09 18:15:56.191175+00:00
 -->
