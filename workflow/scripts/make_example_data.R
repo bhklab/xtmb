@@ -93,16 +93,4 @@ saveRDS(mae, file.path(out, "xtmb_example_mae.rds"), compress = "xz")
 
 data.table::fwrite(reference, file.path(out, "xtmb_example_reference.csv"))
 
-# empty sample-sheet template for partners. Column names follow
-# https://github.com/bhklab/mar40-data-harmonization, plus dna_tmb, tmb_assay, msi_status
-template <- data.frame(cohort = "myStudy", patientid = "P01", sampleid = "S01",
-                       cancer_type = "Melanoma", dna_tmb = 12.3,
-                       tmb_assay = "FoundationOne CDx", msi_status = "MSS",
-                       treatment = "PD-1/PD-L1", regimen = "pembrolizumab",
-                       sample_timing = "Pre", sample_type = "tumour tissue, FFPE",
-                       sample_source = "Primary", recist = "PR", response = "R",
-                       survival_time_os = 24.1, event_occurred_os = 0,
-                       survival_time_pfs = 11.5, event_occurred_pfs = 1,
-                       age = 64, sex = "F", stage = "IV")
-data.table::fwrite(template, file.path(out, "clin_template.csv"))
 print(file.info(list.files(out, full.names = TRUE))[, "size", drop = FALSE])

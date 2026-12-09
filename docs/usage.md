@@ -117,7 +117,7 @@ EGFR,5.2,0.9,44.0
 
 #### File 2: clinical data
 
-One row per sample, with column names from the [data harmonization standard](https://github.com/bhklab/mar40-data-harmonization/blob/main/docs/data_dictionary.md). Please include all the columns below, with `NA` for unknown values. **`sampleid` is the most important:** it must match the expression column names exactly. A template is in `inst/extdata/clin_template.csv`.
+One row per sample, with column names from the [data harmonization standard](https://github.com/bhklab/mar40-data-harmonization/blob/main/docs/data_dictionary.md). Please include all the columns below, with `NA` for unknown values. **`sampleid` is the most important:** it must match the expression column names exactly. For an example, see `inst/extdata/icb_example/ICB_Jung_clin.csv`.
 
 | Column | Values / example | Used for | Standard |
 |---|---|---|---|

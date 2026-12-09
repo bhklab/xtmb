@@ -13,7 +13,7 @@ xtmb_example(which = c("expr", "clin", "se", "mae", "reference", "template"))
 - "se": SummarizedExperiment with assay "expr", log2(TPM + 1).
 - "mae": MultiAssayExperiment with experiment "expr", assay "expr".
 - "reference": Expected xTMB scores for installation checks.
-- "template": Empty sample sheet template.}
+- "template": Example sample sheet with the standard columns (ICB_Jung).}
 }
 \value{
 Path to the selected file.

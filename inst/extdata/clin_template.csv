@@ -1,2 +1,0 @@
-cohort,patientid,sampleid,cancer_type,dna_tmb,tmb_assay,msi_status,treatment,regimen,sample_timing,sample_type,sample_source,recist,response,survival_time_os,event_occurred_os,survival_time_pfs,event_occurred_pfs,age,sex,stage
-myStudy,P01,S01,Melanoma,12.3,FoundationOne CDx,MSS,PD-1/PD-L1,pembrolizumab,Pre,"tumour tissue, FFPE",Primary,PR,R,24.1,0,11.5,1,64,F,IV

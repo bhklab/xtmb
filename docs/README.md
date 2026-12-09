@@ -79,7 +79,7 @@ In a SummarizedExperiment or MultiAssayExperiment, name the RNA-seq assay (or ex
 | `survival_time_pfs` | progression-free survival time, in months | PFS test | [survival](https://github.com/bhklab/mar40-data-harmonization/blob/main/docs/data_dictionary.md#survival) |
 | `event_occurred_pfs` | `1` = progression or death, `0` = censored | PFS test | [survival](https://github.com/bhklab/mar40-data-harmonization/blob/main/docs/data_dictionary.md#survival) |
 
-A template is in `inst/extdata/clin_template.csv`. See [Prepare your files](https://bhklab.github.io/xtmb/#4-prepare-your-files) and [Prepare outcome data](https://bhklab.github.io/xtmb/#9-prepare-outcome-data) for all rules.
+For an example with all these columns, see `inst/extdata/icb_example/ICB_Jung_clin.csv`. See [Prepare your files](https://bhklab.github.io/xtmb/#4-prepare-your-files) and [Prepare outcome data](https://bhklab.github.io/xtmb/#9-prepare-outcome-data) for all rules.
 
 ### Step 4. Run
 

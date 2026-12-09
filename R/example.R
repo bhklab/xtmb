@@ -10,7 +10,7 @@
 #'   - "se": SummarizedExperiment with assay "expr", log2(TPM + 1).
 #'   - "mae": MultiAssayExperiment with experiment "expr", assay "expr".
 #'   - "reference": Expected xTMB scores for installation checks.
-#'   - "template": Empty sample sheet template.
+#'   - "template": Example sample sheet with the standard columns (ICB_Jung).
 #' @return Path to the selected file.
 #' @examples
 #' xtmb_example("expr")
@@ -25,7 +25,7 @@ xtmb_example <- function(which = c("expr", "clin", "se", "mae", "reference", "te
     se = "xtmb_example_se.rds",
     mae = "xtmb_example_mae.rds",
     reference = "xtmb_example_reference.csv",
-    template = "clin_template.csv"
+    template = "icb_example/ICB_Jung_clin.csv"
   )
 
   # Find the example file
