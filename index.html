@@ -850,7 +850,7 @@ io  &lt;- xtmb_io_association(res, study = &quot;ICB_myStudy&quot;, sig_scores =
 io$os; io$pfs; io$response
 </code></pre>
 <h4 id="try-it-on-example-data">Try it on example data</h4>
-<p>Two public ICB cohorts from <a href="https://www.orcestra.ca/clinical_icb">ORCESTRA clinical ICB</a> ship with xTMB in <code>inst/extdata/icb_example/</code>, one in each input format:</p>
+<p>Two public ICB cohorts ship with xTMB in <code>inst/extdata/icb_example/</code>, one in each input format:</p>
 <table>
 <thead>
 <tr>
@@ -885,7 +885,7 @@ pixi run xtmb_analysis --input inst/extdata/icb_example --cohorts ICB_Cloughesy
 <p>Or run both and pool them:</p>
 <pre><code class="language-bash">pixi run xtmb_analysis --input inst/extdata/icb_example
 </code></pre>
-<p>The folder run does every step, including signatures, the combination analysis and pooling, in a few minutes. The files hold the original values, so the results are identical to those from the full ORCESTRA files. They are built by <code>workflow/scripts/make_example_icb.R</code>.</p>
+<p>The folder run does every step, including signatures, the combination analysis and pooling, in a few minutes. The files hold the original values, so the results are identical to those from the full cohort files. They are built by <code>workflow/scripts/make_example_icb.R</code>.</p>
 <hr />
 <h3 id="11-outputs">11. Outputs</h3>
 <p>One folder per study. A study is one cohort, cancer type and treatment, so one cohort can give several studies. The files in each folder are listed in the tree in <a href="#6-your-results">section 6</a>.</p>
@@ -1197,5 +1197,5 @@ pixi run compare-io --features &quot;data/results/io_analysis/ICB_*/*/IO_feature
 
 <!--
 MkDocs version : 1.6.1
-Build Date UTC : 2026-12-09 18:15:56.191175+00:00
+Build Date UTC : 2026-12-09 19:01:58.863228+00:00
 -->
