@@ -46,7 +46,7 @@ A data frame with one row per sample:
   - xtmb_sd: Standard deviation of predictions across the models.
   - gene_coverage_pct: Percentage of model genes available.
   - weight_coverage_pct: Percentage of model weight covered.
-  - coverage_flag: OK (>=90%), WARN (70-90%), or FAIL (<70%).
+  - coverage_flag: OK (>=90%), WARN (40-90%), or FAIL (<40%).
   - model_version: Model version used for prediction.
   - Sample sheet columns, if provided.
 
