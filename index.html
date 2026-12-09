@@ -287,7 +287,7 @@ EGFR,5.2,0.9,44.0
 </tr>
 <tr>
 <td><code>treatment</code></td>
-<td><code>PD-1/PD-L1</code>, <code>CTLA4</code>, <code>IO+combo</code>, <code>IO+chemo</code>, <code>IO+targeted</code></td>
+<td><code>PD-1/PD-L1</code>, <code>CTLA4</code>, <code>IO+combo</code>, <code>IO+chemo</code>, <code>IO+targeted</code>; other labels also work</td>
 <td>IO analysis: defines the study (<code>&lt;cohort&gt;__&lt;cancer&gt;__&lt;treatment&gt;</code>)</td>
 <td><a href="https://github.com/bhklab/mar40-data-harmonization/blob/main/docs/data_dictionary.md#treatment-categories">treatment categories</a></td>
 </tr>
@@ -850,42 +850,41 @@ io  &lt;- xtmb_io_association(res, study = &quot;ICB_myStudy&quot;, sig_scores =
 io$os; io$pfs; io$response
 </code></pre>
 <h4 id="try-it-on-example-data">Try it on example data</h4>
-<p>Two public ICB cohorts ship with xTMB in <code>inst/extdata/icb_example/</code>, one in each input format:</p>
+<p>Two public ICB cohorts ship with xTMB in <code>inst/extdata/icb_example/</code>, one in each input format. Both are in the format xTMB asks for: gene symbols, log2(TPM + 1) and the standard clinical columns.</p>
 <table>
 <thead>
 <tr>
 <th>Cohort</th>
 <th>Format</th>
 <th>Cancer</th>
+<th>Treatment</th>
 <th>Patients</th>
 <th>Outcomes</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>ICB_Damrauer</td>
+<td>ICB_Riaz</td>
 <td>MultiAssayExperiment (<code>.rds</code>)</td>
-<td>Bladder</td>
-<td>90</td>
-<td>DNA TMB, response, OS, PFS</td>
+<td>Melanoma</td>
+<td>PD-1/PD-L1 and IO+combo</td>
+<td>46</td>
+<td>DNA TMB, response, OS</td>
 </tr>
 <tr>
-<td>ICB_Cloughesy</td>
+<td>ICB_Jung</td>
 <td>CSV pair (<code>_expr.csv.gz</code> + <code>_clin.csv</code>)</td>
-<td>Brain</td>
-<td>28</td>
-<td>response, OS, PFS</td>
+<td>Lung</td>
+<td>PD-1/PD-L1</td>
+<td>27</td>
+<td>DNA TMB, response, PFS</td>
 </tr>
 </tbody>
 </table>
-<p>Run one cohort:</p>
-<pre><code class="language-bash">pixi run xtmb_analysis --input inst/extdata/icb_example --cohorts ICB_Damrauer
-pixi run xtmb_analysis --input inst/extdata/icb_example --cohorts ICB_Cloughesy
+<p>Run both and pool them (about 4 minutes):</p>
+<pre><code class="language-bash">pixi run xtmb_analysis --input inst/extdata/icb_example --cohorts ICB_Riaz,ICB_Jung
 </code></pre>
-<p>Or run both and pool them:</p>
-<pre><code class="language-bash">pixi run xtmb_analysis --input inst/extdata/icb_example
-</code></pre>
-<p>The folder run does every step, including signatures, the combination analysis and pooling, in a few minutes. The files hold the original values, so the results are identical to those from the full cohort files. They are built by <code>workflow/scripts/make_example_icb.R</code>.</p>
+<p>The files are built by <code>workflow/scripts/make_example_icb.R</code>.</p>
 <hr />
 <h3 id="11-outputs">11. Outputs</h3>
 <p>One folder per study. A study is one cohort, cancer type and treatment, so one cohort can give several studies. The files in each folder are listed in the tree in <a href="#6-your-results">section 6</a>.</p>
@@ -1197,5 +1196,5 @@ pixi run compare-io --features &quot;data/results/io_analysis/ICB_*/*/IO_feature
 
 <!--
 MkDocs version : 1.6.1
-Build Date UTC : 2026-12-09 19:34:16.147554+00:00
+Build Date UTC : 2026-12-09 19:40:51.263469+00:00
 -->
