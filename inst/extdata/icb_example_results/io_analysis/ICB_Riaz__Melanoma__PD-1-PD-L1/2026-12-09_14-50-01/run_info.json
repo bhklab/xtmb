@@ -1,0 +1,39 @@
+{
+  "format": "MultiAssayExperiment",
+  "file": "inst/extdata/icb_example/ICB_Riaz.rds",
+  "assay": "expr",
+  "experiment": "expr",
+  "values": "log2tpm",
+  "values_detected": "log2tpm",
+  "input_scale": "log2(TPM + 1)",
+  "scored_on": "log2(TPM + 1)",
+  "input_range": {
+    "min": 0,
+    "median": 0.0441,
+    "max": 16.57
+  },
+  "scored_range": {
+    "min": 0,
+    "median": 1.92,
+    "max": 16.57
+  },
+  "gene_id_type": "symbol",
+  "gene_ids_input": "gene symbols",
+  "gene_ids_scored_on": "gene symbols",
+  "gene_ids_converted": "none",
+  "gene_id_examples": ["TSPAN6 -> TSPAN6", "TNMD -> TNMD", "CFH -> CFH"],
+  "n_gene_ids_unmapped": 0,
+  "n_genes_input": 55555,
+  "n_samples": 46,
+  "n_model_genes_found": 4033,
+  "n_model_genes": 4051,
+  "model_version": "xtmb_v1.0",
+  "package_version": "0.1.0",
+  "study_id": "ICB_Riaz",
+  "clin_file": null,
+  "date": "2026-12-09 14:52:13 EST",
+  "r_version": "R version 4.5.3 (2026-03-11)",
+  "command": "predict --input data/procdata/icb --sig_dir data/procdata/signatures --sig_info data/procdata/signature_information.csv --input inst/extdata/icb_example --cohorts ICB_Riaz,ICB_Jung",
+  "study": "ICB_Riaz__Melanoma__PD-1/PD-L1",
+  "n_patients": 23
+}

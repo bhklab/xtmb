@@ -1,0 +1,4 @@
+Study,Cancer_type,Treatment,N,n_signatures,AUC_xTMB,Rank_xTMB,Median_gain,Frac_improved,Frac_sig_improved,Frac_sig_worse
+ICB_Jung__Lung__PD-1/PD-L1,Lung,PD-1/PD-L1,27,52,0.803,6,0.168,1,0.365,0
+ICB_Riaz__Melanoma__IO+combo,Melanoma,IO+combo,14,52,0.4,44,-0.15,0.135,0,0.038
+ICB_Riaz__Melanoma__PD-1/PD-L1,Melanoma,PD-1/PD-L1,16,52,0.709,1,0.155,1,0.058,0
