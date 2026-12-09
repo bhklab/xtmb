@@ -53,6 +53,7 @@ test_that("missing genes lower coverage and are flagged", {
   expect_gt(nrow(attr(res, "missing_genes")), 0)
 })
 
-test_that("coverage flags use the 90% / 70% cut-offs", {
-  expect_equal(xtmb:::coverage_flag(c(95, 80, 50)), c("OK", "WARN", "FAIL"))
+test_that("coverage flags use the 90% / 40% cut-offs", {
+  expect_equal(xtmb:::coverage_flag(c(95, 90, 89.9, 50, 40, 39.9)),
+               c("OK", "OK", "WARN", "WARN", "WARN", "FAIL"))
 })
