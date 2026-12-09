@@ -65,7 +65,6 @@ weights). Signatures are oriented by their published direction
 (`association` in `sig_info`): resistance signatures are negated, so that
 for every score a higher value means response. Nothing is fitted, so the
 AUCs carry no in-sample optimism. A paired DeLong test compares the
-combination with the signature alone. This is the analysis of the xTMB
-development project (tmb-predictor).
+combination with the signature alone.
 }
 
