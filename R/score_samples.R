@@ -61,9 +61,10 @@ score_xtmb <- function(expr, model) {
 }
 
 
-# Assign coverage flags based on model weight coverage
+# Assign coverage flags based on model weight coverage.
+# Cut-offs from a gene-removal test on TCGA.
 #' @noRd
-coverage_flag <- function(pct, warn = 90, fail = 70) {
+coverage_flag <- function(pct, warn = 90, fail = 40) {
   unname(ifelse(pct < fail, "FAIL", ifelse(pct < warn, "WARN", "OK")))
 }
 

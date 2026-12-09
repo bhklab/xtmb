@@ -378,7 +378,7 @@ run_compare <- function(o, show_banner = TRUE, show_done = TRUE) {
   wr(cmp$correlation, "correlation.csv")
   wr(cmp$per_study, "per_study_standardized.csv")
 
-  # Signature alone vs signature + xTMB (response), as in tmb-predictor
+  # Signature alone vs signature + xTMB (response)
   if (!is.null(cmp$combination)) {
     cb <- cmp$combination
     ui_ok(paste0(
