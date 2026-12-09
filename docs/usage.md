@@ -127,7 +127,7 @@ One row per sample, with column names from the [data harmonization standard](htt
 | `dna_tmb` | `12.3` (mut/Mb) | DNA TMB comparison | not in the standard (xTMB addition) |
 | `tmb_assay` | `FoundationOne CDx`, `WES` | DNA TMB comparison, per assay | not in the standard (xTMB addition) |
 | `msi_status` | `MSS`, `MSI-H` | — | not in the standard (xTMB addition) |
-| `treatment` | `PD-1/PD-L1`, `CTLA4`, `IO+combo`, `IO+chemo`, `IO+targeted` | IO analysis: defines the study (`<cohort>__<cancer>__<treatment>`) | [treatment categories](https://github.com/bhklab/mar40-data-harmonization/blob/main/docs/data_dictionary.md#treatment-categories) |
+| `treatment` | `PD-1/PD-L1`, `CTLA4`, `IO+combo`, `IO+chemo`, `IO+targeted`; other labels also work | IO analysis: defines the study (`<cohort>__<cancer>__<treatment>`) | [treatment categories](https://github.com/bhklab/mar40-data-harmonization/blob/main/docs/data_dictionary.md#treatment-categories) |
 | `regimen` | `pembrolizumab` | — | [core variables](https://github.com/bhklab/mar40-data-harmonization/blob/main/docs/data_dictionary.md#2-core-clinical-and-sample-variables) |
 | `sample_timing` | `Pre`, `On`, `Post` | choosing that sample (pre-treatment first) | [core variables](https://github.com/bhklab/mar40-data-harmonization/blob/main/docs/data_dictionary.md#2-core-clinical-and-sample-variables) |
 | `sample_type`, `sample_source` | `tumour tissue, FFPE`; `Primary`, `Metastatic` | — | [core variables](https://github.com/bhklab/mar40-data-harmonization/blob/main/docs/data_dictionary.md#2-core-clinical-and-sample-variables) |
@@ -451,27 +451,20 @@ io$os; io$pfs; io$response
 
 #### Try it on example data
 
-Two public ICB cohorts ship with xTMB in `inst/extdata/icb_example/`, one in each input format:
+Two public ICB cohorts ship with xTMB in `inst/extdata/icb_example/`, one in each input format. Both are in the format xTMB asks for: gene symbols, log2(TPM + 1) and the standard clinical columns.
 
-| Cohort | Format | Cancer | Patients | Outcomes |
-|---|---|---|---|---|
-| ICB_Damrauer | MultiAssayExperiment (`.rds`) | Bladder | 90 | DNA TMB, response, OS, PFS |
-| ICB_Cloughesy | CSV pair (`_expr.csv.gz` + `_clin.csv`) | Brain | 28 | response, OS, PFS |
+| Cohort | Format | Cancer | Treatment | Patients | Outcomes |
+|---|---|---|---|---|---|
+| ICB_Riaz | MultiAssayExperiment (`.rds`) | Melanoma | PD-1/PD-L1 and IO+combo | 46 | DNA TMB, response, OS |
+| ICB_Jung | CSV pair (`_expr.csv.gz` + `_clin.csv`) | Lung | PD-1/PD-L1 | 27 | DNA TMB, response, PFS |
 
-Run one cohort:
-
-```bash
-pixi run xtmb_analysis --input inst/extdata/icb_example --cohorts ICB_Damrauer
-pixi run xtmb_analysis --input inst/extdata/icb_example --cohorts ICB_Cloughesy
-```
-
-Or run both and pool them:
+Run both and pool them (about 4 minutes):
 
 ```bash
-pixi run xtmb_analysis --input inst/extdata/icb_example
+pixi run xtmb_analysis --input inst/extdata/icb_example --cohorts ICB_Riaz,ICB_Jung
 ```
 
-The folder run does every step, including signatures, the combination analysis and pooling, in a few minutes. The files hold the original values, so the results are identical to those from the full cohort files. They are built by `workflow/scripts/make_example_icb.R`.
+The files are built by `workflow/scripts/make_example_icb.R`.
 
 ---
 

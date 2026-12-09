@@ -40,10 +40,10 @@ pixi run check-install       # should print PASS
 
 ### Try it on the example data
 
-Two public ICB cohorts from [ORCESTRA](https://www.orcestra.ca/clinical_icb) come with xTMB, one in each input format: **ICB_Damrauer** (bladder, 90 patients, one `.rds` file) and **ICB_Cloughesy** (brain, 28 patients, two CSV files). This runs both, then pools them (about 2 minutes):
+Two public ICB cohorts from [ORCESTRA](https://www.orcestra.ca/clinical_icb) come with xTMB, one in each input format: **ICB_Riaz** (melanoma, 46 patients, one `.rds` file) and **ICB_Jung** (lung, 27 patients, two CSV files). This runs both, then pools them (about 4 minutes):
 
 ```bash
-pixi run xtmb_analysis --input inst/extdata/icb_example --cohorts ICB_Damrauer,ICB_Cloughesy
+pixi run xtmb_analysis --input inst/extdata/icb_example --cohorts ICB_Riaz,ICB_Jung
 ```
 
 The output is saved in `data/results/`. To compare, our output from this command is in `inst/extdata/icb_example_results/`. The files in `inst/extdata/icb_example/` also show what your own cohorts should look like.
@@ -52,8 +52,8 @@ The output is saved in `data/results/`. To compare, our output from this command
 
 Each cohort needs two things: **gene expression** and **clinical data**. Put them in `data/procdata/icb/`, in one of these two formats. Cohorts in different formats can sit in the same folder.
 
-- **One file per cohort:** a SummarizedExperiment or a MultiAssayExperiment (`.rds` / `.rda`) that holds both. Example: `ICB_Damrauer.rds`
-- **Two CSV files per cohort:** `<cohort>_expr.csv` for the expression and `<cohort>_clin.csv` for the clinical data. The expression file may be gzipped (`.csv.gz`). Example: `ICB_Cloughesy_expr.csv.gz` and `ICB_Cloughesy_clin.csv`
+- **One file per cohort:** a SummarizedExperiment or a MultiAssayExperiment (`.rds` / `.rda`) that holds both.
+- **Two CSV files per cohort:** `<cohort>_expr.csv` for the expression and `<cohort>_clin.csv` for the clinical data. The expression file may be gzipped (`.csv.gz`).
 
 Ready-to-use cohorts are available from [ORCESTRA](https://www.orcestra.ca/clinical_icb).
 
@@ -71,7 +71,7 @@ In a SummarizedExperiment or MultiAssayExperiment, name the RNA-seq assay (or ex
 | `patientid` | patient ID, e.g. `P01` | keeping one sample per patient | [core variables](https://github.com/bhklab/mar40-data-harmonization/blob/main/docs/data_dictionary.md#2-core-clinical-and-sample-variables) |
 | `sample_timing` | `Pre`, `On` or `Post` treatment | choosing that sample (pre-treatment first) | [core variables](https://github.com/bhklab/mar40-data-harmonization/blob/main/docs/data_dictionary.md#2-core-clinical-and-sample-variables) |
 | `cancer_type` | OncoTree level 1, e.g. `Melanoma` | DNA TMB comparison, grouping into studies | [core variables](https://github.com/bhklab/mar40-data-harmonization/blob/main/docs/data_dictionary.md#2-core-clinical-and-sample-variables) |
-| `treatment` | `PD-1/PD-L1`, `CTLA4`, `IO+combo`, `IO+chemo` or `IO+targeted` | grouping into studies | [treatment categories](https://github.com/bhklab/mar40-data-harmonization/blob/main/docs/data_dictionary.md#treatment-categories) |
+| `treatment` | `PD-1/PD-L1`, `CTLA4`, `IO+combo`, `IO+chemo` or `IO+targeted`; other labels also work | grouping into studies | [treatment categories](https://github.com/bhklab/mar40-data-harmonization/blob/main/docs/data_dictionary.md#treatment-categories) |
 | `dna_tmb` | DNA TMB in mut/Mb | DNA TMB comparison | not in the standard (xTMB addition) |
 | `response` | `R` or `NR` (CR/PR → `R`; PD → `NR`; SD by 6-month progression-free survival) | response test | [binary response](https://github.com/bhklab/mar40-data-harmonization/blob/main/docs/data_dictionary.md#binary-response) |
 | `survival_time_os` | overall survival time, in months | OS test | [survival](https://github.com/bhklab/mar40-data-harmonization/blob/main/docs/data_dictionary.md#survival) |
@@ -121,7 +121,7 @@ data/results/
     └── pooled/<date-time>/                           # all studies together: ranking, head-to-head, combination
 ```
 
-For example, the cohort file `ICB_Damrauer.rds` gives `xtmb_score/ICB_Damrauer/` and the study folder `io_analysis/ICB_Damrauer__Bladder__PD-1-PD-L1/`. A cohort with several cancer types or treatments gives one study folder for each.
+A cohort gives one study folder for each cancer type and treatment, e.g. `ICB_Riaz` gives `ICB_Riaz__Melanoma__PD-1-PD-L1/` and `ICB_Riaz__Melanoma__IO+combo/`.
 
 See [Outputs](https://bhklab.github.io/xtmb/#11-outputs) for every file and column.
 

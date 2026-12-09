@@ -1,91 +1,81 @@
 #!/usr/bin/env Rscript
-# Build the example ICB cohorts in inst/extdata/icb_example/.
+# Make the example ICB cohorts in inst/extdata/icb_example/
 #
-# Two small public cohorts, copied without changing any value, so that xTMB,
-# the PredictIO signatures and the combination analysis give the same results
-# as on the full files:
+# ICB_Riaz: melanoma, PD-1/PD-L1 and IO+combo, saved as one .rds file
+#           (MultiAssayExperiment)
+# ICB_Jung: lung, PD-1/PD-L1, saved as two CSV files
 #
-#   ICB_Damrauer   MultiAssayExperiment (.rds)  bladder: DNA TMB, response,
-#                                               OS, PFS
-#   ICB_Cloughesy  CSV pair                     brain: response, OS, PFS
+# Both are saved in the format xTMB asks for: gene symbols, log2(TPM + 1),
+# and the 11 standard clinical columns.
 #
-# Values are not rounded: GSVA and ssGSEA rank all genes within each sample,
-# and rounding reorders the many lowly expressed genes. Ensembl IDs without a
-# gene symbol in the model's GENCODE v26 table are left out, as the pipeline
-# drops them on reading anyway. Files are compressed to keep them small.
-#
+# Usage:
 #   pixi run Rscript workflow/scripts/make_example_icb.R [<cohort folder>]
-#
-# The full cohorts are read from data/procdata/icb/ by
-# default.
+# The cohort folder is data/procdata/icb/ if not given.
 
-suppressPackageStartupMessages(library(MultiAssayExperiment))
-options(xtmb.quiet = TRUE)
+library(MultiAssayExperiment)
 
 args <- commandArgs(trailingOnly = TRUE)
-src_dir <- if (length(args)) args[1] else file.path("data", "procdata", "icb")
-out_dir <- file.path("inst", "extdata", "icb_example")
+in_dir <- if (length(args) > 0) args[1] else "data/procdata/icb"
+out_dir <- "inst/extdata/icb_example"
 
-as_mae <- "ICB_Damrauer"
-as_csv <- "ICB_Cloughesy"
+clin_cols <- c("sampleid", "patientid", "sample_timing", "cancer_type",
+               "treatment", "dna_tmb", "response",
+               "survival_time_os", "event_occurred_os",
+               "survival_time_pfs", "event_occurred_pfs")
 
-# Ensembl IDs (without version) that the pipeline maps to a gene symbol
-model_genes <- xtmb::xtmb_load_model()$genes
-mapped_ids <- sub("\\..*$", "", model_genes$gene_id[
-  !is.na(model_genes$gene_name) & model_genes$gene_name != ""
-])
+model <- xtmb::xtmb_load_model()
 
-# Rows kept: Ensembl IDs the pipeline can map, or every row for gene symbols
-keep_rows <- function(ids) {
-  if (mean(grepl("^ENSG[0-9]+", ids)) <= 0.5) return(rep(TRUE, length(ids)))
-  sub("\\..*$", "", ids) %in% mapped_ids
+
+# Read one cohort and return its expression and clinical data
+read_cohort <- function(name) {
+  mae <- readRDS(file.path(in_dir, paste0(name, ".rds")))
+
+  # 1. Expression (the experiment is called "expr" or "expr_gene_tpm")
+  exp_name <- intersect(c("expr", "expr_gene_tpm"), names(experiments(mae)))[1]
+  mat <- as.matrix(assay(experiments(mae)[[exp_name]]))
+  storage.mode(mat) <- "double"
+
+  # 2. Ensembl IDs to gene symbols, then log2(TPM + 1),
+  #    the same way xtmb_predict() does it
+  scale <- xtmb:::detect_value_scale(mat)
+  mapped <- xtmb:::map_gene_ids(mat, model, linear = FALSE)
+  expr <- xtmb:::scale_converters()[[scale]](mapped$mat, model)
+  expr <- as.matrix(expr)
+
+  # 3. Clinical data, one row per RNA-seq sample
+  clin <- as.data.frame(colData(mae))[colnames(expr), ]
+  clin$sampleid <- colnames(expr)
+  clin$dna_tmb <- clin$TMB_perMb
+
+  # Use the standard treatment category
+  clin$treatment[clin$treatment %in% "Combo"] <- "IO+combo"
+
+  # Keep only the standard columns; add missing ones as NA
+  for (col in clin_cols) {
+    if (!col %in% names(clin)) clin[[col]] <- NA
+  }
+  clin <- clin[, clin_cols]
+  rownames(clin) <- NULL
+
+  list(expr = expr, clin = clin)
 }
 
-source_file <- function(cohort) {
-  f <- file.path(src_dir, paste0(cohort, ".rds"))
-  if (!file.exists(f)) stop("Cohort not found: ", f, call. = FALSE)
-  f
-}
-
-# Store each experiment as a plain SummarizedExperiment with a numeric matrix:
-# gene annotations (rowData), sample data and values are kept unchanged;
-# genomic coordinates are dropped, as xTMB does not use them.
-simplify_mae <- function(mae) {
-  experiments <- lapply(MultiAssayExperiment::experiments(mae), function(se) {
-    se <- se[keep_rows(rownames(se)), ]
-    assays <- lapply(SummarizedExperiment::assays(se), function(x) {
-      x <- as.matrix(x)
-      storage.mode(x) <- "double"
-      x
-    })
-    SummarizedExperiment::SummarizedExperiment(
-      assays = assays,
-      rowData = SummarizedExperiment::rowData(se),
-      colData = SummarizedExperiment::colData(se),
-      metadata = S4Vectors::metadata(se)
-    )
-  })
-  MultiAssayExperiment::MultiAssayExperiment(
-    experiments = experiments,
-    colData = MultiAssayExperiment::colData(mae),
-    sampleMap = MultiAssayExperiment::sampleMap(mae),
-    metadata = S4Vectors::metadata(mae)
-  )
-}
 
 dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)
+unlink(list.files(out_dir, full.names = TRUE))
 
-for (cohort in as_mae) {
-  mae <- simplify_mae(readRDS(source_file(cohort)))
-  saveRDS(mae, file.path(out_dir, paste0(cohort, ".rds")), compress = "xz")
-  message("✔ ", cohort, ".rds")
-}
+# ICB_Riaz: one .rds file
+x <- read_cohort("ICB_Riaz")
+se <- SummarizedExperiment(assays = list(expr = x$expr))
+col_data <- DataFrame(x$clin, row.names = x$clin$sampleid)
+mae <- MultiAssayExperiment(experiments = list(expr = se),
+                            colData = col_data)
+saveRDS(mae, file.path(out_dir, "ICB_Riaz.rds"), compress = "xz")
+cat("Saved ICB_Riaz.rds\n")
 
-for (cohort in as_csv) {
-  x <- xtmb::xtmb_read_input(source_file(cohort))
-  e <- x$expr[keep_rows(rownames(x$expr)), , drop = FALSE]
-  expr <- data.frame(gene = rownames(e), e, check.names = FALSE)
-  data.table::fwrite(expr, file.path(out_dir, paste0(cohort, "_expr.csv.gz")))
-  data.table::fwrite(x$clin, file.path(out_dir, paste0(cohort, "_clin.csv")))
-  message("✔ ", cohort, "_expr.csv.gz + ", cohort, "_clin.csv")
-}
+# ICB_Jung: two CSV files
+x <- read_cohort("ICB_Jung")
+expr <- data.frame(gene = rownames(x$expr), x$expr, check.names = FALSE)
+data.table::fwrite(expr, file.path(out_dir, "ICB_Jung_expr.csv.gz"))
+data.table::fwrite(x$clin, file.path(out_dir, "ICB_Jung_clin.csv"))
+cat("Saved ICB_Jung_expr.csv.gz and ICB_Jung_clin.csv\n")
