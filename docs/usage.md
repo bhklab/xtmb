@@ -127,7 +127,7 @@ One row per sample, with column names from the [data harmonization standard](htt
 | `dna_tmb` | `12.3` (mut/Mb) | DNA TMB comparison | not in the standard (xTMB addition) |
 | `tmb_assay` | `FoundationOne CDx`, `WES` | DNA TMB comparison, per assay | not in the standard (xTMB addition) |
 | `msi_status` | `MSS`, `MSI-H` | — | not in the standard (xTMB addition) |
-| `treatment` | `PD-1/PD-L1`, `CTLA4`, `IO+combo`, `IO+chemo`, `IO+targeted`; other labels also work | IO analysis: defines the study (`<cohort>__<cancer>__<treatment>`) | [treatment categories](https://github.com/bhklab/mar40-data-harmonization/blob/main/docs/data_dictionary.md#treatment-categories) |
+| `treatment` | `PD-1/PD-L1`, `CTLA4`, `IO+combo`, `IO+chemo`, `IO+targeted` | IO analysis: defines the study (`<cohort>__<cancer>__<treatment>`) | [treatment categories](https://github.com/bhklab/mar40-data-harmonization/blob/main/docs/data_dictionary.md#treatment-categories) |
 | `regimen` | `pembrolizumab` | — | [core variables](https://github.com/bhklab/mar40-data-harmonization/blob/main/docs/data_dictionary.md#2-core-clinical-and-sample-variables) |
 | `sample_timing` | `Pre`, `On`, `Post` | choosing that sample (pre-treatment first) | [core variables](https://github.com/bhklab/mar40-data-harmonization/blob/main/docs/data_dictionary.md#2-core-clinical-and-sample-variables) |
 | `sample_type`, `sample_source` | `tumour tissue, FFPE`; `Primary`, `Metastatic` | — | [core variables](https://github.com/bhklab/mar40-data-harmonization/blob/main/docs/data_dictionary.md#2-core-clinical-and-sample-variables) |
