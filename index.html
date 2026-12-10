@@ -452,7 +452,7 @@ pixi run predict --input my_cohorts/ --cohorts ICB_Riaz,ICB_Gide   # only some
         ├── meta_analysis_ranking.csv                 # xTMB's rank among all features
         ├── xtmb_vs_feature.csv                       # xTMB vs each signature
         ├── xtmb_feature_correlation.csv              # xTMB vs each signature, correlation
-        ├── xtmb_added_auc.csv                        # AUC gain from adding xTMB to a signature
+        ├── xtmb_plus_signature.csv                   # AUC of xTMB, signature, xTMB + signature
         ├── per_study_associations.csv                # every study's results in one table
         └── studies_used.txt                          # the studies that were pooled
 </code></pre>
@@ -979,17 +979,17 @@ pixi run compare-io --features &quot;data/results/io_analysis/ICB_*/*/IO_feature
 <td>every per-study association row in one table (input for forest plots)</td>
 </tr>
 <tr>
-<td><code>xtmb_added_auc.csv</code></td>
+<td><code>xtmb_plus_signature.csv</code></td>
 <td>Does adding xTMB improve a signature?</td>
-<td>per study and signature (response): AUC of xTMB alone, the signature alone and the two combined; <code>AUC_gain</code> and paired DeLong p-value (combined vs signature alone)</td>
+<td>per study and signature (response): <code>AUC_xTMB</code> (xTMB alone), <code>AUC_signature</code> (signature alone), <code>AUC_xTMB_plus_signature</code> (the two summed); <code>AUC_gain</code> and paired DeLong p-value (xTMB + signature vs signature alone)</td>
 </tr>
 <tr>
-<td><code>xtmb_added_auc_by_study.csv</code></td>
+<td><code>xtmb_plus_signature_by_study.csv</code></td>
 <td>–</td>
 <td>per study: number of signatures, xTMB's AUC and rank among them, median gain, share of signatures improved (any rise, and significant rise or fall)</td>
 </tr>
 <tr>
-<td><code>xtmb_added_auc_by_signature.csv</code></td>
+<td><code>xtmb_plus_signature_by_signature.csv</code></td>
 <td>–</td>
 <td>per signature across studies: median gain with interquartile range, share of studies improved</td>
 </tr>
@@ -1196,5 +1196,5 @@ pixi run compare-io --features &quot;data/results/io_analysis/ICB_*/*/IO_feature
 
 <!--
 MkDocs version : 1.6.1
-Build Date UTC : 2026-12-10 05:29:28.904025+00:00
+Build Date UTC : 2026-12-10 05:31:10.431201+00:00
 -->
