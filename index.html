@@ -449,11 +449,11 @@ pixi run predict --input my_cohorts/ --cohorts ICB_Riaz,ICB_Gide   # only some
     │   ├── signature_scores.csv                      # signature scores per sample
     │   └── run_info.json
     └── pooled/&lt;date-time&gt;/                           # all studies together, see section 12
-        ├── ranking.csv                               # xTMB's rank among all features
-        ├── head_to_head.csv                          # xTMB vs each signature
-        ├── correlation.csv                           # xTMB vs each signature, correlation
-        ├── combination.csv                           # AUC gain from adding xTMB to a signature
-        ├── all_associations.csv                      # every study's results in one table
+        ├── meta_analysis_ranking.csv                 # xTMB's rank among all features
+        ├── xtmb_vs_feature.csv                       # xTMB vs each signature
+        ├── xtmb_feature_correlation.csv              # xTMB vs each signature, correlation
+        ├── xtmb_added_auc.csv                        # AUC gain from adding xTMB to a signature
+        ├── per_study_associations.csv                # every study's results in one table
         └── studies_used.txt                          # the studies that were pooled
 </code></pre>
 <p>The rest of this section explains the <code>xtmb_score/</code> files.</p>
@@ -954,42 +954,42 @@ pixi run compare-io --features &quot;data/results/io_analysis/ICB_*/*/IO_feature
 </thead>
 <tbody>
 <tr>
-<td><code>ranking.csv</code></td>
+<td><code>meta_analysis_ranking.csv</code></td>
 <td>Where does xTMB rank?</td>
 <td>per outcome and feature: pooled <code>Coef</code> per SD, 95% CI, p, FDR, I², number of studies, <code>Rank</code> by p-value; for response also the median AUC</td>
 </tr>
 <tr>
-<td><code>head_to_head.csv</code></td>
+<td><code>xtmb_vs_feature.csv</code></td>
 <td>Does xTMB add information?</td>
 <td>xTMB and one other feature in the same model, per study and pooled: <code>xTMB_Coef</code>, <code>xTMB_Pval</code> (adjusted for the other) and <code>Other_Coef</code>, <code>Other_Pval</code></td>
 </tr>
 <tr>
-<td><code>correlation.csv</code></td>
+<td><code>xtmb_feature_correlation.csv</code></td>
 <td>Is xTMB a different signal?</td>
 <td>Spearman ρ between xTMB and each feature, per study and median</td>
 </tr>
 <tr>
-<td><code>per_study_standardized.csv</code></td>
+<td><code>per_study_associations_per_sd.csv</code></td>
 <td>–</td>
 <td>standardized per-study results behind the ranking</td>
 </tr>
 <tr>
-<td><code>all_associations.csv</code></td>
+<td><code>per_study_associations.csv</code></td>
 <td>–</td>
 <td>every per-study association row in one table (input for forest plots)</td>
 </tr>
 <tr>
-<td><code>combination.csv</code></td>
+<td><code>xtmb_added_auc.csv</code></td>
 <td>Does adding xTMB improve a signature?</td>
 <td>per study and signature (response): AUC of xTMB alone, the signature alone and the two combined; <code>AUC_gain</code> and paired DeLong p-value (combined vs signature alone)</td>
 </tr>
 <tr>
-<td><code>combination_by_study.csv</code></td>
+<td><code>xtmb_added_auc_by_study.csv</code></td>
 <td>–</td>
 <td>per study: number of signatures, xTMB's AUC and rank among them, median gain, share of signatures improved (any rise, and significant rise or fall)</td>
 </tr>
 <tr>
-<td><code>combination_by_signature.csv</code></td>
+<td><code>xtmb_added_auc_by_signature.csv</code></td>
 <td>–</td>
 <td>per signature across studies: median gain with interquartile range, share of studies improved</td>
 </tr>
@@ -1196,5 +1196,5 @@ pixi run compare-io --features &quot;data/results/io_analysis/ICB_*/*/IO_feature
 
 <!--
 MkDocs version : 1.6.1
-Build Date UTC : 2026-12-10 04:42:38.150396+00:00
+Build Date UTC : 2026-12-10 04:50:16.809632+00:00
 -->
