@@ -266,7 +266,7 @@ run_all <- function(o) {
   ui_info("Scores per cohort:   {.file {file.path(o$out, 'xtmb_score')}/<cohort>/}")
   ui_info("Outcomes per study:  {.file {file.path(o$out, 'io_analysis')}/<cohort>__<cancer>__<treatment>/}")
   if (!is.null(pooled)) {
-    ui_info("All studies pooled:  {.file {file.path(o$out, 'io_analysis', 'pooled')}/} (meta_analysis_ranking.csv, xtmb_vs_feature.csv, xtmb_feature_correlation.csv, xtmb_added_auc.csv)")
+    ui_info("All studies pooled:  {.file {file.path(o$out, 'io_analysis', 'pooled')}/} (meta_analysis_ranking.csv, xtmb_vs_feature.csv, xtmb_feature_correlation.csv, xtmb_plus_signature.csv)")
   }
   if (n_ok < nrow(tab)) quit(status = 1)
 }
@@ -386,9 +386,9 @@ run_compare <- function(o, show_banner = TRUE, show_done = TRUE) {
       "{nrow(cb)} signature-study pairs ({sum(cb$AUC_gain > 0 & cb$DeLong_Pval < 0.05, na.rm = TRUE)} ",
       "significant, paired DeLong p < 0.05); median AUC gain {round(stats::median(cb$AUC_gain, na.rm = TRUE), 3)}"
     ))
-    wr(cb, "xtmb_added_auc.csv")
-    wr(cmp$combination_by_study, "xtmb_added_auc_by_study.csv")
-    wr(cmp$combination_by_signature, "xtmb_added_auc_by_signature.csv")
+    wr(cb, "xtmb_plus_signature.csv")
+    wr(cmp$combination_by_study, "xtmb_plus_signature_by_study.csv")
+    wr(cmp$combination_by_signature, "xtmb_plus_signature_by_signature.csv")
   } else if (is.null(sig_info)) {
     ui_info("No signature information: combination tables skipped (give --sig_info).")
   }

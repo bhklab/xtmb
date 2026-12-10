@@ -231,7 +231,8 @@ io_combination <- function(d, reference, sig_info, min_resp) {
         Direction = if (direction[[sig]] < 0) "resistance" else "sensitive",
         N = sum(ok), N_R = n_r, N_NR = n_nr,
         AUC_xTMB = io_auc(resp, z_x), AUC_signature = auc_sig,
-        AUC_combined = auc_comb, AUC_gain = auc_comb - auc_sig,
+        AUC_xTMB_plus_signature = auc_comb,
+        AUC_gain = auc_comb - auc_sig,
         DeLong_Pval = io_delong(resp, z_sig + z_x, z_sig)
       )
     }

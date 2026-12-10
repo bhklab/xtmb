@@ -215,7 +215,7 @@ test_that("combination: signature + xTMB as the sum of z-scores, signatures orie
   cmp <- xtmb_compare_studies(list(a, b), sig_info = info)
   cb <- cmp$combination
   expect_setequal(cb$Signature, c("SigUp", "SigDown"))
-  expect_true(all(c("AUC_xTMB", "AUC_signature", "AUC_combined", "AUC_gain",
+  expect_true(all(c("AUC_xTMB", "AUC_signature", "AUC_xTMB_plus_signature", "AUC_gain",
                     "DeLong_Pval") %in% names(cb)))
 
   # by hand, study A, resistance signature: negated, then summed with xTMB
@@ -224,7 +224,7 @@ test_that("combination: signature + xTMB as the sum of z-scores, signatures orie
   z_x <- as.numeric(scale(a$xTMB[ok]))
   row <- cb[cb$Study == unique(a$Study) & cb$Signature == "SigDown", ]
   expect_equal(row$AUC_signature, round(xtmb:::io_auc(a$response[ok], z_sig), 3))
-  expect_equal(row$AUC_combined, round(xtmb:::io_auc(a$response[ok], z_sig + z_x), 3))
+  expect_equal(row$AUC_xTMB_plus_signature, round(xtmb:::io_auc(a$response[ok], z_sig + z_x), 3))
   expect_gt(row$AUC_signature, 0.5)  # oriented: higher = response
 
   expect_setequal(cmp$combination_by_signature$Signature, c("SigUp", "SigDown"))

@@ -223,7 +223,7 @@ data/results/
         ├── meta_analysis_ranking.csv                 # xTMB's rank among all features
         ├── xtmb_vs_feature.csv                       # xTMB vs each signature
         ├── xtmb_feature_correlation.csv              # xTMB vs each signature, correlation
-        ├── xtmb_added_auc.csv                        # AUC gain from adding xTMB to a signature
+        ├── xtmb_plus_signature.csv                   # AUC of xTMB, signature, xTMB + signature
         ├── per_study_associations.csv                # every study's results in one table
         └── studies_used.txt                          # the studies that were pooled
 ```
@@ -517,9 +517,9 @@ Every feature is **z-scored within each study**, so `Coef` is per 1 standard dev
 | `xtmb_feature_correlation.csv` | Is xTMB a different signal? | Spearman ρ between xTMB and each feature, per study and median |
 | `per_study_associations_per_sd.csv` | – | standardized per-study results behind the ranking |
 | `per_study_associations.csv` | – | every per-study association row in one table (input for forest plots) |
-| `xtmb_added_auc.csv` | Does adding xTMB improve a signature? | per study and signature (response): AUC of xTMB alone, the signature alone and the two combined; `AUC_gain` and paired DeLong p-value (combined vs signature alone) |
-| `xtmb_added_auc_by_study.csv` | – | per study: number of signatures, xTMB's AUC and rank among them, median gain, share of signatures improved (any rise, and significant rise or fall) |
-| `xtmb_added_auc_by_signature.csv` | – | per signature across studies: median gain with interquartile range, share of studies improved |
+| `xtmb_plus_signature.csv` | Does adding xTMB improve a signature? | per study and signature (response): `AUC_xTMB` (xTMB alone), `AUC_signature` (signature alone), `AUC_xTMB_plus_signature` (the two summed); `AUC_gain` and paired DeLong p-value (xTMB + signature vs signature alone) |
+| `xtmb_plus_signature_by_study.csv` | – | per study: number of signatures, xTMB's AUC and rank among them, median gain, share of signatures improved (any rise, and significant rise or fall) |
+| `xtmb_plus_signature_by_signature.csv` | – | per signature across studies: median gain with interquartile range, share of studies improved |
 | `studies_used.txt` | – | which run of each study was pooled |
 
 - **AUC** (response): probability that a responder has a higher value than a non-responder; 0.5 = no information, scale-free.
