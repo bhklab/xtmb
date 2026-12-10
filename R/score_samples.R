@@ -71,21 +71,21 @@ coverage_flag <- function(pct, warn = 90, fail = 40) {
 
 #' Identify missing model genes
 #'
-#' Identifies important model genes that are missing from the input data.
+#' Identifies model genes that are missing from the input data.
 #' Genes are ranked by selection frequency and coefficient magnitude.
 #'
 #' @param expr Genes-by-samples matrix with gene symbols as row names.
 #' @param model Model from xtmb_load_model().
 #' @param min_frac Minimum fraction of models selecting a gene.
-#'   Default is 0.5.
+#'   Default is 0 (report all missing model genes).
 #' @return A data frame containing:
 #'   - gene: Missing gene symbol.
 #'   - pct_repeats: Percentage of models selecting the gene.
 #'   - mean_abs_coef: Mean absolute non-zero coefficient.
 #' @export
-xtmb_missing_genes <- function(expr, model, min_frac = 0.5) {
+xtmb_missing_genes <- function(expr, model, min_frac = 0) {
 
-  # Identify frequently selected genes
+  # Identify model genes selected in at least min_frac of models
   stable_genes <- model$sel_frac[model$sel_frac >= min_frac]
   missing <- setdiff(names(stable_genes), rownames(expr))
 

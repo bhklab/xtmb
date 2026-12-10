@@ -4,7 +4,7 @@
 \alias{xtmb_missing_genes}
 \title{Identify missing model genes}
 \usage{
-xtmb_missing_genes(expr, model, min_frac = 0.5)
+xtmb_missing_genes(expr, model, min_frac = 0)
 }
 \arguments{
 \item{expr}{Genes-by-samples matrix with gene symbols as row names.}
@@ -12,7 +12,7 @@ xtmb_missing_genes(expr, model, min_frac = 0.5)
 \item{model}{Model from xtmb_load_model().}
 
 \item{min_frac}{Minimum fraction of models selecting a gene.
-Default is 0.5.}
+Default is 0 (report all missing model genes).}
 }
 \value{
 A data frame containing:
@@ -21,6 +21,6 @@ A data frame containing:
   - mean_abs_coef: Mean absolute non-zero coefficient.
 }
 \description{
-Identifies important model genes that are missing from the input data.
+Identifies model genes that are missing from the input data.
 Genes are ranked by selection frequency and coefficient magnitude.
 }
