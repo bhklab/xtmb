@@ -141,7 +141,7 @@
 </tr>
 <tr>
 <td><code>pixi run xtmb_analysis</code></td>
-<td><strong>The full analysis in one command:</strong> xTMB score + IO analysis on every ICB cohort in <code>data/procdata/icb/</code>, then pooled (<a href="#10-run">Part 2</a>).</td>
+<td><strong>The full analysis in one command:</strong> xTMB score + IO analysis on every ICB cohort in <code>data/icb/</code>, then pooled (<a href="#10-run">Part 2</a>).</td>
 </tr>
 <tr>
 <td><code>pixi run predict --input &lt;file or folder&gt;</code></td>
@@ -220,7 +220,7 @@ pixi run predict --input inst/extdata/xtmb_example_mae.rds
 </tr>
 <tr>
 <td><a href="https://bioconductor.org/packages/SummarizedExperiment/">SummarizedExperiment</a> or <a href="https://bioconductor.org/packages/MultiAssayExperiment/">MultiAssayExperiment</a></td>
-<td>saved as <code>.rds</code> / <code>.rda</code>. Name the RNA-seq assay (and, for MAE, the experiment) <code>expr</code>. The clinical data goes in <code>colData</code></td>
+<td>saved as <code>.rds</code> / <code>.rda</code>. If there is more than one assay (or, for MAE, experiment), name the RNA-seq one <code>expr</code>. The clinical data goes in <code>colData</code></td>
 </tr>
 </tbody>
 </table>
@@ -815,8 +815,8 @@ val$summary
 <hr />
 <h3 id="10-run">10. Run</h3>
 <h4 id="everything-in-one-command">Everything in one command</h4>
-<p>Put the cohorts in <code>data/procdata/icb/</code> (this folder is not in git), or give their folder with <code>--input</code>. The signatures are downloaded on the first run.</p>
-<pre><code class="language-bash">pixi run xtmb_analysis                                               # every cohort in data/procdata/icb/
+<p>Put the cohorts in <code>data/icb/</code> (files there are not in git), or give their folder with <code>--input</code>. The signatures are downloaded on the first run.</p>
+<pre><code class="language-bash">pixi run xtmb_analysis                                               # every cohort in data/icb/
 pixi run xtmb_analysis --cohorts ICB_Riaz,ICB_Gide,ICB_Damrauer      # only these (example, a few minutes)
 pixi run xtmb_analysis --input /path/to/your/cohorts                 # cohorts stored elsewhere
 </code></pre>
@@ -1196,5 +1196,5 @@ pixi run compare-io --features &quot;data/results/io_analysis/ICB_*/*/IO_feature
 
 <!--
 MkDocs version : 1.6.1
-Build Date UTC : 2026-12-09 20:10:28.902070+00:00
+Build Date UTC : 2026-12-10 00:53:02.925093+00:00
 -->
