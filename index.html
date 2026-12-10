@@ -450,11 +450,9 @@ pixi run predict --input my_cohorts/ --cohorts ICB_Riaz,ICB_Gide   # only some
     │   └── run_info.json
     └── pooled/&lt;date-time&gt;/                           # all studies together, see section 12
         ├── meta_analysis_ranking.csv                 # xTMB's rank among all features
-        ├── xtmb_vs_feature.csv                       # xTMB vs each signature
-        ├── xtmb_feature_correlation.csv              # xTMB vs each signature, correlation
+        ├── xtmb_vs_feature.csv                       # xTMB vs each feature: same model + correlation
         ├── xtmb_plus_signature.csv                   # AUC of xTMB, signature, xTMB + signature
-        ├── per_study_associations.csv                # every study's results in one table
-        └── studies_used.txt                          # the studies that were pooled
+        └── per_study_associations.csv                # per-study results behind the ranking
 </code></pre>
 <p>The rest of this section explains the <code>xtmb_score/</code> files.</p>
 <h4 id="cohort_xtmb_scorecsv"><code>&lt;cohort&gt;_xTMB_score.csv</code></h4>
@@ -961,49 +959,24 @@ pixi run compare-io --features &quot;data/results/io_analysis/ICB_*/*/IO_feature
 <tr>
 <td><code>xtmb_vs_feature.csv</code></td>
 <td>Does xTMB add information?</td>
-<td>xTMB and one other feature in the same model, per study and pooled: <code>xTMB_Coef</code>, <code>xTMB_Pval</code> (adjusted for the other) and <code>Other_Coef</code>, <code>Other_Pval</code></td>
-</tr>
-<tr>
-<td><code>xtmb_feature_correlation.csv</code></td>
-<td>Is xTMB a different signal?</td>
-<td>Spearman ρ between xTMB and each feature, per study and median</td>
-</tr>
-<tr>
-<td><code>per_study_associations_per_sd.csv</code></td>
-<td>–</td>
-<td>standardized per-study results behind the ranking</td>
+<td>xTMB and one other feature in the same model, per study and pooled: <code>xTMB_Coef</code>, <code>xTMB_Pval</code> (adjusted for the other) and <code>Other_Coef</code>, <code>Other_Pval</code>; <code>Spearman_rho</code> between xTMB and the feature (pooled rows: median of studies)</td>
 </tr>
 <tr>
 <td><code>per_study_associations.csv</code></td>
 <td>–</td>
-<td>every per-study association row in one table (input for forest plots)</td>
+<td>each feature per study, <code>Coef</code> per SD: the results behind the ranking</td>
 </tr>
 <tr>
 <td><code>xtmb_plus_signature.csv</code></td>
 <td>Does adding xTMB improve a signature?</td>
 <td>per study and signature (response): <code>AUC_xTMB</code> (xTMB alone), <code>AUC_signature</code> (signature alone), <code>AUC_xTMB_plus_signature</code> (the two summed); <code>AUC_gain</code> and paired DeLong p-value (xTMB + signature vs signature alone)</td>
 </tr>
-<tr>
-<td><code>xtmb_plus_signature_by_study.csv</code></td>
-<td>–</td>
-<td>per study: number of signatures, xTMB's AUC and rank among them, median gain, share of signatures improved (any rise, and significant rise or fall)</td>
-</tr>
-<tr>
-<td><code>xtmb_plus_signature_by_signature.csv</code></td>
-<td>–</td>
-<td>per signature across studies: median gain with interquartile range, share of studies improved</td>
-</tr>
-<tr>
-<td><code>studies_used.txt</code></td>
-<td>–</td>
-<td>which run of each study was pooled</td>
-</tr>
 </tbody>
 </table>
 <ul>
 <li><strong>AUC</strong> (response): probability that a responder has a higher value than a non-responder; 0.5 = no information, scale-free.</li>
 <li>If xTMB stays significant next to an immune signature in the head-to-head table and correlates only weakly with it, xTMB carries information the signature does not.</li>
-<li><strong>Combination</strong> (response only): the combined score is the sum of the within-study z-scores of xTMB and the signature, with equal weights. Signatures are first oriented by their published direction (<code>association</code> in <code>signature_information.csv</code>: resistance signatures are negated), so that a higher value always means response. Nothing is fitted, so the AUCs carry no in-sample optimism. The combination tables need the signature information (<code>--sig_info</code>, default <code>data/procdata/signature_information.csv</code>).</li>
+<li><strong>xTMB + signature</strong> (response only): the combined score is the sum of the within-study z-scores of xTMB and the signature, with equal weights. Signatures are first oriented by their published direction (<code>association</code> in <code>signature_information.csv</code>: resistance signatures are negated), so that a higher value always means response. Nothing is fitted, so the AUCs carry no in-sample optimism. The table needs the signature information (<code>--sig_info</code>, default <code>data/procdata/signature_information.csv</code>).</li>
 </ul>
 <hr />
 <h3 id="13-analyses-performed">13. Analyses performed</h3>
@@ -1196,5 +1169,5 @@ pixi run compare-io --features &quot;data/results/io_analysis/ICB_*/*/IO_feature
 
 <!--
 MkDocs version : 1.6.1
-Build Date UTC : 2026-12-10 05:31:48.310632+00:00
+Build Date UTC : 2026-12-10 05:38:55.639427+00:00
 -->
