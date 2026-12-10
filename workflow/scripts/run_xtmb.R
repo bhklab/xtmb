@@ -3,7 +3,7 @@
 #
 #   pixi run predict --input <expression file> [--clin <sample sheet>] [options]
 #   pixi run predict --input <folder of cohorts> [options]   every cohort, then pooled
-#   pixi run xtmb_analysis                                   the same on data/procdata/icb/
+#   pixi run xtmb_analysis                                   the same on data/icb/
 #   pixi run check-install
 #
 # predict: read + check input -> 1. score -> 2. (if the sample sheet has dna_tmb)
@@ -472,7 +472,7 @@ main <- function() {
         "  pixi run predict --input <file> [--clin <file>]   score your data\n",
         "  pixi run predict --help                           all options + examples\n",
         "  pixi run check-install                            installation check\n",
-        "  pixi run xtmb_analysis                            score + IO analysis on every cohort in data/procdata/icb/\n",
+        "  pixi run xtmb_analysis                            score + IO analysis on every cohort in data/icb/\n",
         "  pixi run compare-io                               compare xTMB with DNA TMB + signatures across studies\n", sep = "")
   }
 }

@@ -10,12 +10,12 @@
 #
 # Usage:
 #   pixi run Rscript workflow/scripts/make_example_icb.R [<cohort folder>]
-# The cohort folder is data/procdata/icb/ if not given.
+# The cohort folder is data/icb/ if not given.
 
 library(MultiAssayExperiment)
 
 args <- commandArgs(trailingOnly = TRUE)
-in_dir <- if (length(args) > 0) args[1] else "data/procdata/icb"
+in_dir <- if (length(args) > 0) args[1] else "data/icb"
 out_dir <- "inst/extdata/icb_example"
 
 clin_cols <- c("sampleid", "patientid", "sample_timing", "cancer_type",

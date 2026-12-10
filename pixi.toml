@@ -71,7 +71,7 @@ damply = ">=0.10.0, <0.11"
 
 # For users
 predict          = { cmd = "Rscript workflow/scripts/run_xtmb.R predict", depends-on = ["install-pkg"], description = "Score your RNA-seq: pixi run predict --input <file> [--clin <file>] (see --help)" }
-xtmb_analysis    = { cmd = "Rscript workflow/scripts/run_xtmb.R predict --input data/procdata/icb --sig_dir data/procdata/signatures --sig_info data/procdata/signature_information.csv", depends-on = ["install-pkg", "get-signatures"], description = "Full validation: score every ICB cohort in data/procdata/icb/, compare with DNA TMB, test response/OS/PFS next to the PredictIO signatures (downloaded on first run), then pool all studies" }
+xtmb_analysis    = { cmd = "Rscript workflow/scripts/run_xtmb.R predict --input data/icb --sig_dir data/procdata/signatures --sig_info data/procdata/signature_information.csv", depends-on = ["install-pkg", "get-signatures"], description = "Full validation: score every ICB cohort in data/icb/, compare with DNA TMB, test response/OS/PFS next to the PredictIO signatures (downloaded on first run), then pool all studies" }
 check-install    = { cmd = "Rscript workflow/scripts/run_xtmb.R check-install", depends-on = ["install-pkg"], description = "Installation check: score the bundled example data, compare with reference scores, report PASS/FAIL" }
 compare-io       = { cmd = "Rscript workflow/scripts/run_xtmb.R compare-io", depends-on = ["install-pkg"], description = "Compare xTMB with DNA TMB and PredictIO signatures across studies (ranking, head-to-head, correlation)" }
 get-signatures   = { cmd = "Rscript workflow/scripts/get_signatures.R", description = "Download the pinned PredictIO signature set into data/procdata/ (skips what is there)" }

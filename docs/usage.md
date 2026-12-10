@@ -11,7 +11,7 @@ xTMB estimates tumour mutational burden (TMB) from bulk tumour RNA-seq. For each
 |---|---|
 | `pixi install` | Sets up R and all packages xTMB needs. Run once. |
 | `pixi run check-install` | Optional. Confirms xTMB gives the correct answers on your computer (PASS / FAIL). |
-| `pixi run xtmb_analysis` | **The full analysis in one command:** xTMB score + IO analysis on every ICB cohort in `data/procdata/icb/`, then pooled ([Part 2](#10-run)). |
+| `pixi run xtmb_analysis` | **The full analysis in one command:** xTMB score + IO analysis on every ICB cohort in `data/icb/`, then pooled ([Part 2](#10-run)). |
 | `pixi run predict --input <file or folder>` | Scores your data. Add `--clin <file>` to compare with DNA TMB. A folder runs every cohort in it, then pools all studies. |
 | `pixi run predict --help` | Lists every option. |
 | `pixi run compare-io` | Compares xTMB with DNA TMB and signatures across studies ([Part 2](#12-compare-studies-xtmb-vs-dna-tmb-vs-signatures)). |
@@ -95,7 +95,7 @@ Results go to `data/results/xtmb_score/xtmb_example/<date-time>/`. [Section 6](#
 | Format | Details |
 |---|---|
 | CSV table | `.csv`, `.tsv` or `.txt`, optionally gzipped (`.gz`). First column = gene symbols, then one column per sample |
-| [SummarizedExperiment](https://bioconductor.org/packages/SummarizedExperiment/) or [MultiAssayExperiment](https://bioconductor.org/packages/MultiAssayExperiment/) | saved as `.rds` / `.rda`. Name the RNA-seq assay (and, for MAE, the experiment) `expr`. The clinical data goes in `colData` |
+| [SummarizedExperiment](https://bioconductor.org/packages/SummarizedExperiment/) or [MultiAssayExperiment](https://bioconductor.org/packages/MultiAssayExperiment/) | saved as `.rds` / `.rda`. If there is more than one assay (or, for MAE, experiment), name the RNA-seq one `expr`. The clinical data goes in `colData` |
 
 A CSV looks like this:
 
@@ -402,10 +402,10 @@ Signatures are scored on log2(TPM + 1).
 
 #### Everything in one command
 
-Put the cohorts in `data/procdata/icb/` (this folder is not in git), or give their folder with `--input`. The signatures are downloaded on the first run.
+Put the cohorts in `data/icb/` (files there are not in git), or give their folder with `--input`. The signatures are downloaded on the first run.
 
 ```bash
-pixi run xtmb_analysis                                               # every cohort in data/procdata/icb/
+pixi run xtmb_analysis                                               # every cohort in data/icb/
 pixi run xtmb_analysis --cohorts ICB_Riaz,ICB_Gide,ICB_Damrauer      # only these (example, a few minutes)
 pixi run xtmb_analysis --input /path/to/your/cohorts                 # cohorts stored elsewhere
 ```
