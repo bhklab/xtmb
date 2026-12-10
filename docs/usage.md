@@ -221,11 +221,9 @@ data/results/
     │   └── run_info.json
     └── pooled/<date-time>/                           # all studies together, see section 12
         ├── meta_analysis_ranking.csv                 # xTMB's rank among all features
-        ├── xtmb_vs_feature.csv                       # xTMB vs each signature
-        ├── xtmb_feature_correlation.csv              # xTMB vs each signature, correlation
+        ├── xtmb_vs_feature.csv                       # xTMB vs each feature: same model + correlation
         ├── xtmb_plus_signature.csv                   # AUC of xTMB, signature, xTMB + signature
-        ├── per_study_associations.csv                # every study's results in one table
-        └── studies_used.txt                          # the studies that were pooled
+        └── per_study_associations.csv                # per-study results behind the ranking
 ```
 
 The rest of this section explains the `xtmb_score/` files.
@@ -513,18 +511,13 @@ Every feature is **z-scored within each study**, so `Coef` is per 1 standard dev
 | File | Question | Content |
 |---|---|---|
 | `meta_analysis_ranking.csv` | Where does xTMB rank? | per outcome and feature: pooled `Coef` per SD, 95% CI, p, FDR, I², number of studies, `Rank` by p-value; for response also the median AUC |
-| `xtmb_vs_feature.csv` | Does xTMB add information? | xTMB and one other feature in the same model, per study and pooled: `xTMB_Coef`, `xTMB_Pval` (adjusted for the other) and `Other_Coef`, `Other_Pval` |
-| `xtmb_feature_correlation.csv` | Is xTMB a different signal? | Spearman ρ between xTMB and each feature, per study and median |
-| `per_study_associations_per_sd.csv` | – | standardized per-study results behind the ranking |
-| `per_study_associations.csv` | – | every per-study association row in one table (input for forest plots) |
+| `xtmb_vs_feature.csv` | Does xTMB add information? | xTMB and one other feature in the same model, per study and pooled: `xTMB_Coef`, `xTMB_Pval` (adjusted for the other) and `Other_Coef`, `Other_Pval`; `Spearman_rho` between xTMB and the feature (pooled rows: median of studies) |
+| `per_study_associations.csv` | – | each feature per study, `Coef` per SD: the results behind the ranking |
 | `xtmb_plus_signature.csv` | Does adding xTMB improve a signature? | per study and signature (response): `AUC_xTMB` (xTMB alone), `AUC_signature` (signature alone), `AUC_xTMB_plus_signature` (the two summed); `AUC_gain` and paired DeLong p-value (xTMB + signature vs signature alone) |
-| `xtmb_plus_signature_by_study.csv` | – | per study: number of signatures, xTMB's AUC and rank among them, median gain, share of signatures improved (any rise, and significant rise or fall) |
-| `xtmb_plus_signature_by_signature.csv` | – | per signature across studies: median gain with interquartile range, share of studies improved |
-| `studies_used.txt` | – | which run of each study was pooled |
 
 - **AUC** (response): probability that a responder has a higher value than a non-responder; 0.5 = no information, scale-free.
 - If xTMB stays significant next to an immune signature in the head-to-head table and correlates only weakly with it, xTMB carries information the signature does not.
-- **Combination** (response only): the combined score is the sum of the within-study z-scores of xTMB and the signature, with equal weights. Signatures are first oriented by their published direction (`association` in `signature_information.csv`: resistance signatures are negated), so that a higher value always means response. Nothing is fitted, so the AUCs carry no in-sample optimism. The combination tables need the signature information (`--sig_info`, default `data/procdata/signature_information.csv`).
+- **xTMB + signature** (response only): the combined score is the sum of the within-study z-scores of xTMB and the signature, with equal weights. Signatures are first oriented by their published direction (`association` in `signature_information.csv`: resistance signatures are negated), so that a higher value always means response. Nothing is fitted, so the AUCs carry no in-sample optimism. The table needs the signature information (`--sig_info`, default `data/procdata/signature_information.csv`).
 
 ---
 

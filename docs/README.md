@@ -119,7 +119,7 @@ data/results/
 │   └── <cohort>_vs_DNA_TMB.csv/.pdf                  # agreement with DNA TMB
 └── io_analysis/
     ├── <cohort>__<cancer>__<treatment>/<date-time>/  # one folder per study: response, OS, PFS
-    └── pooled/<date-time>/                           # all studies together: ranking, head-to-head, combination
+    └── pooled/<date-time>/                           # all studies together: ranking, xTMB vs feature, xTMB + signature
 ```
 
 A cohort gives one study folder for each cancer type and treatment, e.g. `ICB_Riaz` gives `ICB_Riaz__Melanoma__PD-1-PD-L1/` and `ICB_Riaz__Melanoma__IO+combo/`.

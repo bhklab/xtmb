@@ -1,17 +1,17 @@
 # Compare xTMB with DNA TMB and the PredictIO signatures across studies:
-# ranking, head-to-head (does xTMB add information?), and correlation.
+# ranking, head-to-head with correlation, and xTMB + signature.
 
 #' Compare xTMB with DNA TMB and other signatures across studies
 #'
 #' Takes the per-sample features of one or more [xtmb_io_association()] runs and builds
-#' three tables:
+#' these tables:
 #'
 #' - `ranking`: each feature's association with OS, PFS and response,
 #'   pooled across studies (random-effects meta-analysis), ranked by p-value.
 #' - `head_to_head`: xTMB and one other feature in the same model, per study
 #'   and pooled. If xTMB stays significant, it adds information the other
-#'   feature does not have.
-#' - `correlation`: Spearman correlation of xTMB with each feature, per study.
+#'   feature does not have. Also gives the Spearman correlation of xTMB with
+#'   the feature (for pooled rows, the median across studies).
 #' - `combination` (needs `sig_info`): does adding xTMB to a signature improve
 #'   response prediction? See Combination below.
 #'
@@ -42,10 +42,9 @@
 #' @param sig_info Optional: path to `signature_information.csv`, or a data
 #'   frame with columns `signature` and `association` (`sensitive` or
 #'   `resistance`). Needed for the combination tables.
-#' @return A list of data frames: `ranking`, `head_to_head`, `correlation`,
+#' @return A list of data frames: `ranking`, `head_to_head`,
 #'   `per_study` (the standardized per-study results behind `ranking`) and,
-#'   with `sig_info`, `combination` (per study and signature),
-#'   `combination_by_study` and `combination_by_signature`.
+#'   with `sig_info`, `combination` (per study and signature).
 #' @export
 xtmb_compare_studies <- function(features, reference = "xTMB",
                                   os_censor = 36, pfs_censor = 24,
@@ -119,9 +118,9 @@ xtmb_compare_studies <- function(features, reference = "xTMB",
       } else NULL
 
       cors[[length(cors) + 1]] <- data.frame(
-        Feature = f, Study = s, N = sum(ok),
+        Other = f, Study = s,
         Spearman_rho = if (is.null(ct_res)) NA_real_ else unname(ct_res$estimate),
-        Pval = if (is.null(ct_res)) NA_real_ else ct_res$p.value
+        Spearman_Pval = if (is.null(ct_res)) NA_real_ else ct_res$p.value
       )
     }
   }
@@ -163,22 +162,22 @@ xtmb_compare_studies <- function(features, reference = "xTMB",
     )
   }))
   h2h <- rbind(h2h, pooled)
+
+  # Add the correlation of xTMB with each feature (pooled rows: median of studies)
+  med <- do.call(rbind, lapply(split(cors, cors$Other), function(x) {
+    data.frame(Other = x$Other[1], Study = "Pooled",
+               Spearman_rho = stats::median(x$Spearman_rho, na.rm = TRUE),
+               Spearman_Pval = NA_real_)
+  }))
+  cors <- rbind(cors, med)
+  cors$Spearman_rho <- round(cors$Spearman_rho, 3)
+  h2h <- merge(h2h, cors, by = c("Other", "Study"), all.x = TRUE, sort = FALSE)
+  h2h <- h2h[, c("Outcome", setdiff(names(h2h), "Outcome"))]
   h2h <- h2h[order(match(h2h$Outcome, outcomes), h2h$Other, h2h$Study == "Pooled"), ]
   names(h2h) <- sub("^Ref_", paste0(reference, "_"), names(h2h))
   rownames(h2h) <- NULL
 
-  # Table 3: correlation, per study + median
-  med <- do.call(rbind, lapply(split(cors, cors$Feature), function(x) {
-    data.frame(Feature = x$Feature[1], Study = "Median of studies",
-               N = sum(x$N), Spearman_rho = stats::median(x$Spearman_rho, na.rm = TRUE),
-               Pval = NA_real_)
-  }))
-  cors <- rbind(cors, med)
-  cors <- cors[order(cors$Feature, cors$Study == "Median of studies"), ]
-  rownames(cors) <- NULL
-
-  out <- list(ranking = ranking, head_to_head = h2h, correlation = cors,
-              per_study = per_study)
+  out <- list(ranking = ranking, head_to_head = h2h, per_study = per_study)
   if (!is.null(sig_info) && "Response" %in% outcomes) {
     out <- c(out, io_combination(d, reference, sig_info, min_resp))
   }
@@ -238,55 +237,15 @@ io_combination <- function(d, reference, sig_info, min_resp) {
     }
   }
 
-  if (!length(rows)) {
-    return(list(combination = NULL, combination_by_study = NULL,
-                combination_by_signature = NULL))
-  }
+  if (!length(rows)) return(list(combination = NULL))
+
   comb <- do.call(rbind, rows)
   names(comb) <- sub("xTMB", reference, names(comb), fixed = TRUE)
-  auc_ref <- paste0("AUC_", reference)
-
-  sig_up <- function(x) mean(x$DeLong_Pval < 0.05 & x$AUC_gain > 0, na.rm = TRUE)
-  sig_down <- function(x) mean(x$DeLong_Pval < 0.05 & x$AUC_gain < 0, na.rm = TRUE)
-
-  by_study <- do.call(rbind, lapply(split(comb, comb$Study), function(x) {
-    data.frame(
-      Study = x$Study[1], Cancer_type = x$Cancer_type[1],
-      Treatment = x$Treatment[1], N = x$N[1],
-      n_signatures = nrow(x),
-      AUC_ref = x[[auc_ref]][1],
-      Rank_ref = 1 + sum(x$AUC_signature > x[[auc_ref]][1], na.rm = TRUE),
-      Median_gain = stats::median(x$AUC_gain, na.rm = TRUE),
-      Frac_improved = mean(x$AUC_gain > 0, na.rm = TRUE),
-      Frac_sig_improved = sig_up(x), Frac_sig_worse = sig_down(x)
-    )
-  }))
-  names(by_study) <- sub("_ref$", paste0("_", reference), names(by_study))
-
-  by_sig <- do.call(rbind, lapply(split(comb, comb$Signature), function(x) {
-    q <- stats::quantile(x$AUC_gain, c(0.25, 0.75), na.rm = TRUE, names = FALSE)
-    data.frame(
-      Signature = x$Signature[1], Direction = x$Direction[1],
-      n_studies = nrow(x),
-      Median_gain = stats::median(x$AUC_gain, na.rm = TRUE),
-      Gain_Q1 = q[1], Gain_Q3 = q[2],
-      Frac_improved = mean(x$AUC_gain > 0, na.rm = TRUE),
-      Frac_sig_improved = sig_up(x), Frac_sig_worse = sig_down(x)
-    )
-  }))
-  by_sig <- by_sig[order(-by_sig$Median_gain), , drop = FALSE]
-
-  for (nm in c("comb", "by_study", "by_sig")) {
-    x <- get(nm)
-    num <- vapply(x, is.numeric, logical(1)) &
-      !grepl("^(N|N_R|N_NR|n_signatures|n_studies|Rank_.*)$", names(x)) &
-      !grepl("Pval$", names(x))
-    x[num] <- lapply(x[num], round, 3)
-    rownames(x) <- NULL
-    assign(nm, x)
-  }
-  list(combination = comb, combination_by_study = by_study,
-       combination_by_signature = by_sig)
+  num <- vapply(comb, is.numeric, logical(1)) &
+    !names(comb) %in% c("N", "N_R", "N_NR") & !grepl("Pval$", names(comb))
+  comb[num] <- lapply(comb[num], round, 3)
+  rownames(comb) <- NULL
+  list(combination = comb)
 }
 
 

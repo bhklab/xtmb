@@ -27,22 +27,21 @@ frame with columns `signature` and `association` (`sensitive` or
 `resistance`). Needed for the combination tables.}
 }
 \value{
-A list of data frames: `ranking`, `head_to_head`, `correlation`,
+A list of data frames: `ranking`, `head_to_head`,
   `per_study` (the standardized per-study results behind `ranking`) and,
-  with `sig_info`, `combination` (per study and signature),
-  `combination_by_study` and `combination_by_signature`.
+  with `sig_info`, `combination` (per study and signature).
 }
 \description{
 Takes the per-sample features of one or more [xtmb_io_association()] runs and builds
-three tables:
+these tables:
 }
 \details{
 - `ranking`: each feature's association with OS, PFS and response,
   pooled across studies (random-effects meta-analysis), ranked by p-value.
 - `head_to_head`: xTMB and one other feature in the same model, per study
   and pooled. If xTMB stays significant, it adds information the other
-  feature does not have.
-- `correlation`: Spearman correlation of xTMB with each feature, per study.
+  feature does not have. Also gives the Spearman correlation of xTMB with
+  the feature (for pooled rows, the median across studies).
 - `combination` (needs `sig_info`): does adding xTMB to a signature improve
   response prediction? See Combination below.
 

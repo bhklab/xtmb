@@ -266,7 +266,7 @@ run_all <- function(o) {
   ui_info("Scores per cohort:   {.file {file.path(o$out, 'xtmb_score')}/<cohort>/}")
   ui_info("Outcomes per study:  {.file {file.path(o$out, 'io_analysis')}/<cohort>__<cancer>__<treatment>/}")
   if (!is.null(pooled)) {
-    ui_info("All studies pooled:  {.file {file.path(o$out, 'io_analysis', 'pooled')}/} (meta_analysis_ranking.csv, xtmb_vs_feature.csv, xtmb_feature_correlation.csv, xtmb_plus_signature.csv)")
+    ui_info("All studies pooled:  {.file {file.path(o$out, 'io_analysis', 'pooled')}/} (meta_analysis_ranking.csv, xtmb_vs_feature.csv, xtmb_plus_signature.csv, per_study_associations.csv)")
   }
   if (n_ok < nrow(tab)) quit(status = 1)
 }
@@ -368,15 +368,9 @@ run_compare <- function(o, show_banner = TRUE, show_done = TRUE) {
     data.table::fwrite(df, file.path(out_dir, f)); written <<- c(written, f)
   }
 
-  # Every per-study association row in one table (input for forest plots)
-  assoc <- unlist(lapply(dirname(files), function(d) Sys.glob(file.path(d, "*_association.csv"))))
-  if (length(assoc)) {
-    wr(data.table::rbindlist(lapply(assoc, data.table::fread), fill = TRUE), "per_study_associations.csv")
-  }
   wr(cmp$ranking, "meta_analysis_ranking.csv")
   wr(cmp$head_to_head, "xtmb_vs_feature.csv")
-  wr(cmp$correlation, "xtmb_feature_correlation.csv")
-  wr(cmp$per_study, "per_study_associations_per_sd.csv")
+  wr(cmp$per_study, "per_study_associations.csv")
 
   # Signature alone vs signature + xTMB (response)
   if (!is.null(cmp$combination)) {
@@ -387,13 +381,9 @@ run_compare <- function(o, show_banner = TRUE, show_done = TRUE) {
       "significant, paired DeLong p < 0.05); median AUC gain {round(stats::median(cb$AUC_gain, na.rm = TRUE), 3)}"
     ))
     wr(cb, "xtmb_plus_signature.csv")
-    wr(cmp$combination_by_study, "xtmb_plus_signature_by_study.csv")
-    wr(cmp$combination_by_signature, "xtmb_plus_signature_by_signature.csv")
   } else if (is.null(sig_info)) {
     ui_info("No signature information: combination tables skipped (give --sig_info).")
   }
-  writeLines(files, file.path(out_dir, "studies_used.txt"))
-  written <- c(written, "studies_used.txt")
 
   if (show_done) ui_done(t0, paste0(out_dir, "/"), written)
   invisible(cmp)

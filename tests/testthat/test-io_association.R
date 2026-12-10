@@ -137,7 +137,7 @@ test_that("compare_features: standardized ranking, head-to-head, correlation", {
   b$SigA <- b$xTMB + rnorm(nrow(b), sd = 0.1)
   cmp <- xtmb_compare_studies(list(a, b))
 
-  expect_named(cmp, c("ranking", "head_to_head", "correlation", "per_study"))
+  expect_named(cmp, c("ranking", "head_to_head", "per_study"))
   expect_setequal(unique(cmp$ranking$Feature), c("xTMB", "DNA_TMB", "SigA"))
   expect_true(all(cmp$ranking$n_studies == 2))
 
@@ -151,7 +151,8 @@ test_that("compare_features: standardized ranking, head-to-head, correlation", {
 
   expect_true(any(cmp$head_to_head$Study == "Pooled"))
   expect_true("xTMB_Coef" %in% names(cmp$head_to_head))
-  r <- cmp$correlation$Spearman_rho[cmp$correlation$Feature == "SigA" & cmp$correlation$Study %in% unique(a$Study)]
+  h <- cmp$head_to_head
+  r <- unique(h$Spearman_rho[h$Other == "SigA" & h$Study %in% unique(a$Study)])
   expect_gt(r, 0.8)
   auc <- ps$AUC[ps$Outcome == "Response" & ps$Feature == "xTMB" & ps$Study %in% unique(a$Study)]
   expect_true(auc >= 0 && auc <= 1)
@@ -227,9 +228,6 @@ test_that("combination: signature + xTMB as the sum of z-scores, signatures orie
   expect_equal(row$AUC_xTMB_plus_signature, round(xtmb:::io_auc(a$response[ok], z_sig + z_x), 3))
   expect_gt(row$AUC_signature, 0.5)  # oriented: higher = response
 
-  expect_setequal(cmp$combination_by_signature$Signature, c("SigUp", "SigDown"))
-  expect_true(all(cmp$combination_by_study$n_signatures == 2))
-  expect_true("Rank_xTMB" %in% names(cmp$combination_by_study))
 })
 
 test_that("paired DeLong test matches pROC", {
