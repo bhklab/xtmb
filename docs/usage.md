@@ -220,11 +220,11 @@ data/results/
     │   ├── signature_scores.csv                      # signature scores per sample
     │   └── run_info.json
     └── pooled/<date-time>/                           # all studies together, see section 12
-        ├── ranking.csv                               # xTMB's rank among all features
-        ├── head_to_head.csv                          # xTMB vs each signature
-        ├── correlation.csv                           # xTMB vs each signature, correlation
-        ├── combination.csv                           # AUC gain from adding xTMB to a signature
-        ├── all_associations.csv                      # every study's results in one table
+        ├── meta_analysis_ranking.csv                 # xTMB's rank among all features
+        ├── xtmb_vs_feature.csv                       # xTMB vs each signature
+        ├── xtmb_feature_correlation.csv              # xTMB vs each signature, correlation
+        ├── xtmb_added_auc.csv                        # AUC gain from adding xTMB to a signature
+        ├── per_study_associations.csv                # every study's results in one table
         └── studies_used.txt                          # the studies that were pooled
 ```
 
@@ -512,14 +512,14 @@ Every feature is **z-scored within each study**, so `Coef` is per 1 standard dev
 
 | File | Question | Content |
 |---|---|---|
-| `ranking.csv` | Where does xTMB rank? | per outcome and feature: pooled `Coef` per SD, 95% CI, p, FDR, I², number of studies, `Rank` by p-value; for response also the median AUC |
-| `head_to_head.csv` | Does xTMB add information? | xTMB and one other feature in the same model, per study and pooled: `xTMB_Coef`, `xTMB_Pval` (adjusted for the other) and `Other_Coef`, `Other_Pval` |
-| `correlation.csv` | Is xTMB a different signal? | Spearman ρ between xTMB and each feature, per study and median |
-| `per_study_standardized.csv` | – | standardized per-study results behind the ranking |
-| `all_associations.csv` | – | every per-study association row in one table (input for forest plots) |
-| `combination.csv` | Does adding xTMB improve a signature? | per study and signature (response): AUC of xTMB alone, the signature alone and the two combined; `AUC_gain` and paired DeLong p-value (combined vs signature alone) |
-| `combination_by_study.csv` | – | per study: number of signatures, xTMB's AUC and rank among them, median gain, share of signatures improved (any rise, and significant rise or fall) |
-| `combination_by_signature.csv` | – | per signature across studies: median gain with interquartile range, share of studies improved |
+| `meta_analysis_ranking.csv` | Where does xTMB rank? | per outcome and feature: pooled `Coef` per SD, 95% CI, p, FDR, I², number of studies, `Rank` by p-value; for response also the median AUC |
+| `xtmb_vs_feature.csv` | Does xTMB add information? | xTMB and one other feature in the same model, per study and pooled: `xTMB_Coef`, `xTMB_Pval` (adjusted for the other) and `Other_Coef`, `Other_Pval` |
+| `xtmb_feature_correlation.csv` | Is xTMB a different signal? | Spearman ρ between xTMB and each feature, per study and median |
+| `per_study_associations_per_sd.csv` | – | standardized per-study results behind the ranking |
+| `per_study_associations.csv` | – | every per-study association row in one table (input for forest plots) |
+| `xtmb_added_auc.csv` | Does adding xTMB improve a signature? | per study and signature (response): AUC of xTMB alone, the signature alone and the two combined; `AUC_gain` and paired DeLong p-value (combined vs signature alone) |
+| `xtmb_added_auc_by_study.csv` | – | per study: number of signatures, xTMB's AUC and rank among them, median gain, share of signatures improved (any rise, and significant rise or fall) |
+| `xtmb_added_auc_by_signature.csv` | – | per signature across studies: median gain with interquartile range, share of studies improved |
 | `studies_used.txt` | – | which run of each study was pooled |
 
 - **AUC** (response): probability that a responder has a higher value than a non-responder; 0.5 = no information, scale-free.
