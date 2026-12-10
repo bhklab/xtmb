@@ -1,4 +1,4 @@
-Study,Cancer_type,Treatment,Signature,Direction,N,N_R,N_NR,AUC_xTMB,AUC_signature,AUC_combined,AUC_gain,DeLong_Pval
+Study,Cancer_type,Treatment,Signature,Direction,N,N_R,N_NR,AUC_xTMB,AUC_signature,AUC_xTMB_plus_signature,AUC_gain,DeLong_Pval
 ICB_Jung__Lung__PD-1/PD-L1,Lung,PD-1/PD-L1,ADO_Sidders,resistance,27,8,19,0.803,0.487,0.651,0.164,0.0522551201358676
 ICB_Jung__Lung__PD-1/PD-L1,Lung,PD-1/PD-L1,APM_Thompson,sensitive,27,8,19,0.803,0.586,0.737,0.151,0.0877048587406274
 ICB_Jung__Lung__PD-1/PD-L1,Lung,PD-1/PD-L1,APM_Wang,sensitive,27,8,19,0.803,0.75,0.868,0.118,0.292289322045226
